@@ -1,0 +1,10 @@
+name = "integration_tcvf_section4"
+version = "0.1.0"
+defaultTargets = ["TCVFSection4"]
+
+[[require]]
+name = "integration_tcvf_section3"
+path = "../section 3"
+
+[[lean_lib]]
+name = "TCVFSection4"
