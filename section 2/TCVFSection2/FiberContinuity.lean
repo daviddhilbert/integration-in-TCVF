@@ -50,7 +50,7 @@ theorem box_mem_nhds {ι : Type*} [Finite ι] (x : ι → K) {δ : K} (hδ : 0 <
     {y : ι → K | ∀ i, |y i - x i| < δ} ∈ 𝓝 x := by
   have h : {y : ι → K | ∀ i, |y i - x i| < δ} = Set.pi univ (fun i => Ioo (x i - δ) (x i + δ)) := by
     ext y
-    simp only [mem_ofPred_eq, mem_pi, mem_univ, true_implies, mem_Ioo, abs_sub_lt_iff]
+    simp only [mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies, Set.mem_Ioo, abs_sub_lt_iff]
     refine forall_congr' fun i => ?_
     constructor
     · rintro ⟨h1, h2⟩
@@ -116,6 +116,7 @@ theorem def_abs_sub_lt (H : CurveInputs K L') {β : Type*} [Finite β] (i j k : 
   ext v
   exact abs_sub_lt_iff
 
+omit [Field K] [LinearOrder K] [IsStrictOrderedRing K] [TopologicalSpace K] in
 /-- A universal quantifier over finitely many coordinates. -/
 theorem Def.forall_coords {α β : Type*} [Finite β] {S : Set (α ⊕ β → K)} (h : Def L' S) :
     Def L' {v : α → K | ∀ u : β → K, Sum.elim v u ∈ S} := by
@@ -126,6 +127,7 @@ theorem Def.forall_coords {α β : Type*} [Finite β] {S : Set (α ⊕ β → K)
 
 variable {n : ℕ} {A : Set (Fin (n + 1) → K)} {f : (Fin (n + 1) → K) → K}
 
+omit [Field K] [LinearOrder K] [IsStrictOrderedRing K] [TopologicalSpace K] in
 /-- The graph of `f`, read on coordinates `π` with the value at the coordinate `j`. -/
 theorem def_graph_atom
     (hf : Def L' {w : Option (Fin (n + 1)) → K | w ∘ some ∈ A ∧ f (w ∘ some) = w none})
@@ -133,6 +135,8 @@ theorem def_graph_atom
     Def L' {v : β → K | v ∘ π ∈ A ∧ f (v ∘ π) = v j} := by
   have h := hf.preimage (fun o : Option (Fin (n + 1)) => o.elim j π)
   convert h using 1
+  ext v
+  exact Iff.rfl
 
 /-- The jumps of `f`: the set of tuples whose coordinates `ξ` give a point at which `f` jumps by at
 least the coordinate `ie` from the coordinate `iv`. -/
@@ -151,7 +155,7 @@ theorem def_jump (H : CurveInputs K L')
       (def_abs_sub_lt H _ _ _).compl)
   have hpos : Def L' {t : β ⊕ Unit → K | 0 < t (Sum.inr ())} :=
     H.def_lt (isDefTerm_const (L' := L') 0) (isDefTerm_coord (L' := L') _)
-  have h0 := Def.forall_coords (hpos.compl.union' (Def.exists_coords h2))
+  have h0 := Def.forall_coords (Def.union' (Set.Definable.compl hpos) (Def.exists_coords h2))
   convert h0 using 1
   ext u
   simp only [mem_ofPred_eq, mem_compl_iff, Sum.elim_inl, Sum.elim_inr]
@@ -182,10 +186,12 @@ theorem def_fiber_bound (H : CurveInputs K L')
       ¬(t ∘ ξ ∈ A ∧ f (t ∘ ξ) = t (Sum.inr none)) ∨
       ¬(∀ i, |t (Sum.inr (some i)) - t (Sum.inl (iz i))| < t (Sum.inl ir)) ∨
       |t (Sum.inr none) - t (Sum.inl iv)| < t (Sum.inl ih)} :=
-    (def_graph_atom hf ξ _).compl.union'
-      ((def_iInter fun i => def_abs_sub_lt H _ _ _).compl.union' (def_abs_sub_lt H _ _ _))
+    Def.union' (Set.Definable.compl (def_graph_atom hf ξ _))
+      (Def.union' (Set.Definable.compl (def_iInter fun i => def_abs_sub_lt H _ _ _))
+        (def_abs_sub_lt H _ _ _))
   have h0 := Def.forall_coords h1
-  have hξ (e : Option (Fin n) → K) : Sum.elim u e ∘ ξ = Fin.cons (u ia) (e ∘ some) := by
+  have hξ (u : β → K) (e : Option (Fin n) → K) :
+      Sum.elim u e ∘ ξ = Fin.cons (u ia) (e ∘ some) := by
     rw [Fin.comp_cons]
     rfl
   convert h0 using 1
@@ -278,6 +284,252 @@ theorem exists_finite_not_continuousAt (h : Section2Inputs K L O hO power F) {A 
     filter_upwards [hDi] with y hy
     exact (hgf i hy).symm
   exact (continuousAt_of_monotonePiece_ivt ⟨hpx, hxq⟩ hmono hivt).congr heq.symm
+
+set_option linter.style.haveILetI false in
+/-- **Lemma 2.38.** Let `f : A → VF` be definable, `A ⊆ VF^(n+1)`, and continuous on every fiber
+`A_a = {z | (a, z) ∈ A}`. Then the set `B` of first coordinates of the points at which `f` is not
+continuous is finite, and `f` is continuous on `A` away from the fibers over `B`. The paper also
+assumes that the fibers are open; the proof does not use it. The inputs are `Section2Inputs`. -/
+theorem lemma_2_38 (h : Section2Inputs K L O hO power F) {n : ℕ} {A : Set (Fin (n + 1) → K)}
+    {f : (Fin (n + 1) → K) → K}
+    (hf : letI := convexStructure O L
+      Def (convexLanguage L) {w : Option (Fin (n + 1)) → K | w ∘ some ∈ A ∧ f (w ∘ some) = w none})
+    (hfib : ∀ a : K, ContinuousOn (fun z : Fin n → K => f (Fin.cons a z)) {z | Fin.cons a z ∈ A}) :
+    ∃ B : Set K, B.Finite ∧ B ⊆ {a | ∃ z : Fin n → K, Fin.cons a z ∈ A} ∧
+      ContinuousOn f {x | x ∈ A ∧ x 0 ∉ B} := by
+  classical
+  letI := convexStructure O L
+  have H := h.curve
+  have hEq : Def (convexLanguage L) {x : Fin 2 → K | x 0 = x 1} := def_eq_diagonal
+  -- the coordinates of the chosen data
+  let zI : Fin n → Fin (n + 4) := fun i => Fin.castAdd 4 i
+  let eI : Fin (n + 4) := Fin.natAdd n 0
+  let hI : Fin (n + 4) := Fin.natAdd n 1
+  let vI : Fin (n + 4) := Fin.natAdd n 2
+  let rI : Fin (n + 4) := Fin.natAdd n 3
+  let ξ : Fin (n + 1) → Unit ⊕ Fin (n + 4) := Fin.cons (Sum.inl ()) (fun i => Sum.inr (zI i))
+  have hξ (a : K) (u : Fin (n + 4) → K) :
+      Sum.elim (fun _ : Unit => a) u ∘ ξ = Fin.cons a (fun i => u (zI i)) := by
+    rw [Fin.comp_cons]
+    rfl
+  -- a point `x = (a, z)` at which `f` jumps by `ε`, with `2η < ε`, `v = f(x)`, and a radius `ρ`
+  -- such that `f_a` stays within `η` of `v` on the box of radius `ρ` around `z`
+  let X : Set (Unit ⊕ Fin (n + 4) → K) := {u |
+    (u ∘ ξ ∈ A ∧ f (u ∘ ξ) = u (Sum.inr vI)) ∧ 0 < u (Sum.inr eI) ∧
+    (∀ δ : K, 0 < δ → ∃ y : Fin (n + 1) → K, ∃ w : K, (y ∈ A ∧ f y = w) ∧
+      (∀ i, |y i - u (ξ i)| < δ) ∧ ¬|w - u (Sum.inr vI)| < u (Sum.inr eI)) ∧
+    (0 < u (Sum.inr hI) ∧ u (Sum.inr hI) + u (Sum.inr hI) < u (Sum.inr eI)) ∧
+    0 < u (Sum.inr rI) ∧
+    (∀ z' : Fin n → K, ∀ w' : K,
+      (Fin.cons (u (Sum.inl ())) z' ∈ A ∧ f (Fin.cons (u (Sum.inl ())) z') = w') →
+      (∀ i, |z' i - u (Sum.inr (zI i))| < u (Sum.inr rI)) →
+        |w' - u (Sum.inr vI)| < u (Sum.inr hI))}
+  have hpos (j : Fin (n + 4)) :
+      Def (convexLanguage L) {u : Unit ⊕ Fin (n + 4) → K | 0 < u (Sum.inr j)} :=
+    H.def_lt (isDefTerm_const (L' := convexLanguage L) 0)
+      (isDefTerm_coord (L' := convexLanguage L) (Sum.inr j : Unit ⊕ Fin (n + 4)))
+  have hsum : Def (convexLanguage L)
+      {u : Unit ⊕ Fin (n + 4) → K | u (Sum.inr hI) + u (Sum.inr hI) < u (Sum.inr eI)} := by
+    let jh : Unit ⊕ Fin (n + 4) := Sum.inr hI
+    let je : Unit ⊕ Fin (n + 4) := Sum.inr eI
+    have h1 := H.def_lt (H.isDefTerm_sub (isDefTerm_coord (L' := convexLanguage L) jh)
+      (H.isDefTerm_sub (isDefTerm_const (L' := convexLanguage L) 0)
+        (isDefTerm_coord (L' := convexLanguage L) jh)))
+      (isDefTerm_coord (L' := convexLanguage L) je)
+    convert h1 using 1
+    ext u
+    simp only [mem_ofPred_eq, zero_sub, sub_neg_eq_add]
+    exact Iff.rfl
+  have hX : Def (convexLanguage L) X :=
+    Def.inter' (def_graph_atom hf ξ _) (Def.inter' (hpos eI) (Def.inter' (def_jump H hf ξ _ _)
+      (Def.inter' (Def.inter' (hpos hI) hsum) (Def.inter' (hpos rI)
+        (def_fiber_bound H hf (Sum.inl ()) (fun i => Sum.inr (zI i)) _ _ _)))))
+  -- the first coordinates of the points of `X`
+  let B : Set K := {a | ∃ u : Fin (n + 4) → K, Sum.elim (fun _ : Unit => a) u ∈ X}
+  have hBdef : Def (convexLanguage L) {v : Unit → K | v () ∈ B} := by
+    have h1 := Def.exists_coords hX
+    convert h1 using 1
+    ext v
+    exact Iff.rfl
+  -- every point at which `f` is not continuous has its first coordinate in `B`
+  have hS1 : ∀ x ∈ A, ¬ContinuousWithinAt f A x → x 0 ∈ B := by
+    intro x hxA hx
+    rw [continuousWithinAt_iff_box] at hx
+    push Not at hx
+    obtain ⟨ε, hε, hjump⟩ := hx
+    have hxz : Fin.cons (x 0) (Fin.tail x) = x := Fin.cons_self_tail x
+    have hzA : Fin.tail x ∈ {z' : Fin n → K | Fin.cons (x 0) z' ∈ A} := by
+      change Fin.cons (x 0) (Fin.tail x) ∈ A
+      rw [hxz]
+      exact hxA
+    have hη : 0 < ε / 4 := div_pos hε (by norm_num)
+    obtain ⟨ρ, hρ, hρf⟩ := continuousWithinAt_iff_box.mp (hfib (x 0) _ hzA) (ε / 4) hη
+    let u : Fin (n + 4) → K := Fin.addCases (Fin.tail x) ![ε, ε / 4, f x, ρ]
+    have huz (i : Fin n) : u (zI i) = Fin.tail x i := by simp [u, zI]
+    have hue : u eI = ε := by simp [u, eI]
+    have huh : u hI = ε / 4 := by simp [u, hI]
+    have huv : u vI = f x := by simp [u, vI]
+    have hur : u rI = ρ := by simp [u, rI]
+    have hux : Sum.elim (fun _ : Unit => x 0) u ∘ ξ = x := by
+      rw [hξ, ← hxz]
+      congr 1
+      funext i
+      exact huz i
+    refine ⟨u, ?_⟩
+    refine ⟨⟨?_, ?_⟩, ?_, ?_, ⟨?_, ?_⟩, ?_, ?_⟩
+    · rw [hux]
+      exact hxA
+    · rw [hux]
+      exact huv.symm
+    · change 0 < u eI
+      rw [hue]
+      exact hε
+    · intro δ hδ
+      obtain ⟨y, hyA, hy, hfy⟩ := hjump δ hδ
+      refine ⟨y, f y, ⟨hyA, rfl⟩, fun i => ?_, ?_⟩
+      · have := congrFun hux i
+        simp only [Function.comp_apply] at this
+        rw [this]
+        exact hy i
+      · change ¬|f y - u vI| < u eI
+        rw [huv, hue]
+        exact not_lt.mpr hfy
+    · change 0 < u hI
+      rw [huh]
+      exact hη
+    · change u hI + u hI < u eI
+      rw [huh, hue]
+      linarith
+    · change 0 < u rI
+      rw [hur]
+      exact hρ
+    · intro z' w' ⟨hz'A, hz'w⟩ hz'
+      change |w' - u vI| < u hI
+      rw [huv, huh, ← hz'w, ← hxz]
+      refine hρf z' hz'A fun i => ?_
+      have := hz' i
+      change |z' i - u (zI i)| < u rI at this
+      rwa [huz, hur] at this
+  -- `B` is finite
+  have hBfin : B.Finite := by
+    by_contra hinf
+    -- an open interval of first coordinates in `B`
+    have hBid : Def (convexLanguage L) {w : Fin 1 ⊕ Fin 1 → K |
+        w (Sum.inl 0) ∈ B ∧ id (w (Sum.inl 0)) = w (Sum.inr 0)} := by
+      have h1 := hBdef.preimage (fun _ : Unit => (Sum.inl 0 : Fin 1 ⊕ Fin 1))
+      have h2 := def_rel₂ (R := (· = ·)) hEq
+        (isDefTerm_coord (L' := convexLanguage L) (Sum.inl 0 : Fin 1 ⊕ Fin 1))
+        (isDefTerm_coord (L' := convexLanguage L) (Sum.inr 0 : Fin 1 ⊕ Fin 1))
+      convert h1.inter h2 using 1
+      ext w
+      exact Iff.rfl
+    obtain ⟨k, D, hcov, hD⟩ := h.mono B id (graph_relation h hBid)
+    have hBsub : B ⊆ ⋃ i, D i := fun x hx => by
+      obtain ⟨i, hi, -⟩ := hcov x hx
+      exact mem_iUnion.mpr ⟨i, hi⟩
+    obtain ⟨i, hi⟩ : ∃ i, (D i).Infinite := by
+      by_contra hall
+      push Not at hall
+      exact hinf ((Set.finite_iUnion hall).subset hBsub)
+    obtain ⟨p, hp, q, hq, hpq⟩ : ∃ p ∈ D i, ∃ q ∈ D i, p < q := by
+      obtain ⟨x, hx, y, hy, hxy⟩ := hi.nontrivial
+      rcases lt_or_gt_of_ne hxy with hlt | hlt
+      · exact ⟨x, hx, y, hy, hlt⟩
+      · exact ⟨y, hy, x, hx, hlt⟩
+    have hconv : (D i).OrdConnected := by
+      obtain ⟨-, lo, hi', -, -, hlohi⟩ := (hD i).2.1
+      rw [hlohi]
+      exact valuativeInterval_ordConnected lo hi'
+    have hIB : Ioo p q ⊆ B := fun x hx => (hD i).1 (hconv.out hp hq ⟨hx.1.le, hx.2.le⟩)
+    -- definable choice of the data along the interval
+    have hIdef : Def (convexLanguage L) {v : Unit → K | v () ∈ Ioo p q} := by
+      convert (H.def_lt (isDefTerm_const (L' := convexLanguage L) p)
+        (isDefTerm_coord (L' := convexLanguage L) ())).inter
+        (H.def_lt (isDefTerm_coord (L' := convexLanguage L) ())
+          (isDefTerm_const (L' := convexLanguage L) q)) using 1
+      ext v
+      simp [mem_Ioo]
+    obtain ⟨g, hg, hgX⟩ := H.choice (Ioo p q) X hIdef hX (fun x hx => hIB hx)
+    -- a point `a₀` at which all the chosen functions are continuous
+    have hcoord (j : Fin (n + 4)) : ∃ N : Set K, N.Finite ∧
+        ∀ x ∈ Ioo p q, x ∉ N → ContinuousAt (fun a => g a j) x :=
+      exists_finite_not_continuousAt h (def_coordinate_graph hEq hg j)
+    choose N hNfin hNcont using hcoord
+    obtain ⟨a₀, ha₀I, ha₀N⟩ : (Ioo p q \ ⋃ j, N j).Nonempty :=
+      ((Set.Ioo_infinite hpq).sdiff (Set.finite_iUnion hNfin)).nonempty
+    simp only [mem_iUnion, not_exists] at ha₀N
+    have hcont (j : Fin (n + 4)) : ContinuousAt (fun a => g a j) a₀ :=
+      hNcont j a₀ ha₀I (ha₀N j)
+    obtain ⟨-, -, hjump, ⟨hη₀, hηε⟩, hρ₀, -⟩ := hgX a₀ ha₀I
+    change 0 < g a₀ hI at hη₀
+    change g a₀ hI + g a₀ hI < g a₀ eI at hηε
+    change 0 < g a₀ rI at hρ₀
+    set ρ₀ := g a₀ rI with hρ₀def
+    set η₀ := g a₀ hI with hη₀def
+    set ε₀ := g a₀ eI with hε₀def
+    set v₀ := g a₀ vI with hv₀def
+    set κ := (ε₀ - (η₀ + η₀)) / 2 with hκdef
+    have hκ : 0 < κ := half_pos (sub_pos.mpr hηε)
+    have hκκ : κ + κ = ε₀ - (η₀ + η₀) := by
+      rw [hκdef]
+      ring
+    have hρ4 : 0 < ρ₀ / 4 := div_pos hρ₀ (by norm_num)
+    have hρ2 : 0 < ρ₀ / 2 := div_pos hρ₀ (by norm_num)
+    have hc (j : Fin (n + 4)) (r : K) (hr : 0 < r) : ∀ᶠ a in 𝓝 a₀, |g a j - g a₀ j| < r := by
+      have := (hcont j) (Ioo_mem_nhds (sub_lt_self (g a₀ j) hr) (lt_add_of_pos_right (g a₀ j) hr))
+      filter_upwards [this] with a ha
+      rw [mem_preimage, mem_Ioo] at ha
+      rw [abs_sub_lt_iff]
+      constructor <;> linarith [ha.1, ha.2]
+    have hev : ∀ᶠ a in 𝓝 a₀, a ∈ Ioo p q ∧ (∀ i, |g a (zI i) - g a₀ (zI i)| < ρ₀ / 4) ∧
+        |g a vI - v₀| < κ ∧ |g a hI - η₀| < κ ∧ |g a rI - ρ₀| < ρ₀ / 2 := by
+      filter_upwards [Ioo_mem_nhds ha₀I.1 ha₀I.2,
+        eventually_all.mpr fun i => hc (zI i) _ hρ4, hc vI κ hκ, hc hI κ hκ, hc rI _ hρ2]
+        with a h1 h2 h3 h4 h5
+      exact ⟨h1, h2, h3, h4, h5⟩
+    obtain ⟨δ₁, hδ₁, hδ₁sub⟩ := (nhds_basis_Ioo_pos a₀).eventually_iff.mp hev
+    -- a point near `(a₀, z(a₀))` where `f` is far from `v₀`
+    obtain ⟨y, w, ⟨hyA, hyw⟩, hy, hw⟩ := hjump (min δ₁ (ρ₀ / 4)) (lt_min hδ₁ hρ4)
+    change ¬|w - v₀| < ε₀ at hw
+    have hy0 : |y 0 - a₀| < min δ₁ (ρ₀ / 4) := hy 0
+    have hys (i : Fin n) : |y i.succ - g a₀ (zI i)| < min δ₁ (ρ₀ / 4) := hy i.succ
+    have hy₁ : y 0 ∈ Ioo (a₀ - δ₁) (a₀ + δ₁) := by
+      obtain ⟨h1, h2⟩ := abs_sub_lt_iff.mp hy0
+      have := min_le_left δ₁ (ρ₀ / 4)
+      constructor <;> linarith
+    obtain ⟨hy₁I, hz, hv, hη, hρ⟩ := hδ₁sub hy₁
+    -- the bound on the fiber over `y 0`
+    obtain ⟨-, -, -, -, -, hbound⟩ := hgX (y 0) hy₁I
+    have hyy : Fin.cons (y 0) (Fin.tail y) = y := Fin.cons_self_tail y
+    have hwb : |w - g (y 0) vI| < g (y 0) hI := by
+      refine hbound (Fin.tail y) w ⟨?_, ?_⟩ fun i => ?_
+      · change Fin.cons (y 0) (Fin.tail y) ∈ A
+        rw [hyy]
+        exact hyA
+      · change f (Fin.cons (y 0) (Fin.tail y)) = w
+        rw [hyy]
+        exact hyw
+      · change |y i.succ - g (y 0) (zI i)| < g (y 0) rI
+        obtain ⟨h1, h2⟩ := abs_sub_lt_iff.mp (hys i)
+        obtain ⟨h3, h4⟩ := abs_sub_lt_iff.mp (hz i)
+        obtain ⟨h5, h6⟩ := abs_sub_lt_iff.mp hρ
+        have := min_le_right δ₁ (ρ₀ / 4)
+        rw [abs_sub_lt_iff]
+        constructor <;> linarith
+    apply hw
+    obtain ⟨h1, h2⟩ := abs_sub_lt_iff.mp hwb
+    obtain ⟨h3, h4⟩ := abs_sub_lt_iff.mp hv
+    obtain ⟨h5, h6⟩ := abs_sub_lt_iff.mp hη
+    rw [abs_sub_lt_iff]
+    constructor <;> linarith
+  refine ⟨B, hBfin, ?_, ?_⟩
+  · rintro a ⟨u, hu⟩
+    obtain ⟨⟨hA, -⟩, -⟩ := hu
+    rw [hξ] at hA
+    exact ⟨_, hA⟩
+  · rintro x ⟨hxA, hxB⟩
+    by_contra hc
+    exact hxB (hS1 x hxA fun hcont => hc (hcont.mono fun y hy => hy.1))
 
 end Unary
 

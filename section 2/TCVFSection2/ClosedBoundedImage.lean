@@ -27,10 +27,11 @@ The proof in the paper uses two facts about definable curves, which are recorded
   near `+∞` and near `0⁺`, and a bounded monotone `L_T`-definable function has a limit because
   `T` is o-minimal.
 
-These inputs are not yet derived in Lean from the canonical models of the first paper. Here
-they are hypotheses about a first-order language `L'` on the field with all elements as
-parameters; for the field sort this is `L_convex`, by Corollary 2.18 of the first paper
-(`RealizesQuotientInterpretation.definable_preimage`). The rest of the proofs (limits,
+Here these inputs are the fields of `CurveInputs`, about a first-order language `L'` on the field
+with all elements as parameters; for the field sort this is `L_convex`, by Corollary 2.18 of the
+first paper (`RealizesQuotientInterpretation.definable_preimage`).
+`CanonicalQEModel.curveInputs` derives them for the canonical models of the first paper (module
+`CanonicalCurveInputs`). The rest of the proofs (limits,
 continuity, closedness) is checked. Corollary 2.37 needs only Lemma 2.36 applied to the closed
 bounded sets `A ∩ {a : aᵢ ≤ l}` and `A ∩ {a : u ≤ aᵢ}`.
 

@@ -21,6 +21,7 @@ public import TCVFSection2.DoublyBoundedImageDerived
 public import TCVFSection2.OPartitionBoundedDerived
 public import TCVFSection2.FiberwiseBounds
 public import TCVFSection2.InvariantBoundedDerived
+public import TCVFSection2.FiberContinuity
 public import TCVFSection2.Darboux
 
 /-!

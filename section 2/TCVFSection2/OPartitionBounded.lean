@@ -22,8 +22,8 @@ The paper takes both one-sided limits at `0`; one of them suffices. The inputs a
 Lemma 2.36 (`CurveInputs`), together with the definability of the order of values and of the
 graph of `p`, and a nonzero element of the maximal ideal (the valuation is nontrivial).
 
-The general case follows, as in the paper, from this case applied to each fiber and from
-Lemma 2.31 applied to the bounds of the fibers; this reduction is not formalized here.
+The general case follows, as in the paper, from this case applied to each fiber and from the core
+of Lemma 2.31; it is `CanonicalQEModel.lemma_2_35` in `TCVFSection2.OPartitionBoundedDerived`.
 -/
 
 public section

@@ -36,8 +36,8 @@ model-theoretic steps of the proofs are collected as follows.
   branches, its o-minimal calculus input for functions definable in the language of `T`,
   o-minimality of the field, and a nonzero element of the maximal ideal. From these, `OMinimalFacts`
   derives square roots and hence the density of the value group.
-- `CurveInputs` (Lemmas 2.33 and 2.35–2.37): the order and subtraction are definable; definable families
-  indexed by a definable set of field elements have definable choice functions (the "by
+- `CurveInputs` (Lemmas 2.33 and 2.35–2.38): the order and subtraction are definable; definable
+  families indexed by a definable set of field elements have definable choice functions (the "by
   compactness" steps); bounded definable curves have limits at `+∞` and at `0⁺`. These are
   derived, not assumed, for the field sort of a canonical model of the first paper
   (`CanonicalQEModel.curveInputs`, module `CanonicalCurveInputs`): choice from the first paper's
@@ -52,8 +52,8 @@ model-theoretic steps of the proofs are collected as follows.
   of `T_convex`, van den Dries–Lewenberg, Tyne, the Wilkie inequality, van den Dries 1997,
   Proposition 7.6, power functions, exchange) and its o-minimal calculus input
   (`PureSmoothPartition`, Remark 3.29 there); in addition, as in the paper, the model is
-  saturated and the base `S` is small, `VF`-generated and has a nontrivial value. Lemma 2.35 also
-  uses that the order of values is definable (`def_valuation_lt`, from the first paper's
+  saturated and the base `S` is small, `VF`-generated and has a nontrivial value. Lemmas 2.33 and
+  2.35 also use that the order of values is definable (`def_valuation_lt`, from the first paper's
   `valuationLEFormula`).
 - Lemma 2.31, and through it the general cases of Lemmas 2.33 and 2.35, is derived in canonical
   models (`DoublyBoundedImageDerived`, `FiberwiseBounds`) from Lemma 2.10 of the first paper in
@@ -72,6 +72,8 @@ model-theoretic steps of the proofs are collected as follows.
   are derived from `Section2Inputs` (`DiscToDiscDerived`).
 - Lemma 2.42: the finite set off which `f` is `C¹`, the discs around its points and the slopes are
   derived from `Section2Inputs` (`AdjustC1Derived`).
+- Lemma 2.38: definable choice and the continuity of definable unary functions off a finite set are
+  derived from `Section2Inputs` (`FiberContinuity`).
 - In Lemma 2.43, the existence of one-sided limits in `R ∪ {±∞}` (o-minimal monotonicity, van den
   Dries, *Tame topology*); the lemma is about o-minimal fields, and this is the literature result
   its proof cites.
@@ -122,7 +124,7 @@ compiler and covered by the axiom audit.
 | Lemma 2.35 | `OPartitionBounded`, `CanonicalCurveInputs`, `FiberwiseBounds`, `OPartitionBoundedDerived` | `CanonicalQEModel.lemma_2_35`, in a canonical model, with `Section2Inputs` and the hypotheses of Lemma 2.31. The case without `RV`-coordinates, which carries the argument, is `IsOPartitionVF.isDoublyValueBounded`, from `CurveInputs` (derived in canonical models by `CanonicalQEModel.curveInputs`) and `def_valuation_lt`: the upper bound uses only boundedness of `A`; the lower bound uses `CurveInputs`, definability of the order of values and of the graph of `p`, and a nonzero element of the maximal ideal; one one-sided limit suffices. The general case applies it to every fiber `A_t`, whose graph of `p` is definable in the field sort with `t` as parameter (`CanonicalQEModel.def_fiber_graph`), and then `CanonicalQEModel.isDoublyValueBounded_of_fibers`: the core of Lemma 2.31 (`CanonicalQEModel.value_bound_of_fibers`) applied to the set of `(t, s)` with `|vrv(s)|` a value of `p` above `t`. |
 | Lemma 2.36 | `DefinableTerms`, `ClosedBoundedImage`, `CurveLimits`, `CanonicalCurveInputs` | `isClosed_and_isOrderBounded_image` and, with boundedness as in Terminology 2.30, `isClosed_and_isBoundedVF_image`, from `CurveInputs`, which hold in canonical models (`CanonicalQEModel.curveInputs`): the definable choice of a curve along which `f` grows or approaches a missing limit point, its limit in `A`, and continuity of `f` there. |
 | Corollary 2.37 | `ClosedBoundedImage` | `exists_homeomorph_image`: Lemma 2.36 applied to the closed bounded sets `A ∩ {a : aᵢ ≤ l}` and `A ∩ {a : u ≤ aᵢ}` gives continuity of the inverse coordinate by coordinate. |
-| Lemma 2.38 | — | Not formalized. Its proof uses the dimension of the set of discontinuity points, definable sections and curves through it, and continuity of definable families of curves (van den Dries–Lewenberg, Lemma 1.5), which are not yet available as inputs here. |
+| Lemma 2.38 | `FiberContinuity` | `lemma_2_38`, with `Section2Inputs`: if `f : A → VF`, `A ⊆ VF^(n+1)`, is definable and continuous on every fiber `A_a`, the set `B` of first coordinates of the points at which `f` is not continuous is finite, and `f` is continuous on `A` away from the fibers over `B`; every finite set is definable with parameters. The proof differs from the paper's, which uses the dimension of the set of discontinuity points, curves approaching it made continuous by van den Dries–Lewenberg, Lemma 1.5, and curves in the fibers. Lean uses definable choice and the continuity of definable unary functions off a finite set (`exists_finite_not_continuousAt`, from the first paper's monotonicity theorem and calculus input): if `B` were infinite it would contain an open interval, along which definable choice gives a bad point `(a, z(a))`, a jump `ε(a)` of `f` there, `η(a)` with `2η(a) < ε(a)`, `v(a) = f(a, z(a))` and a radius `ρ(a)` on which `f_a` stays within `η(a)` of `v(a)`; at a point `a₀` where these functions are continuous, the jump of `f` at `(a₀, z(a₀))` contradicts the bounds on the nearby fibers. The definable sets used are built in `def_jump` and `def_fiber_bound`; continuity is read in boxes (`continuousWithinAt_iff_box`). The proof does not use that the fibers `A_a` are open, which the paper assumes. |
 | Definition 2.39 | `ValuativeDerivative` | `HasValDerivAt`, with the value of a tuple `tupleValue`. The linear map is unique when the valuation is nontrivial (`HasValDerivAt.unique`). In one variable the definition is the convergence of the difference quotients in the order topology (`hasValDerivAt₁_iff_tendsto`), since the open discs form a basis of the order topology (`nhds_hasBasis_openDisc`). |
 | 2.40 | — | The number is not used. |
 | Lemma 2.41 | `DiscToDisc`, `OMinimalFacts`, `DiscToDiscDerived` | `exists_isOPartition₁_discToDisc_of_derivative`: the lemma with the hypotheses of the paper (a continuous definable injection on an open set, every derivative on `B_a ∖ a` of one value) and `Section2Inputs`. Its proof: on each side of `a`, monotone pieces and the calculus input give the mean value theorem and intermediate values for a pure branch (`side_data`); continuity at `a` glues the two sides (`glue_at_point`), where the paper's bounds `b < f' < b'` are replaced by the sign of `f(y) - f(a)` and `f(a) - f(x)`, which is the same since `f` is monotone. The estimate: `image_openDisc_eq_of_quotients`: if the difference quotients of `f` on `B` have value `α`, and `f` is strictly monotone with the intermediate value property on `B`, then `f(𝔬(c, ρ)) = 𝔬(f(c), ρα)` for every open disc in `B`; hence dtdp on such discs (`discToDiscOn_of_quotients`), and `exists_isOPartition₁_discToDisc` gives the `𝔬`-partition of the lemma. A quotient between two positive elements of one value has that value (`valuation_eq_of_mem_Icc`, `valuation_sub_eq_of_quotients`), which turns the bounds `b < f' < b'` of the proof into the hypothesis on quotients. |
