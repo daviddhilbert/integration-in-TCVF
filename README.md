@@ -35,7 +35,11 @@ python3 scripts/axiom_audit.py "section 2" "section 3" "section 4" "section 5"
 
 ## Status
 
-The packages are set up. No statement is formalized yet.
+Section 2 is formalized except Lemma 2.38. Its new statements are proved in Lean in the canonical
+models of the first paper, from the first paper's results and the literature inputs that the first
+paper also uses; the statements it cites from the first paper are matched with that paper's Lean
+declarations. The [section README](section%202/README.md) lists every statement with its modules
+and the inputs. Sections 3–5 are not started.
 
 ## Licence
 
