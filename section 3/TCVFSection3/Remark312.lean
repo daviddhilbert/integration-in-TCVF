@@ -14,10 +14,10 @@ identity of `U` has normalized Jacobian `1` and `RV`-Jacobian `t`. The carrier d
 so `tU` is still an object of `RES`, now with the volume form `1`, and the class of `(U, ω)` in
 `K₊ μΓRES[k]` comes from `K₊ vΓRES[k]` (`remark_3_12_cls`).
 
-The remark goes on to state `K μΓRES[k] ≅ K vΓRES[k]`. Surjectivity also needs every object of
+The remark goes on to state `K₊ μΓRES[k] ≅ K₊ vΓRES[k]`. Surjectivity needs every object of
 `μΓRES[k]` to be a finite disjoint union of objects with constant volume forms whose values are
-attained over the base; injectivity needs the composition of the isomorphisms of `μΓRV`. Neither
-is formalized here.
+attained over the base (`remark_3_12_surjective`, below); injectivity, and the isomorphism of the
+Grothendieck semigroups and groups, are in module `Remark312Injective`.
 -/
 
 public section

@@ -4,20 +4,25 @@ public import TCVFSection3.Scaling
 public import TCVFSection3.GradedPresentation
 public import TCVFSection3.Remark312
 public import TCVFSection3.GenericContinuity
+public import TCVFSection3.LevelSemigroups
 
 /-!
-# Remark 3.12 · `K μΓRES[k] ≅ K vΓRES[k]` for `k > 0`
+# Remark 3.12 · `K₊ μΓRES[k] ≅ K₊ vΓRES[k]` for `k > 0`
 
-For `k > 0` the inclusion `vΓRES[k] → μΓRES[k]` induces an isomorphism of the Grothendieck groups
-of the categories, `K vΓRES[k] ≅ K μΓRES[k]` (`remark_3_12`). The inverse sends the class of
-`(U, ω)` to the sum of the classes of the translates `(t_i U_i, 1)`, where `(U_i)` is a definable
-partition of `U` on whose pieces `ω` is constant, equal to `vrv(t_i)` (`FormPartition`). The sum
-does not depend on the partition (`FormPartition.value_eq`): on a common refinement, two
-translates of the same piece by points with the same `vrv` are isomorphic (`Scaling`). It is
-invariant under isomorphisms: an isomorphism restricts to the pieces
-(`MuGammaRVObject.isomorphic_restrict`, module `GenericContinuity`) and then translates. The hypotheses are those of `remark_3_12_surjective` (the first paper's Lemma 4.17) and
-the first paper's generic smoothness of maps of residue torsors (`TorsorGenericSmoothness`, for the
-generic continuity used by the restriction).
+For `k > 0` the inclusion `vΓRES[k] → μΓRES[k]` induces an isomorphism of the Grothendieck
+semigroups of the categories, `K₊ vΓRES[k] ≅ K₊ μΓRES[k]` (`remark_3_12_semigroup`, with the
+semigroups `GradedScissors.LevelPlus` of module `LevelSemigroups`), and of their Grothendieck
+groups, `K vΓRES[k] ≅ K μΓRES[k]` (`remark_3_12`). The inverse sends the class of `(U, ω)` to the
+sum of the classes of the translates `(t_i U_i, 1)`, where `(U_i)` is a definable partition of `U`
+on whose pieces `ω` is constant, equal to `vrv(t_i)` (`FormPartition`). The sum does not depend on
+the partition (`FormPartition.valueWith_eq`): on a common refinement, two translates of the same
+piece by points with the same `vrv` are isomorphic (`Scaling`). It is invariant under isomorphisms:
+an isomorphism restricts to the pieces (`MuGammaRVObject.isomorphic_restrict`, module
+`GenericContinuity`) and then translates. These arguments only add classes, so they are written
+for any invariant of `vΓRES[k]` with values in a commutative monoid (`GradedScissors.LevelInvariant`,
+`resValueWith`) and give both statements. The hypotheses are those of `remark_3_12_surjective`
+(the first paper's Lemma 4.17) and the first paper's generic smoothness of maps of residue torsors
+(`TorsorGenericSmoothness`, for the generic continuity used by the restriction).
 -/
 
 public section
@@ -48,19 +53,20 @@ variable (Pred : ∀ {k : ℕ}, MuGammaRVObject (canonicalStructure (L := L) O h
     (hAU : A ⊆ U.carrier), Pred U → Pred (U.restrict A hA hAU))
 
 include hPred in
-/-- The class in `K C[k]` of an object of a full subcategory of `μΓRV` closed under restriction
-is the sum of the classes of the pieces of a definable finite partition. -/
-theorem lcls_full_partition (laws : OrdinaryRVProjectionLaws M₀)
-    (sat : RVCountableSaturation S) {k : ℕ} : ∀ (n : ℕ) (U : MuGammaRVObject M₀ S k)
+/-- An invariant of a full subcategory of `μΓRV` closed under restriction, on an object, is the
+sum of its values on the pieces of a definable finite partition. -/
+theorem invariant_full_partition (laws : OrdinaryRVProjectionLaws M₀)
+    (sat : RVCountableSaturation S) {k : ℕ} {G : Type*} [AddCommMonoid G]
+    (c : ((muGammaRV M₀ S).full Pred).LevelInvariant k G) : ∀ (n : ℕ) (U : MuGammaRVObject M₀ S k)
     (hU : Pred U) (Q : Fin n → Set (Fin U.arity → RV0 O)) (hQ : ∀ i, isRVSet M₀ S (Q i))
     (_ : Pairwise fun i j => Disjoint (Q i) (Q j)) (hQU : ∀ i, Q i ⊆ U.carrier)
     (_ : ⋃ i, Q i = U.carrier),
-    GradedScissors.lcls (C := (muGammaRV M₀ S).full Pred) (⟨U, hU⟩ : ((muGammaRV M₀ S).full Pred).Obj k) =
-      ∑ i, GradedScissors.lcls (C := (muGammaRV M₀ S).full Pred)
+    c.val (⟨U, hU⟩ : ((muGammaRV M₀ S).full Pred).Obj k) =
+      ∑ i, c.val
         (⟨U.restrict (Q i) (hQ i) (hQU i), hPred U _ _ _ hU⟩ : ((muGammaRV M₀ S).full Pred).Obj k)
   | 0, U, hU, Q, hQ, _, hQU, hcover => by
     rw [Finset.univ_eq_empty, Finset.sum_empty]
-    apply GradedScissors.lcls_eq_zero
+    apply c.empty
     change U.carrier = ∅
     rw [← hcover]
     exact iUnion_of_empty Q
@@ -84,16 +90,30 @@ theorem lcls_full_partition (laws : OrdinaryRVProjectionLaws M₀)
       rw [Set.disjoint_iUnion_right]
       intro i
       exact hdisj (Fin.succ_ne_zero i).symm
-    rw [GradedScissors.lcls_eq_add (C := (muGammaRV M₀ S).full Pred)
+    rw [c.cut
       (U := ⟨U, hU⟩) (V := ⟨U.restrict (Q 0) (hQ 0) (hQU 0), hPred U _ _ _ hU⟩)
       (W := ⟨U.restrict B hB hBU, hPred U _ _ _ hU⟩)
       ⟨Q 0, B, hQ 0, hB, hQU 0, hBU, hdisjB, hsplit,
         MuGammaRVObject.isomorphic_refl laws sat _, MuGammaRVObject.isomorphic_refl laws sat _⟩,
       Fin.sum_univ_succ]
     congr 1
-    exact lcls_full_partition laws sat n (U.restrict B hB hBU) (hPred U _ _ _ hU)
+    exact invariant_full_partition laws sat c n (U.restrict B hB hBU) (hPred U _ _ _ hU)
       (fun i => Q i.succ) (fun i => hQ i.succ)
       (fun i j hij => hdisj fun h => hij (Fin.succ_injective _ h)) (fun i _ hx => mem_iUnion.mpr ⟨i, hx⟩) rfl
+
+include hPred in
+/-- The class in `K C[k]` of an object of a full subcategory of `μΓRV` closed under restriction
+is the sum of the classes of the pieces of a definable finite partition. -/
+theorem lcls_full_partition (laws : OrdinaryRVProjectionLaws M₀)
+    (sat : RVCountableSaturation S) {k : ℕ} (n : ℕ) (U : MuGammaRVObject M₀ S k)
+    (hU : Pred U) (Q : Fin n → Set (Fin U.arity → RV0 O)) (hQ : ∀ i, isRVSet M₀ S (Q i))
+    (hdisj : Pairwise fun i j => Disjoint (Q i) (Q j)) (hQU : ∀ i, Q i ⊆ U.carrier)
+    (hcover : ⋃ i, Q i = U.carrier) :
+    GradedScissors.lcls (C := (muGammaRV M₀ S).full Pred) (⟨U, hU⟩ : ((muGammaRV M₀ S).full Pred).Obj k) =
+      ∑ i, GradedScissors.lcls (C := (muGammaRV M₀ S).full Pred)
+        (⟨U.restrict (Q i) (hQ i) (hQU i), hPred U _ _ _ hU⟩ : ((muGammaRV M₀ S).full Pred).Obj k) :=
+  invariant_full_partition Pred hPred laws sat (GradedScissors.lclsInvariant _ k) n U hU Q hQ hdisj
+    hQU hcover
 
 end Full
 
@@ -162,11 +182,18 @@ def translatePiece (π : FormPartition U) (hU : U.IsResidue) (i : Fin π.n) :
     MuGammaRVObject.translate_isResidue (MuGammaRVObject.restrict_isResidue hU _ _ _) _ _,
     fun _ => rfl⟩
 
+/-- The value of an invariant `c` of `vΓRES[k + 1]` attached to a partition: the sum of its values
+on the translates of the pieces. -/
+@[expose]
+def valueWith {G : Type*} [AddCommMonoid G] (c : (volGammaRES M₀ S).LevelInvariant (k + 1) G)
+    (π : FormPartition U) (hU : U.IsResidue) : G :=
+  ∑ i, c.val (π.translatePiece hU i)
+
 /-- The class in `K vΓRES[k + 1]` attached to a partition: the sum of the classes of the
 translates of the pieces. -/
 @[expose]
 def value (π : FormPartition U) (hU : U.IsResidue) : (volGammaRES M₀ S).Level (k + 1) :=
-  ∑ i, GradedScissors.lcls (π.translatePiece hU i)
+  π.valueWith (GradedScissors.lclsInvariant _ _) hU
 
 end FormPartition
 
@@ -182,9 +209,10 @@ namespace FormPartition
 
 variable {k : ℕ} {U : MuGammaRVObject (canonicalStructure (L := L) O hO.out P) S (k + 1)}
 
-/-- Two partitions give the same value. -/
-theorem value_eq (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
-    (hU : U.IsResidue) (π π' : FormPartition U) : π.value hU = π'.value hU := by
+/-- Two partitions give the same value of an invariant. -/
+theorem valueWith_eq (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    {G : Type*} [AddCommMonoid G] (c : (volGammaRES M₀ S).LevelInvariant (k + 1) G)
+    (hU : U.IsResidue) (π π' : FormPartition U) : π.valueWith c hU = π'.valueWith c hU := by
   let R (i : Fin π.n) (j : Fin π'.n) : Set (Fin U.arity → RV0 O) := π.piece i ∩ π'.piece j
   have hR (i : Fin π.n) (j : Fin π'.n) : isRVSet M₀ S (R i j) :=
     isRVSet_inter (π.definable i) (π'.definable j)
@@ -195,36 +223,40 @@ theorem value_eq (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSatura
     ⟨(U.restrict (R i j) (hR i j) (hRU i j)).translate t ht ht0,
       MuGammaRVObject.translate_isResidue (MuGammaRVObject.restrict_isResidue hU _ _ _) _ _,
       fun _ => rfl⟩
-  have h1 (i : Fin π.n) : GradedScissors.lcls (π.translatePiece hU i) =
-      ∑ j, GradedScissors.lcls (Y i j (π.base i) (π.base_mem i) (π.base_ne i)) := by
-    refine lcls_full_partition (fun U => U.IsResidue ∧ U.HasUnitForm) volRES_restrict laws sat
-      π'.n (π.translatePiece hU i).1 (π.translatePiece hU i).2 (fun j => R i j) (hR i)
+  have h1 (i : Fin π.n) : c.val (π.translatePiece hU i) =
+      ∑ j, c.val (Y i j (π.base i) (π.base_mem i) (π.base_ne i)) := by
+    refine invariant_full_partition (fun U => U.IsResidue ∧ U.HasUnitForm) volRES_restrict laws sat
+      c π'.n (π.translatePiece hU i).1 (π.translatePiece hU i).2 (fun j => R i j) (hR i)
       (fun j j' hjj' => ?_) (fun j _ hx => hx.1) ?_
     · exact Set.disjoint_of_subset inter_subset_right inter_subset_right (π'.disjoint hjj')
     · change ⋃ j, π.piece i ∩ π'.piece j = π.piece i
       rw [← inter_iUnion, π'.cover]
       exact inter_eq_left.mpr (π.piece_subset i)
-  have h2 (j : Fin π'.n) : GradedScissors.lcls (π'.translatePiece hU j) =
-      ∑ i, GradedScissors.lcls (Y i j (π'.base j) (π'.base_mem j) (π'.base_ne j)) := by
-    refine lcls_full_partition (fun U => U.IsResidue ∧ U.HasUnitForm) volRES_restrict laws sat
-      π.n (π'.translatePiece hU j).1 (π'.translatePiece hU j).2 (fun i => R i j)
+  have h2 (j : Fin π'.n) : c.val (π'.translatePiece hU j) =
+      ∑ i, c.val (Y i j (π'.base j) (π'.base_mem j) (π'.base_ne j)) := by
+    refine invariant_full_partition (fun U => U.IsResidue ∧ U.HasUnitForm) volRES_restrict laws sat
+      c π.n (π'.translatePiece hU j).1 (π'.translatePiece hU j).2 (fun i => R i j)
       (fun i => hR i j) (fun i i' hii' => ?_) (fun i _ hx => hx.2) ?_
     · exact Set.disjoint_of_subset inter_subset_left inter_subset_left (π.disjoint hii')
     · change ⋃ i, π.piece i ∩ π'.piece j = π'.piece j
       rw [← iUnion_inter, π.cover]
       exact inter_eq_right.mpr (π'.piece_subset j)
   have h3 (i : Fin π.n) (j : Fin π'.n) :
-      GradedScissors.lcls (Y i j (π.base i) (π.base_mem i) (π.base_ne i)) =
-        GradedScissors.lcls (Y i j (π'.base j) (π'.base_mem j) (π'.base_ne j)) := by
-    apply GradedScissors.lcls_eq_of_iso
+      c.val (Y i j (π.base i) (π.base_mem i) (π.base_ne i)) =
+        c.val (Y i j (π'.base j) (π'.base_mem j) (π'.base_ne j)) := by
+    apply c.iso
     obtain ⟨Frefl⟩ := MuGammaRVObject.isomorphic_refl laws sat (U.restrict (R i j) (hR i j) (hRU i j))
     exact MuGammaRVObject.translate_isomorphic Frefl _ _ _ _
       (fun x => π.form_eq i ⟨x.val, hRU i j x.property⟩ x.property.1)
       (fun x => π'.form_eq j ⟨x.val, hRU i j x.property⟩ x.property.2)
-  change ∑ i, GradedScissors.lcls (π.translatePiece hU i) =
-    ∑ j, GradedScissors.lcls (π'.translatePiece hU j)
+  change ∑ i, c.val (π.translatePiece hU i) = ∑ j, c.val (π'.translatePiece hU j)
   simp only [h1, h2, h3]
   exact Finset.sum_comm
+
+/-- Two partitions give the same value. -/
+theorem value_eq (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    (hU : U.IsResidue) (π π' : FormPartition U) : π.value hU = π'.value hU :=
+  π.valueWith_eq laws sat _ hU π'
 
 end FormPartition
 
@@ -277,22 +309,36 @@ theorem FormPartition.nonempty {k : ℕ} (U : MuGammaRVObject M₀ S (k + 1)) (h
   choose t ht ht0 hform using hbase
   exact ⟨⟨n, Q, hQ, hdisj, hcover, t, ht, ht0, hform⟩⟩
 
+/-- The value of an invariant `c` of `vΓRES[k + 1]` attached to an object of `μΓRES[k + 1]`. -/
+@[expose]
+def resValueWith {k : ℕ} {G : Type*} [AddCommMonoid G]
+    (c : (volGammaRES M₀ S).LevelInvariant (k + 1) G) (U : MuGammaRVObject M₀ S (k + 1))
+    (hU : U.IsResidue) : G :=
+  (FormPartition.nonempty T separate witness U hU).some.valueWith c hU
+
 /-- The class in `K vΓRES[k + 1]` attached to an object of `μΓRES[k + 1]`. -/
 @[expose]
 def resValue {k : ℕ} (U : MuGammaRVObject M₀ S (k + 1)) (hU : U.IsResidue) :
     (volGammaRES M₀ S).Level (k + 1) :=
-  (FormPartition.nonempty T separate witness U hU).some.value hU
+  resValueWith T separate witness (GradedScissors.lclsInvariant _ _) U hU
+
+theorem resValueWith_eq (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    {k : ℕ} {G : Type*} [AddCommMonoid G] (c : (volGammaRES M₀ S).LevelInvariant (k + 1) G)
+    {U : MuGammaRVObject M₀ S (k + 1)} (hU : U.IsResidue) (π : FormPartition U) :
+    resValueWith T separate witness c U hU = π.valueWith c hU :=
+  FormPartition.valueWith_eq laws sat c hU _ π
 
 theorem resValue_eq (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
     {k : ℕ} {U : MuGammaRVObject M₀ S (k + 1)} (hU : U.IsResidue) (π : FormPartition U) :
     resValue T separate witness U hU = π.value hU :=
-  FormPartition.value_eq laws sat hU _ π
+  resValueWith_eq T separate witness laws sat _ hU π
 
-/-- `resValue` is invariant under isomorphisms. -/
-theorem resValue_iso (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
-    (tsmooth : TorsorGenericSmoothness O M₀) {k : ℕ} {U V : MuGammaRVObject M₀ S (k + 1)}
+/-- The value of an invariant is invariant under isomorphisms. -/
+theorem resValueWith_iso (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    (tsmooth : TorsorGenericSmoothness O M₀) {k : ℕ} {G : Type*} [AddCommMonoid G]
+    (c : (volGammaRES M₀ S).LevelInvariant (k + 1) G) {U V : MuGammaRVObject M₀ S (k + 1)}
     (hU : U.IsResidue) (hV : V.IsResidue) (F : FormedSet.GammaHom M₀ S U.data V.data) :
-    resValue T separate witness U hU = resValue T separate witness V hV := by
+    resValueWith T separate witness c U hU = resValueWith T separate witness c V hV := by
   obtain ⟨π⟩ := FormPartition.nonempty T separate witness U hU
   obtain ⟨ρ⟩ := FormPartition.nonempty T separate witness V hV
   let idx (m : Fin (π.n * ρ.n)) : Fin π.n × Fin ρ.n := finProdFinEquiv.symm m
@@ -352,23 +398,32 @@ theorem resValue_iso (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSa
           rw [← hxy]
           exact hq
         exact ρ.form_eq _ y hy'⟩
-  rw [resValue_eq T separate witness laws sat hU σ, resValue_eq T separate witness laws sat hV σ']
-  refine Finset.sum_congr rfl fun m _ => GradedScissors.lcls_eq_of_iso ?_
+  rw [resValueWith_eq T separate witness laws sat c hU σ,
+    resValueWith_eq T separate witness laws sat c hV σ']
+  refine Finset.sum_congr rfl fun m _ => c.iso ?_
   obtain ⟨G⟩ := MuGammaRVObject.isomorphic_restrict laws sat tsmooth T separate F (R m) (hR m) (hRU m)
   exact MuGammaRVObject.translate_isomorphic G _ _ _ _
     (fun x => π.form_eq _ ⟨x.val, hRU m x.property⟩ x.property.1)
     (fun y => σ'.form_eq m ⟨y.val, homImage_subset F (R m) y.property⟩ y.property)
 
-/-- `resValue` adds up over cuts. -/
-theorem resValue_cut (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
-    (tsmooth : TorsorGenericSmoothness O M₀) {k : ℕ} {U V W : MuGammaRVObject M₀ S (k + 1)}
+/-- `resValue` is invariant under isomorphisms. -/
+theorem resValue_iso (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    (tsmooth : TorsorGenericSmoothness O M₀) {k : ℕ} {U V : MuGammaRVObject M₀ S (k + 1)}
+    (hU : U.IsResidue) (hV : V.IsResidue) (F : FormedSet.GammaHom M₀ S U.data V.data) :
+    resValue T separate witness U hU = resValue T separate witness V hV :=
+  resValueWith_iso T separate witness laws sat tsmooth _ hU hV F
+
+/-- The value of an invariant adds up over cuts. -/
+theorem resValueWith_cut (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    (tsmooth : TorsorGenericSmoothness O M₀) {k : ℕ} {G : Type*} [AddCommMonoid G]
+    (c : (volGammaRES M₀ S).LevelInvariant (k + 1) G) {U V W : MuGammaRVObject M₀ S (k + 1)}
     (hU : U.IsResidue) (hV : V.IsResidue) (hW : W.IsResidue) (h : (muGammaRV M₀ S).IsCut U V W) :
-    resValue T separate witness U hU =
-      resValue T separate witness V hV + resValue T separate witness W hW := by
+    resValueWith T separate witness c U hU =
+      resValueWith T separate witness c V hV + resValueWith T separate witness c W hW := by
   obtain ⟨A, B, hA, hB, hAU, hBU, hAB, hcov, ⟨FA⟩, ⟨FB⟩⟩ := h
-  rw [← resValue_iso T separate witness laws sat tsmooth
+  rw [← resValueWith_iso T separate witness laws sat tsmooth c
       (MuGammaRVObject.restrict_isResidue hU A hA hAU) hV FA,
-    ← resValue_iso T separate witness laws sat tsmooth
+    ← resValueWith_iso T separate witness laws sat tsmooth c
       (MuGammaRVObject.restrict_isResidue hU B hB hBU) hW FB]
   obtain ⟨π⟩ := FormPartition.nonempty T separate witness U hU
   let πA : FormPartition (U.restrict A hA hAU) :=
@@ -387,13 +442,13 @@ theorem resValue_cut (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSa
         rw [← iUnion_inter, π.cover]
         exact inter_eq_right.mpr hBU,
       π.base, π.base_mem, π.base_ne, fun i x hx => π.form_eq i ⟨x.val, hBU x.property⟩ hx.1⟩
-  rw [resValue_eq T separate witness laws sat hU π, resValue_eq T separate witness laws sat _ πA,
-    resValue_eq T separate witness laws sat _ πB]
-  change ∑ i, GradedScissors.lcls (π.translatePiece hU i) =
-    ∑ i, GradedScissors.lcls (πA.translatePiece _ i) +
-      ∑ i, GradedScissors.lcls (πB.translatePiece _ i)
+  rw [resValueWith_eq T separate witness laws sat c hU π,
+    resValueWith_eq T separate witness laws sat c _ πA,
+    resValueWith_eq T separate witness laws sat c _ πB]
+  change ∑ i, c.val (π.translatePiece hU i) =
+    ∑ i, c.val (πA.translatePiece _ i) + ∑ i, c.val (πB.translatePiece _ i)
   rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ => GradedScissors.lcls_eq_add ?_
+  refine Finset.sum_congr rfl fun i _ => c.cut ?_
   refine ⟨π.piece i ∩ A, π.piece i ∩ B, isRVSet_inter (π.definable i) hA,
     isRVSet_inter (π.definable i) hB, inter_subset_left, inter_subset_left,
     Set.disjoint_of_subset inter_subset_right inter_subset_right hAB, ?_,
@@ -402,15 +457,30 @@ theorem resValue_cut (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSa
   rw [← inter_union_distrib_left, hcov]
   exact inter_eq_left.mpr (π.piece_subset i)
 
+/-- `resValue` adds up over cuts. -/
+theorem resValue_cut (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    (tsmooth : TorsorGenericSmoothness O M₀) {k : ℕ} {U V W : MuGammaRVObject M₀ S (k + 1)}
+    (hU : U.IsResidue) (hV : V.IsResidue) (hW : W.IsResidue) (h : (muGammaRV M₀ S).IsCut U V W) :
+    resValue T separate witness U hU =
+      resValue T separate witness V hV + resValue T separate witness W hW :=
+  resValueWith_cut T separate witness laws sat tsmooth _ hU hV hW h
+
+/-- The value of an invariant vanishes on empty objects. -/
+theorem resValueWith_empty (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    {k : ℕ} {G : Type*} [AddCommMonoid G] (c : (volGammaRES M₀ S).LevelInvariant (k + 1) G)
+    {U : MuGammaRVObject M₀ S (k + 1)} (hU : U.IsResidue) (h : U.carrier = ∅) :
+    resValueWith T separate witness c U hU = 0 := by
+  obtain ⟨π⟩ := FormPartition.nonempty T separate witness U hU
+  rw [resValueWith_eq T separate witness laws sat c hU π]
+  refine Finset.sum_eq_zero fun i _ => c.empty ?_
+  change π.piece i = ∅
+  exact eq_empty_of_subset_empty (h ▸ π.piece_subset i)
+
 /-- `resValue` vanishes on empty objects. -/
 theorem resValue_empty (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
     {k : ℕ} {U : MuGammaRVObject M₀ S (k + 1)} (hU : U.IsResidue) (h : U.carrier = ∅) :
-    resValue T separate witness U hU = 0 := by
-  obtain ⟨π⟩ := FormPartition.nonempty T separate witness U hU
-  rw [resValue_eq T separate witness laws sat hU π]
-  refine Finset.sum_eq_zero fun i _ => GradedScissors.lcls_eq_zero ?_
-  change π.piece i = ∅
-  exact eq_empty_of_subset_empty (h ▸ π.piece_subset i)
+    resValue T separate witness U hU = 0 :=
+  resValueWith_empty T separate witness laws sat _ hU h
 
 /-! ### The isomorphism -/
 
@@ -512,6 +582,97 @@ theorem remark_3_12 (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSat
     Function.RightInverse.surjective (g := muToVolLevel T separate witness laws sat tsmooth k)
       fun y => DFunLike.congr_fun (remark_3_12_right_inv T separate witness laws sat tsmooth k) y⟩
 
+/-! ### The isomorphism of Grothendieck semigroups -/
+
+/-- The map `K₊ vΓRES[k] → K₊ μΓRES[k]` induced by the inclusion. -/
+@[expose]
+def volToMuLevelPlus (k : ℕ) : (volGammaRES M₀ S).LevelPlus k →+ (muGammaRES M₀ S).LevelPlus k :=
+  GradedScissors.levelPlusMap (muGammaRES M₀ S) (fun U => ⟨U.1, U.2.1⟩) (fun _ _ h => h)
+    (fun _ _ _ h => h) (fun _ h => h)
+
+/-- The map `K₊ μΓRES[k + 1] → K₊ vΓRES[k + 1]`: the sum of the classes of the translates of the
+pieces of a partition into pieces of constant volume form. -/
+@[expose]
+def muToVolLevelPlus (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    (tsmooth : TorsorGenericSmoothness O M₀) (k : ℕ) :
+    (muGammaRES M₀ S).LevelPlus (k + 1) →+ (volGammaRES M₀ S).LevelPlus (k + 1) :=
+  GradedScissors.LevelPlus.lift
+    (fun U => resValueWith T separate witness (GradedScissors.lpclsInvariant _ _) U.1 U.2)
+    (fun _ _ h => by
+      obtain ⟨F⟩ := h
+      exact resValueWith_iso T separate witness laws sat tsmooth _ _ _ F)
+    (fun U V W h => resValueWith_cut T separate witness laws sat tsmooth _ U.2 V.2 W.2 h)
+    (fun U h => resValueWith_empty T separate witness laws sat _ U.2 h)
+
+theorem volToMuLevelPlus_lpcls {k : ℕ} (V : (volGammaRES M₀ S).Obj k) :
+    volToMuLevelPlus k (GradedScissors.lpcls V) =
+      GradedScissors.lpcls (C := muGammaRES M₀ S) ⟨V.1, V.2.1⟩ :=
+  GradedScissors.levelPlusMap_lpcls _ _ _ _ _ V
+
+include separate witness in
+theorem remark_3_12_semigroup_left_inv (laws : OrdinaryRVProjectionLaws M₀)
+    (sat : RVCountableSaturation S) (tsmooth : TorsorGenericSmoothness O M₀) (k : ℕ) :
+    (muToVolLevelPlus T separate witness laws sat tsmooth k).comp (volToMuLevelPlus (k + 1)) =
+      AddMonoidHom.id _ := by
+  refine GradedScissors.LevelPlus.addHom_ext fun V => ?_
+  change muToVolLevelPlus T separate witness laws sat tsmooth k
+    (volToMuLevelPlus (k + 1) (GradedScissors.lpcls V)) = GradedScissors.lpcls V
+  rw [volToMuLevelPlus_lpcls]
+  refine (GradedScissors.LevelPlus.lift_lpcls _ _ _ _ _).trans ?_
+  let π : FormPartition V.1 :=
+    ⟨1, fun _ => V.1.carrier, fun _ => V.1.definable,
+      fun i j hij => absurd (Subsingleton.elim i j) hij, iUnion_const _,
+      fun _ => 1, fun _ => one_mem_base, fun _ => rv_one_ne_zero,
+      fun _ x _ => (V.2.2 x).trans signedLabel_one.symm⟩
+  rw [resValueWith_eq T separate witness laws sat _ V.2.1 π]
+  change ∑ i, GradedScissors.lpcls (π.translatePiece V.2.1 i) = _
+  rw [Fin.sum_univ_one]
+  apply GradedScissors.lpcls_eq_of_iso
+  refine MuGammaRVObject.isomorphic_of_reindex laws sat _ _ (Equiv.refl _) (fun _ => Iff.rfl) 1
+    (fun x => ?_) (fun x => ?_)
+  · exact (translateLabel_one _).symm
+  · rw [Equiv.Perm.sign_one, map_one, mul_one]
+    exact (V.2.2 _).symm
+
+include separate witness in
+theorem remark_3_12_semigroup_right_inv (laws : OrdinaryRVProjectionLaws M₀)
+    (sat : RVCountableSaturation S) (tsmooth : TorsorGenericSmoothness O M₀) (k : ℕ) :
+    (volToMuLevelPlus (k + 1)).comp (muToVolLevelPlus T separate witness laws sat tsmooth k) =
+      AddMonoidHom.id _ := by
+  refine GradedScissors.LevelPlus.addHom_ext fun U => ?_
+  obtain ⟨U0, hU0⟩ := U
+  change volToMuLevelPlus (k + 1) (muToVolLevelPlus T separate witness laws sat tsmooth k
+    (GradedScissors.lpcls (⟨U0, hU0⟩ : (muGammaRES M₀ S).Obj (k + 1)))) =
+      GradedScissors.lpcls (⟨U0, hU0⟩ : (muGammaRES M₀ S).Obj (k + 1))
+  refine (congrArg (volToMuLevelPlus (k + 1))
+    (GradedScissors.LevelPlus.lift_lpcls (C := muGammaRES M₀ S) _ _ _ _
+      (⟨U0, hU0⟩ : (muGammaRES M₀ S).Obj (k + 1)))).trans ?_
+  obtain ⟨π⟩ := FormPartition.nonempty T separate witness U0 hU0
+  rw [resValueWith_eq T separate witness laws sat _ hU0 π]
+  change volToMuLevelPlus (k + 1) (∑ i, GradedScissors.lpcls (π.translatePiece hU0 i)) = _
+  rw [map_sum]
+  simp only [volToMuLevelPlus_lpcls]
+  refine Eq.trans ?_ (invariant_full_partition (fun U => U.IsResidue)
+    (fun U A hA hAU h => MuGammaRVObject.restrict_isResidue h A hA hAU) laws sat
+    (GradedScissors.lpclsInvariant _ _) π.n U0 hU0
+    π.piece π.definable π.disjoint π.piece_subset π.cover).symm
+  refine Finset.sum_congr rfl fun i _ => (GradedScissors.lpcls_eq_of_iso ?_).symm
+  exact remark_3_12_isomorphic laws sat _ (π.base_mem i) (π.base_ne i)
+    (fun x => π.form_eq i ⟨x.val, π.piece_subset i x.property⟩ x.property)
+
+include separate witness in
+/-- **Remark 3.12 for the Grothendieck semigroups.** For `k > 0`, the map
+`K₊ vΓRES[k] → K₊ μΓRES[k]` induced by the inclusion of categories is an isomorphism. -/
+theorem remark_3_12_semigroup (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    (tsmooth : TorsorGenericSmoothness O M₀) (k : ℕ) :
+    Function.Bijective (volToMuLevelPlus (S := S) (k + 1)) :=
+  ⟨Function.LeftInverse.injective (g := muToVolLevelPlus T separate witness laws sat tsmooth k)
+      fun x => DFunLike.congr_fun
+        (remark_3_12_semigroup_left_inv T separate witness laws sat tsmooth k) x,
+    Function.RightInverse.surjective (g := muToVolLevelPlus T separate witness laws sat tsmooth k)
+      fun y => DFunLike.congr_fun
+        (remark_3_12_semigroup_right_inv T separate witness laws sat tsmooth k) y⟩
+
 end Inverse
 
 end Canonical
@@ -543,6 +704,21 @@ theorem remark_3_12_of_induced (T : RVValueSection O)
     (smooth : GeneralizedEuler.Section3.HasOMinimalGenericSmoothness L (Residue O)) (k : ℕ) :
     Function.Bijective (volToMuLevel (S := S) (k + 1)) :=
   remark_3_12 T separate witness laws sat (torsorGenericSmoothness_of_induced induced smooth) k
+
+/-- **Remark 3.12 for the Grothendieck semigroups, from the first paper's inputs**, in one universe
+(`torsorGenericSmoothness_of_induced`). -/
+theorem remark_3_12_semigroup_of_induced (T : RVValueSection O)
+    (separate : ∀ {I : Type} [Finite I] (D : Set (I → RV0 O)), isRVSet M₀ S D →
+      SeparatedSets (fun _ => True) (fun _ => True)
+        {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
+    (witness : ∀ {n} (D : Set (Fin n → RV0 O)), isRVSet M₀ S D → D.Nonempty →
+      ∃ x ∈ D, ∀ i, x i ∈ S.carrier .rv)
+    (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    (induced : HasInducedResidueDefinability O M₀)
+    (smooth : GeneralizedEuler.Section3.HasOMinimalGenericSmoothness L (Residue O)) (k : ℕ) :
+    Function.Bijective (volToMuLevelPlus (S := S) (k + 1)) :=
+  remark_3_12_semigroup T separate witness laws sat
+    (torsorGenericSmoothness_of_induced induced smooth) k
 
 end Induced
 

@@ -26,6 +26,7 @@ public import TCVFSection3.ExchangeRV
 public import TCVFSection3.ExchangeGamma
 public import TCVFSection3.ProductHoms
 public import TCVFSection3.GradedPresentation
+public import TCVFSection3.LevelSemigroups
 public import TCVFSection3.ProductLevels
 public import TCVFSection3.FiberedDecomposition
 public import TCVFSection3.FiberedCharts
