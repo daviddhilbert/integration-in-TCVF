@@ -103,6 +103,27 @@ public import TCVFSection3.GenericContinuity
 public import TCVFSection3.LocalBijection
 public import TCVFSection3.SignedFn
 public import TCVFSection3.Notation322
+public import TCVFSection3.ValueClassTransfer
+public import TCVFSection3.ZeroPatterns
+public import TCVFSection3.DegreeZeroCategories
+public import TCVFSection3.Remark312Pairs
+public import TCVFSection3.ResidueCurves
+public import TCVFSection3.Remark312LogForm
+public import TCVFSection3.VFProducts
+public import TCVFSection3.VFProductObjects
+public import TCVFSection3.VFSemirings
+public import TCVFSection3.VFExchange
+public import TCVFSection3.LevelPlusGraded
+public import TCVFSection3.GradedTensor
+public import TCVFSection3.PlusProductLevels
+public import TCVFSection3.GradedIsomorphisms
+public import TCVFSection3.PointRing
+public import TCVFSection3.FiniteValueIso
+public import TCVFSection3.UnsignedPhi
+public import TCVFSection3.SignedPushforward
+public import TCVFSection3.ForgetfulEuler
+public import TCVFSection3.HalfLines
+public import TCVFSection3.ResidueDegreeZero
 
 /-!
 # Section 3 · Grothendieck semirings
