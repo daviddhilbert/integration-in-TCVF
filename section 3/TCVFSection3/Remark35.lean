@@ -20,8 +20,8 @@ first paper's `UnaryRecoveryHypotheses` and saturation over the named fibers, th
 of the two sets. So the congruence is an equivalence relation
 (`EssentialBijection.congruent_equivalence`).
 
-The remaining claims of the remark, that the quotient categories of `μVF[k]` (and of the other
-categories with volume forms) are groupoids, are not formalized.
+The category structure, the compatibility of the congruence with composition and the groupoid
+statements are in the modules `EssentialBijections`, `MeasurePreserving` and `Remark35Groupoid`.
 -/
 
 public section

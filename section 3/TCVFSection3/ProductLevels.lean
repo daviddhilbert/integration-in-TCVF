@@ -476,16 +476,47 @@ include separate witness in
 /-- **Remark 3.12** for the presented rings: for `k > 0`, the homomorphism
 `K vΓRES[*] → K μΓRES[*]` is a bijection from the homogeneous part of degree `k` of `K vΓRES[*]`
 onto that of `K μΓRES[*]`. -/
-theorem remark_3_12_ring (cont : RVGenericContinuity S) (k : ℕ) :
+theorem remark_3_12_ring (tsmooth : TorsorGenericSmoothness O M₀) (k : ℕ) :
     Set.BijOn (volGammaRESToMuGammaRESRing (S := S))
       ((volGammaRES M₀ S).ringHomogeneous (k + 1))
       ((muGammaRES M₀ S).ringHomogeneous (k + 1)) :=
   GradedScissors.LevelProducts.ringHom_bijOn_homogeneous (muGammaRESProducts laws sat) _
-    (volToMuLevel (k + 1)) (remark_3_12 T separate witness laws sat cont k) fun U =>
+    (volToMuLevel (k + 1)) (remark_3_12 T separate witness laws sat tsmooth k) fun U =>
       (GradedScissors.ringMap_rcls (volGammaRES M₀ S) (muGammaRES M₀ S) (fun U => ⟨U.1, U.2.1⟩)
         id id id id id U).trans
         ((GradedScissors.levelToRing_lcls _ _).symm.trans (congrArg _ (volToMuLevel_lcls U).symm))
 
 end Canonical
+
+/-! ### With the inputs of the first paper, in one universe -/
+
+section Induced
+
+universe u
+
+variable {K : Type u} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {O : ValuationSubring K}
+  [hO : Fact (IsOrderConvex O)] {L : Language.{u, u}} [L.Structure K] [L.Structure (Residue O)]
+  {E : Type u} {P : E → RV0 O → RV0 O}
+  {S : SortedSubstructure (canonicalStructure (L := L) O hO.out P)}
+
+local notation "M₀" => canonicalStructure (L := L) O hO.out P
+
+/-- **Remark 3.12 for the presented rings, from the first paper's inputs**, in one universe
+(`torsorGenericSmoothness_of_induced`). -/
+theorem remark_3_12_ring_of_induced (T : RVValueSection O)
+    (separate : ∀ {I : Type} [Finite I] (D : Set (I → RV0 O)), isRVSet M₀ S D →
+      SeparatedSets (fun _ => True) (fun _ => True)
+        {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
+    (witness : ∀ {n} (D : Set (Fin n → RV0 O)), isRVSet M₀ S D → D.Nonempty →
+      ∃ x ∈ D, ∀ i, x i ∈ S.carrier .rv)
+    (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    (induced : HasInducedResidueDefinability O M₀)
+    (smooth : GeneralizedEuler.Section3.HasOMinimalGenericSmoothness L (Residue O)) (k : ℕ) :
+    Set.BijOn (volGammaRESToMuGammaRESRing (S := S))
+      ((volGammaRES M₀ S).ringHomogeneous (k + 1))
+      ((muGammaRES M₀ S).ringHomogeneous (k + 1)) :=
+  remark_3_12_ring laws sat T separate witness (torsorGenericSmoothness_of_induced induced smooth) k
+
+end Induced
 
 end IntegrationTCVF.Section3

@@ -3,6 +3,7 @@ module
 public import TCVFSection3.Scaling
 public import TCVFSection3.GradedPresentation
 public import TCVFSection3.Remark312
+public import TCVFSection3.GenericContinuity
 
 /-!
 # Remark 3.12 · `K μΓRES[k] ≅ K vΓRES[k]` for `k > 0`
@@ -13,10 +14,10 @@ of the categories, `K vΓRES[k] ≅ K μΓRES[k]` (`remark_3_12`). The inverse s
 partition of `U` on whose pieces `ω` is constant, equal to `vrv(t_i)` (`FormPartition`). The sum
 does not depend on the partition (`FormPartition.value_eq`): on a common refinement, two
 translates of the same piece by points with the same `vrv` are isomorphic (`Scaling`). It is
-invariant under isomorphisms: an isomorphism restricts to the pieces (`Restriction`) and then
-translates. The hypotheses are those of `remark_3_12_surjective` (the first paper's Lemma 4.17) and
-the generic continuity of definable functions on `RV` (`RVGenericContinuity`, for the
-restriction).
+invariant under isomorphisms: an isomorphism restricts to the pieces
+(`MuGammaRVObject.isomorphic_restrict`, module `GenericContinuity`) and then translates. The hypotheses are those of `remark_3_12_surjective` (the first paper's Lemma 4.17) and
+the first paper's generic smoothness of maps of residue torsors (`TorsorGenericSmoothness`, for the
+generic continuity used by the restriction).
 -/
 
 public section
@@ -289,7 +290,7 @@ theorem resValue_eq (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSat
 
 /-- `resValue` is invariant under isomorphisms. -/
 theorem resValue_iso (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
-    (cont : RVGenericContinuity S) {k : ℕ} {U V : MuGammaRVObject M₀ S (k + 1)}
+    (tsmooth : TorsorGenericSmoothness O M₀) {k : ℕ} {U V : MuGammaRVObject M₀ S (k + 1)}
     (hU : U.IsResidue) (hV : V.IsResidue) (F : FormedSet.GammaHom M₀ S U.data V.data) :
     resValue T separate witness U hU = resValue T separate witness V hV := by
   obtain ⟨π⟩ := FormPartition.nonempty T separate witness U hU
@@ -353,21 +354,21 @@ theorem resValue_iso (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSa
         exact ρ.form_eq _ y hy'⟩
   rw [resValue_eq T separate witness laws sat hU σ, resValue_eq T separate witness laws sat hV σ']
   refine Finset.sum_congr rfl fun m _ => GradedScissors.lcls_eq_of_iso ?_
-  obtain ⟨G⟩ := MuGammaRVObject.isomorphic_restrict laws sat cont F (R m) (hR m) (hRU m)
+  obtain ⟨G⟩ := MuGammaRVObject.isomorphic_restrict laws sat tsmooth T separate F (R m) (hR m) (hRU m)
   exact MuGammaRVObject.translate_isomorphic G _ _ _ _
     (fun x => π.form_eq _ ⟨x.val, hRU m x.property⟩ x.property.1)
     (fun y => σ'.form_eq m ⟨y.val, homImage_subset F (R m) y.property⟩ y.property)
 
 /-- `resValue` adds up over cuts. -/
 theorem resValue_cut (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
-    (cont : RVGenericContinuity S) {k : ℕ} {U V W : MuGammaRVObject M₀ S (k + 1)}
+    (tsmooth : TorsorGenericSmoothness O M₀) {k : ℕ} {U V W : MuGammaRVObject M₀ S (k + 1)}
     (hU : U.IsResidue) (hV : V.IsResidue) (hW : W.IsResidue) (h : (muGammaRV M₀ S).IsCut U V W) :
     resValue T separate witness U hU =
       resValue T separate witness V hV + resValue T separate witness W hW := by
   obtain ⟨A, B, hA, hB, hAU, hBU, hAB, hcov, ⟨FA⟩, ⟨FB⟩⟩ := h
-  rw [← resValue_iso T separate witness laws sat cont
+  rw [← resValue_iso T separate witness laws sat tsmooth
       (MuGammaRVObject.restrict_isResidue hU A hA hAU) hV FA,
-    ← resValue_iso T separate witness laws sat cont
+    ← resValue_iso T separate witness laws sat tsmooth
       (MuGammaRVObject.restrict_isResidue hU B hB hBU) hW FB]
   obtain ⟨π⟩ := FormPartition.nonempty T separate witness U hU
   let πA : FormPartition (U.restrict A hA hAU) :=
@@ -430,13 +431,13 @@ def volToMuLevel (k : ℕ) : (volGammaRES M₀ S).Level k →+ (muGammaRES M₀ 
 /-- The map `K μΓRES[k + 1] → K vΓRES[k + 1]` given by `resValue`. -/
 @[expose]
 def muToVolLevel (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
-    (cont : RVGenericContinuity S) (k : ℕ) :
+    (tsmooth : TorsorGenericSmoothness O M₀) (k : ℕ) :
     (muGammaRES M₀ S).Level (k + 1) →+ (volGammaRES M₀ S).Level (k + 1) :=
   GradedScissors.Level.lift (fun U => resValue T separate witness U.1 U.2)
     (fun _ _ h => by
       obtain ⟨F⟩ := h
-      exact resValue_iso T separate witness laws sat cont _ _ F)
-    (fun U V W h => resValue_cut T separate witness laws sat cont U.2 V.2 W.2 h)
+      exact resValue_iso T separate witness laws sat tsmooth _ _ F)
+    (fun U V W h => resValue_cut T separate witness laws sat tsmooth U.2 V.2 W.2 h)
     (fun U h => resValue_empty T separate witness laws sat U.2 h)
 
 theorem volToMuLevel_lcls {k : ℕ} (V : (volGammaRES M₀ S).Obj k) :
@@ -445,21 +446,21 @@ theorem volToMuLevel_lcls {k : ℕ} (V : (volGammaRES M₀ S).Obj k) :
   GradedScissors.levelMap_lcls _ _ _ _ _ V
 
 theorem muToVolLevel_lcls (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
-    (cont : RVGenericContinuity S) {k : ℕ} (U : (muGammaRES M₀ S).Obj (k + 1)) :
-    muToVolLevel T separate witness laws sat cont k (GradedScissors.lcls U) =
+    (tsmooth : TorsorGenericSmoothness O M₀) {k : ℕ} (U : (muGammaRES M₀ S).Obj (k + 1)) :
+    muToVolLevel T separate witness laws sat tsmooth k (GradedScissors.lcls U) =
       resValue T separate witness U.1 U.2 :=
   GradedScissors.Level.lift_lcls _ _ _ _ U
 
 include separate witness in
 theorem remark_3_12_left_inv (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
-    (cont : RVGenericContinuity S) (k : ℕ) :
-    (muToVolLevel T separate witness laws sat cont k).comp (volToMuLevel (k + 1)) =
+    (tsmooth : TorsorGenericSmoothness O M₀) (k : ℕ) :
+    (muToVolLevel T separate witness laws sat tsmooth k).comp (volToMuLevel (k + 1)) =
       AddMonoidHom.id _ := by
   refine GradedScissors.Level.addHom_ext fun V => ?_
-  change muToVolLevel T separate witness laws sat cont k
+  change muToVolLevel T separate witness laws sat tsmooth k
     (volToMuLevel (k + 1) (GradedScissors.lcls V)) = GradedScissors.lcls V
   rw [volToMuLevel_lcls]
-  refine (muToVolLevel_lcls T separate witness laws sat cont _).trans ?_
+  refine (muToVolLevel_lcls T separate witness laws sat tsmooth _).trans ?_
   let π : FormPartition V.1 :=
     ⟨1, fun _ => V.1.carrier, fun _ => V.1.definable,
       fun i j hij => absurd (Subsingleton.elim i j) hij, iUnion_const _,
@@ -477,16 +478,16 @@ theorem remark_3_12_left_inv (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCou
 
 include separate witness in
 theorem remark_3_12_right_inv (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
-    (cont : RVGenericContinuity S) (k : ℕ) :
-    (volToMuLevel (k + 1)).comp (muToVolLevel T separate witness laws sat cont k) =
+    (tsmooth : TorsorGenericSmoothness O M₀) (k : ℕ) :
+    (volToMuLevel (k + 1)).comp (muToVolLevel T separate witness laws sat tsmooth k) =
       AddMonoidHom.id _ := by
   refine GradedScissors.Level.addHom_ext fun U => ?_
   obtain ⟨U0, hU0⟩ := U
-  change volToMuLevel (k + 1) (muToVolLevel T separate witness laws sat cont k
+  change volToMuLevel (k + 1) (muToVolLevel T separate witness laws sat tsmooth k
     (GradedScissors.lcls (⟨U0, hU0⟩ : (muGammaRES M₀ S).Obj (k + 1)))) =
       GradedScissors.lcls (⟨U0, hU0⟩ : (muGammaRES M₀ S).Obj (k + 1))
   refine (congrArg (volToMuLevel (k + 1))
-    (muToVolLevel_lcls T separate witness laws sat cont (k := k)
+    (muToVolLevel_lcls T separate witness laws sat tsmooth (k := k)
       (⟨U0, hU0⟩ : (muGammaRES M₀ S).Obj (k + 1)))).trans ?_
   obtain ⟨π⟩ := FormPartition.nonempty T separate witness U0 hU0
   rw [resValue_eq T separate witness laws sat hU0 π]
@@ -504,15 +505,45 @@ include separate witness in
 /-- **Remark 3.12.** For `k > 0`, the map `K vΓRES[k] → K μΓRES[k]` induced by the inclusion of
 categories is an isomorphism of the Grothendieck groups. -/
 theorem remark_3_12 (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
-    (cont : RVGenericContinuity S) (k : ℕ) :
+    (tsmooth : TorsorGenericSmoothness O M₀) (k : ℕ) :
     Function.Bijective (volToMuLevel (S := S) (k + 1)) :=
-  ⟨Function.LeftInverse.injective (g := muToVolLevel T separate witness laws sat cont k)
-      fun x => DFunLike.congr_fun (remark_3_12_left_inv T separate witness laws sat cont k) x,
-    Function.RightInverse.surjective (g := muToVolLevel T separate witness laws sat cont k)
-      fun y => DFunLike.congr_fun (remark_3_12_right_inv T separate witness laws sat cont k) y⟩
+  ⟨Function.LeftInverse.injective (g := muToVolLevel T separate witness laws sat tsmooth k)
+      fun x => DFunLike.congr_fun (remark_3_12_left_inv T separate witness laws sat tsmooth k) x,
+    Function.RightInverse.surjective (g := muToVolLevel T separate witness laws sat tsmooth k)
+      fun y => DFunLike.congr_fun (remark_3_12_right_inv T separate witness laws sat tsmooth k) y⟩
 
 end Inverse
 
 end Canonical
+
+/-! ### With the inputs of the first paper, in one universe -/
+
+section Induced
+
+universe u
+
+variable {K : Type u} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {O : ValuationSubring K}
+  [hO : Fact (IsOrderConvex O)] {L : Language.{u, u}} [L.Structure K] [L.Structure (Residue O)]
+  {E : Type u} {P : E → RV0 O → RV0 O}
+  {S : SortedSubstructure (canonicalStructure (L := L) O hO.out P)}
+
+local notation "M₀" => canonicalStructure (L := L) O hO.out P
+
+/-- **Remark 3.12 from the first paper's inputs**: when the structure lives in one universe, the
+generic smoothness of maps of residue torsors follows from the induced structure on the residue
+field and its o-minimal generic smoothness (`torsorGenericSmoothness_of_induced`). -/
+theorem remark_3_12_of_induced (T : RVValueSection O)
+    (separate : ∀ {I : Type} [Finite I] (D : Set (I → RV0 O)), isRVSet M₀ S D →
+      SeparatedSets (fun _ => True) (fun _ => True)
+        {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
+    (witness : ∀ {n} (D : Set (Fin n → RV0 O)), isRVSet M₀ S D → D.Nonempty →
+      ∃ x ∈ D, ∀ i, x i ∈ S.carrier .rv)
+    (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
+    (induced : HasInducedResidueDefinability O M₀)
+    (smooth : GeneralizedEuler.Section3.HasOMinimalGenericSmoothness L (Residue O)) (k : ℕ) :
+    Function.Bijective (volToMuLevel (S := S) (k + 1)) :=
+  remark_3_12 T separate witness laws sat (torsorGenericSmoothness_of_induced induced smooth) k
+
+end Induced
 
 end IntegrationTCVF.Section3

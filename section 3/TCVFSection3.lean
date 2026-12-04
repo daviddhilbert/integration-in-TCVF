@@ -91,6 +91,14 @@ public import TCVFSection3.DoublyBoundedRV
 public import TCVFSection3.Notation330
 public import TCVFSection3.PlainClasses
 public import TCVFSection3.Remark35
+public import TCVFSection3.EssentialBijections
+public import TCVFSection3.StrictPartials
+public import TCVFSection3.VFRegularity
+public import TCVFSection3.MeasurePreserving
+public import TCVFSection3.GenericVFRegularity
+public import TCVFSection3.CanonicalVFSmoothness
+public import TCVFSection3.Remark35Groupoid
+public import TCVFSection3.GenericContinuity
 public import TCVFSection3.LocalBijection
 public import TCVFSection3.SignedFn
 public import TCVFSection3.Notation322

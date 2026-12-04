@@ -22,7 +22,7 @@ definable subset of `VF`-dimension less than `k`. The category
 
 The Jacobian `jcb_VF F` at `x = (a, t)` is that of the `VF`-part of `F` in the variables `a`, on
 an open neighbourhood of `a` on which `F(·, t)` is defined and has constant `RV`-part (§2.3:
-derivatives of functions between arbitrary definable sets "forget" the `RV`-coordinates).
+the derivatives of maps between definable sets ignore the `RV`-coordinates).
 
 Remark 3.5: two morphisms are congruent (`∼`) when they agree outside a definable subset of
 `VF`-dimension less than `k`; the classes of isomorphic objects are the same for the quotient
