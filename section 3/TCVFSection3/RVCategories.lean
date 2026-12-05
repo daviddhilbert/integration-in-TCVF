@@ -7,35 +7,33 @@ public import Section4.FiniteScissors
 /-!
 # Definitions 3.6–3.11 · The `RV`- and `RES`-categories with volume forms
 
-The objects of `RV[k]` (Definition 3.6) and `RES[k]` (Definition 3.8) are those of the first
-paper: an object of `RV[k]` is a pair `(U, f)` with `U` a definable set in `RV₀` and
-`f : U → RV^k` a definable finite-to-one function (`GeneralizedEuler.Section4.RVObject`, whose
-`label` is `f`); it is in `RES[k]` when `vrv(U)` is finite (`RVObject.IsResidue`, with `vrv` the
-first paper's `signedLabel`). Any definable bijection between the sets is a morphism of
-`RV[k]` (`RVObject.Isomorphic`).
+`RV[k]` (Definition 3.6) and `RES[k]` (Definition 3.8) are the first paper's categories: objects
+are `GeneralizedEuler.Section4.RVObject`, a definable set in `RV₀` with a definable finite-to-one
+`label : U → RV^k`, and the residue objects are those with `vrv(U)` finite
+(`RVObject.IsResidue`; `vrv` is the first paper's `signedLabel`). Definable bijections are the
+morphisms (`RVObject.Isomorphic`).
 
-Definition 3.10 adds a volume form. An object of `μRV[k]` is a triple `(U, f, ω)` with
-`ω : U → RV` definable; an object of `μΓRV[k]` has instead `ω : U → Γ`, the signed value group.
-A morphism `(U, f, ω) → (V, g, σ)` is an `RV[k]`-morphism `F : U → V` such that, with
-`F† = {(f(u), g(F(u)))}` the induced correspondence (Remark 3.9),
+Definition 3.10 equips objects with a definable volume form: `RV`-valued for `μRV[k]`
+(`MuRVObject`) and valued in the signed value group `Γ` for `μΓRV[k]` (`MuGammaRVObject`), with
+underlying data `FormedSet`. A morphism (`FormedSet.RVHom`, `FormedSet.GammaHom`; wrapped as
+`MuRVObject.Hom`, `MuGammaRVObject.Hom`) is a definable bijection `F` whose label correspondence
+`FormedSet.correspondence` (Remark 3.9) satisfies two conditions:
 
-* `ω(u) = σ(F(u)) · jcb_RV F†(f(u), g(F(u)))` for every `u ∈ U` outside a definable subset of
-  `RV`-dimension less than `k`; for `μΓRV[k]` the same with `vrv(jcb_RV F†)`;
-* `|vrv(ω(u))| = |vrv(σ(F(u)))| + jcb_|Γ| F†(f(u), g(F(u)))` for every `u ∈ U`; for `μΓRV[k]`
-  the same with `|ω|`, `|σ|`.
+* `generic`: off a definable set of `RV`-dimension `< k` (`RVDimLT`), the correspondence has a
+  normalized Jacobian and the form at `u` is the form at `F u` times `rvJacobian`, resp. times its
+  signed value in the `Γ`-valued case;
+* `everywhere`: the `|Γ|`-components of the two sides match after adding `absGammaJacobian`.
 
-The second condition is in the unsigned value group `|Γ|`; the
-first one records the orientation through `vrv(jcb_RV)`, which is `jcb_Γ` times the sign of the
-normalized Jacobian (`signedValue_rvJacobian`). In Lean the existence of the Jacobian at the
-points of the first condition is part of that condition, and "definable" means definable over
-the base `S` of the first paper's objects.
+Thus orientation is seen only in `generic`, through the signed value of `jcb_RV`, which equals
+`jcb_Γ` times the sign of the normalized Jacobian (`signedValue_rvJacobian`). Existence of the
+Jacobian is part of the `generic` clause, and definability is over the base `S`.
 
-`μRES[k]` and `μΓRES[k]` are the full subcategories of objects in `RES[k]`
-(Definition 3.10), and the categories with volumes `volRV[k]`, `volΓRV[k]`, `volRES[k]`,
-`volΓRES[k]` are those of objects with the volume form `1` (Definition 3.11).
+The residue subcategories `μRES[k]`, `μΓRES[k]` (Definition 3.10) are cut out by
+`MuRVObject.IsResidue`, `MuGammaRVObject.IsResidue`; the volume categories of Definition 3.11 by
+the unit volume form (`MuRVObject.HasUnitForm`, `MuGammaRVObject.HasUnitForm`).
 
-Lean states the categories for any sorted structure on the canonical sorts `(K, RV₀)` of the
-first paper, with a base `S`; the Jacobians use only the valued field.
+Everything is stated for an arbitrary sorted structure on the first paper's canonical sorts
+`(K, RV₀)` with a base `S`; the Jacobians depend only on the valued field.
 -/
 
 public section

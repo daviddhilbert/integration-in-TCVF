@@ -347,7 +347,7 @@ private theorem exists_pseudoFiberIntegral_with_charts (R : DefFnRep S A) (D : F
     exact ⟨he, (congrArg (ispRingCon (baseAt S a)).mk' he).trans (C.integral_slice H fibers cov a).symm⟩
 
 include H fibers cov in
-/-- Theorem 5.32(a). -/
+/-- Theorem 5.32: existence of the inner integral as a definable function on the projection. -/
 theorem theorem_5_32_inner (hA : MixedPred S (R := Empty) (fun v _ => v ∈ A))
     (R : DefFnRep S A) (D : Finset (Fin n)) (_ : D.Nonempty) :
     ∃ g, IsFiberIntegral H fibers cov R D g := by
@@ -711,7 +711,7 @@ private theorem prefix_terminal_outer_diamond_class {m k : ℕ} (Q : Contraction
 end PrefixOuter
 
 include H fibers cov in
-/-- Theorem 5.32(b). The inner integral over the coordinates outside `D`, of the function with
+/-- Theorem 5.32: the total integral. The inner integral over the coordinates outside `D`, of the function with
 volume form twisted by `ε_D`, integrates over the projection to the integral over `A`. -/
 theorem theorem_5_32_total (R : DefFnRep S A) (D : Finset (Fin n)) (_ : D.Nonempty)
     {g} (hg : IsFiberIntegral H fibers cov (R.signTwist (shuffleSign D)) D g) :
@@ -739,7 +739,7 @@ theorem theorem_5_32_total (R : DefFnRep S A) (D : Finset (Fin n)) (_ : D.Nonemp
     (hsum.trans (Finset.sum_congr rfl fun J _ => hT J))
 
 include H fibers cov in
-/-- Theorem 5.32(b) when the retained coordinates come first (`ε_D = 1`). -/
+/-- Theorem 5.32, the total integral, when the retained coordinates come first (`ε_D = 1`). -/
 theorem theorem_5_32_total_initial (R : DefFnRep S A) (D : Finset (Fin n)) (hne : D.Nonempty)
     (hD : ∀ i ∈ D, ∀ j ∉ D, i < j) {g} (hg : IsFiberIntegral H fibers cov R D g) :
     integralOn H fibers cov g = R.integral H fibers cov :=
@@ -747,7 +747,7 @@ theorem theorem_5_32_total_initial (R : DefFnRep S A) (D : Finset (Fin n)) (hne 
     (by rwa [shuffleSign_eq_one_of_initial hD, DefFnRep.signTwist_one])
 
 include H fibers cov in
-/-- Theorem 5.32(c), for any two choices of retained coordinates and inner functions. -/
+/-- Theorem 5.32: comparison of the integrals over two projections, for any two choices of retained coordinates and inner functions. -/
 theorem theorem_5_32 (R : DefFnRep S A) (D D' : Finset (Fin n)) (_ : D.Nonempty) (_ : D'.Nonempty)
     {g g'} (hg : IsFiberIntegral H fibers cov (R.signTwist (shuffleSign D)) D g)
     (hg' : IsFiberIntegral H fibers cov (R.signTwist (shuffleSign D')) D' g') :

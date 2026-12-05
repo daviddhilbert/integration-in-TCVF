@@ -7,13 +7,15 @@ public import Section5.SpecialBlowupLength
 /-!
 # Lemmas 4.11 and 4.18 · Special bijections onto lifts
 
-* `muRVOfPullback`: an `RV`-pullback `B ⊆ VF^k × RV^r` with nonzero field coordinates, finite
-  fibers over the field points and a volume form `σ` constant on its `RV`-polydiscs is, after the
-  regularization `(a, t) ↦ (a, rv(a), t)`, the lift of the object `{(rv(a), t) : (a, t) ∈ B}` of
-  `μRV[k]` (`fromSorted_lift_muRVOfPullback`).
-* Lemma 4.11 (the first paper's Corollary 5.6) and Remark 4.12, with the Jacobian:
-  `lemma_4_11`, `remark_4_12`.
-* Lemma 4.18 without the proper part: `MuVFObject.exists_lift_pieces`.
+* `IsFormedPullback.object` turns an `RV`-pullback `B` with nonzero field coordinates, finite
+  fibers over field points, and a definable nonzero form constant on its `RV`-polydiscs into
+  the `μRV[k]` object on `{(rv(a), t) : (a, t) ∈ B}`. `IsFormedPullback.fromSorted_lift`
+  identifies its lifted carrier with the regularization of `B`.
+* `lemma_4_11` and `remark_4_12` give preparation chains of some length whose maps have
+  Jacobian `1` generically. Both use `PreparationInputs`, `VFDimensionInputs S` and
+  `VFRegularity S`.
+* `MuVFObject.exists_lift_pieces` gives one preparation inducing morphisms from a finite family
+  of definable subsets to measured lifts.
 -/
 
 public section
@@ -286,10 +288,11 @@ theorem PreparationInputs.prepare {S : SortedSubstructure M₀}
   obtain ⟨F, hF⟩ := Pin.fieldTerms
   exact preparedMap_of_definable_unimodular Idim reg t ht F hF Pin.sat Pin.immediate G hG
 
-/-- **Lemma 4.11** (the first paper's Corollary 5.6), with the Jacobian: for a definable set `A`
-and a definable function `f : A → RV^J` there is a special bijection `T` on `A` with a definable
-graph and Jacobian `1` such that `T(A)` is an `RV`-pullback (inside the image of the whole space)
-and `f ∘ T⁻¹` is `rv`-contractible. -/
+/-- **Lemma 4.11** (the first paper's Corollary 5.6). For a definable map `f : A → RV^J`,
+there is a special bijection `T` on `A` with a definable graph, a definable chain of some length,
+and Jacobian `1` generically (`PrepUnimodularOn`). For each `p ∈ A`, every ambient output
+`y` with `preparationLabel y = preparationLabel (T p)` has the form `T q` for some `q ∈ A`.
+If `p, q ∈ A` have the same preparation label after applying `T`, then `f p = f q`. -/
 theorem lemma_4_11 {S : SortedSubstructure M₀} (Pin : PreparationInputs (L := L) (P := P) S)
     (Idim : VFDimensionInputs S) (reg : VFRegularity S) {n : ℕ} {I J : Type} [Finite I]
     [Finite J] (A : Set ((Fin n → K) × (I → RV0 O)))
@@ -312,8 +315,10 @@ theorem lemma_4_11 {S : SortedSubstructure M₀} (Pin : PreparationInputs (L := 
     exact ⟨q, ((Q.tests p q hy.symm (f p)).mp ⟨hp, rfl⟩).1, rfl⟩
   · exact ((Q.tests p q hl (f p)).mp ⟨hp, rfl⟩).2
 
-/-- **Remark 4.12**: for every definable set `A` there is a special bijection on its `RV`-hull,
-with Jacobian `1`, under which the image of `A` is an `RV`-pullback. -/
+/-- **Remark 4.12.** For a definable set `A`, the theorem gives a special bijection `T` on its
+`RV`-hull with a definable chain of some length and Jacobian `1` generically
+(`PrepUnimodularOn`). For each `p ∈ A`, every ambient output `y` with
+`preparationLabel y = preparationLabel (T p)` has the form `T q` for some `q ∈ A`. -/
 theorem remark_4_12 {S : SortedSubstructure M₀} (Pin : PreparationInputs (L := L) (P := P) S)
     (Idim : VFDimensionInputs S) (reg : VFRegularity S) {n : ℕ} {I : Type} [Finite I]
     (A : Set ((Fin n → K) × (I → RV0 O)))

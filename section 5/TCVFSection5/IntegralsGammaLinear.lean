@@ -1157,7 +1157,7 @@ theorem DefFnGammaDiamondRep.signTwist_one (R : ΓDRep S A) : R.signTwist 1 = R 
     congr
     exact R.signTwist_one
 
-/-- Theorem 5.32(a), pseudo. -/
+/-- Theorem 5.32 with Γ-forms: existence of the inner integral, pseudo. -/
 theorem theorem_5_32_inner_gamma (hA : MP S (R := Empty) (fun v _ => v ∈ A))
     (R : ΓRep S A) (D : Finset (Fin n)) (_ : D.Nonempty) :
     ∃ g, IsFiberIntegralGamma H fibers cov gammaFibers R D g := by
@@ -1175,7 +1175,7 @@ theorem theorem_5_32_inner_gamma (hA : MP S (R := Empty) (fun v _ => v ∈ A))
   exact ⟨hf, (congrArg (gammaIspRingCon (baseAt S a)).mk' hf).trans
     (C.toGamma.integral_slice H fibers cov gammaFibers a).symm⟩
 
-/-- Theorem 5.32(b), pseudo. -/
+/-- Theorem 5.32 with Γ-forms: the total integral, pseudo. -/
 theorem theorem_5_32_total_gamma (R : ΓRep S A) (D : Finset (Fin n)) (_ : D.Nonempty)
     {g} (hg : IsFiberIntegralGamma H fibers cov gammaFibers (R.signTwist (shuffleSignGamma D)) D g) :
     integralOnGamma H fibers cov Γ g = R.integral H fibers cov Γ := by
@@ -1211,7 +1211,7 @@ theorem theorem_5_32_total_initial_gamma (R : ΓRep S A) (D : Finset (Fin n)) (h
   exact theorem_5_32_total_gamma H fibers cov Γ gammaFibers R D hne
     (by rwa [shuffleSignGamma_eq_one_of_initial hD, DefFnGammaRep.signTwist_one])
 
-/-- Theorem 5.32(c), pseudo. -/
+/-- Theorem 5.32 with Γ-forms: comparison of two projections, pseudo. -/
 theorem theorem_5_32_gamma (R : ΓRep S A) (D D' : Finset (Fin n)) (_ : D.Nonempty) (_ : D'.Nonempty)
     {g g'} (hg : IsFiberIntegralGamma H fibers cov gammaFibers (R.signTwist (shuffleSignGamma D)) D g)
     (hg' : IsFiberIntegralGamma H fibers cov gammaFibers (R.signTwist (shuffleSignGamma D')) D' g') :
@@ -1220,7 +1220,7 @@ theorem theorem_5_32_gamma (R : ΓRep S A) (D D' : Finset (Fin n)) (_ : D.Nonemp
     (theorem_5_32_total_gamma H fibers cov Γ gammaFibers R D' ‹D'.Nonempty› hg').symm
 
 include H in
-/-- Theorem 5.32(a), proper. -/
+/-- Theorem 5.32 with Γ-forms: existence of the inner integral, proper. -/
 theorem theorem_5_32_inner_gamma_diamond (hA : MP S (R := Empty) (fun v _ => v ∈ A))
     (R : ΓDRep S A) (D : Finset (Fin n)) (_ : D.Nonempty) :
     ∃ g, IsFiberIntegralGammaDiamond H fibers cov gammaFibers R D g := by
@@ -1238,7 +1238,7 @@ theorem theorem_5_32_inner_gamma_diamond (hA : MP S (R := Empty) (fun v _ => v �
     (FiberContractionsGamma.integral_slice_diamond H fibers cov gammaFibers
       (R := U.toGamma cov) C.toGamma a).symm⟩
 
-/-- Theorem 5.32(b), proper. -/
+/-- Theorem 5.32 with Γ-forms: the total integral, proper. -/
 theorem theorem_5_32_total_gamma_diamond (R : ΓDRep S A) (D : Finset (Fin n)) (_ : D.Nonempty)
     {g} (hg : IsFiberIntegralGammaDiamond H fibers cov gammaFibers (R.signTwist (shuffleSignGamma D)) D g) :
     integralOnGammaDiamond H fibers cov Γ g = R.integral H fibers cov Γ := by
@@ -1282,7 +1282,7 @@ theorem theorem_5_32_total_initial_gamma_diamond (R : ΓDRep S A) (D : Finset (F
   exact theorem_5_32_total_gamma_diamond H fibers cov Γ gammaFibers R D hne
     (by rwa [shuffleSignGamma_eq_one_of_initial hD, DefFnGammaDiamondRep.signTwist_one])
 
-/-- Theorem 5.32(c), proper. -/
+/-- Theorem 5.32 with Γ-forms: comparison of two projections, proper. -/
 theorem theorem_5_32_gamma_diamond (R : ΓDRep S A) (D D' : Finset (Fin n)) (_ : D.Nonempty) (_ : D'.Nonempty)
     {g g'} (hg : IsFiberIntegralGammaDiamond H fibers cov gammaFibers (R.signTwist (shuffleSignGamma D)) D g)
     (hg' : IsFiberIntegralGammaDiamond H fibers cov gammaFibers (R.signTwist (shuffleSignGamma D')) D' g') :

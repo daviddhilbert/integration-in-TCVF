@@ -10,9 +10,11 @@ import all Section4.RectangleClasses
 # The weight of an object
 
 The *weight* of an object `X` of `μΓRV[k]` is the sum of the tensors of the rectangles of a
-cover of `X` (`coverWeight`). It does not depend on the cover, and isomorphic objects have the
-same weight (`coverWeight_eq_of_hom`, from the height induction `cover_sums_eq`). The weight
-vanishes on empty objects, is `1` on the unit, and is additive on cuts.
+cover of `X` (`coverWeight`). It does not depend on the cover (`coverWeight_eq`), and isomorphic
+objects have the same weight (`coverWeight_iso`); both follow from `cover_sums_eq_of_hom`, an
+instance of the height induction `cover_sums_eq`. The weight vanishes on empty objects
+(`coverWeight_empty`), is `1` on the unit (`coverWeight_unit`), and is additive on cuts
+(`coverWeight_cut`).
 -/
 
 public section

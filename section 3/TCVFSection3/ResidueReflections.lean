@@ -10,15 +10,11 @@ import all Section3.TorsorRegularity
 /-!
 # Orientation-reversing self-bijections of definable sets in an o-minimal field
 
-The paper shows before Notation 3.15 that `[-1]` acts as the identity on `K₊ μΓRES[k]`, `k > 0`:
-after normalizing, an object is a union of a set of lower dimension and open cells in `(K^+)^k`,
-and on an open cell the reflection of the last coordinate between its two bounds, or
-`s ↦ g + 1/(s - g)` if the cell is unbounded above its lower bound `g`, is a bijection of the cell
-onto itself with negative Jacobian.
-
-This module proves this in an ordered field `K` with a structure in which `≤` and the field
-operations are named (`InterpretsOrderedFieldTerms`), from two facts of o-minimality, taken as
-hypotheses as in the first paper:
+The main result, `exists_orientation_reversal`, is the residue-field input to the statement,
+made before Notation 3.15, that multiplication by `[-1]` is trivial on `K₊ μΓRES[k]` for `k > 0`
+(module `NegOneTrivial`, `ofSet_isomorphic_negForm`). It is stated for an ordered field `K` with a
+structure naming `≤` and the field operations (`InterpretsOrderedFieldTerms`), and it uses two
+consequences of o-minimality, taken as hypotheses as in the first paper:
 
 * cell decomposition over a set of parameters `B` (van den Dries, *Tame topology and o-minimal
   structures*, Chapter 3, (2.11)), for the cells `IsOMinimalCell` of the first paper
@@ -26,9 +22,13 @@ hypotheses as in the first paper:
 * generic smoothness of definable maps (van den Dries, §7.3; the first paper's
   `HasOMinimalGenericSmoothness`).
 
-The result, `exists_orientation_reversal`: every `B`-definable `X ⊆ (K^+)^{n+1}` has a bijection
-`R : X → X` with `B`-definable graph whose partial derivatives exist and have negative
-determinant outside finitely many `B`-definable sets with empty interior.
+`exists_orientation_reversal` asserts: every `B`-definable `X ⊆ K^{n+1}` whose points have
+positive coordinates carries an involution `R : X → X` with `B`-definable graph such that, off
+finitely many `B`-definable sets with empty interior, the partial derivatives of `R` exist and
+their matrix has negative determinant. It is assembled cell by cell from `cell_reflection`, which
+gives such an involution on a single cell: the identity when the cell has empty interior
+(the whole cell is then exceptional), and otherwise `reflectLast`, which changes only the last
+coordinate by `bandReflect`, an order-reversing involution of each fiber of the cell.
 -/
 
 public section

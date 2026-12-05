@@ -1032,7 +1032,9 @@ private theorem exampleIntervalProduct_coeff {β α : V} (hβ : β ∈ G) (hα :
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- **`Θ(U) = -(a + b)`** (the paper's `a + b`, in Lean's orientation). -/
+/-- In **`Θ(U) = -(a + b)`**, the right-hand side equals Lean's `α + β` for
+`α = Additive.ofMul ((lab ta).2)` and `β = Additive.ofMul ((lab tb).2)` when the additive
+endpoints are written in the opposite value-group orientation as `a = −α` and `b = −β`. -/
 theorem profileTheta_exampleObject {ta tb : RV0 O} (hta : ta ∈ S.carrier .rv)
     (htb : tb ∈ S.carrier .rv) (htb0 : tb ≠ 0) (hab : unsignedValue O tb < unsignedValue O ta) :
     profileTheta hv hs powers reps interpret defSharp witness lang semi affine laws sat
@@ -1067,7 +1069,10 @@ theorem profileTheta_exampleObject {ta tb : RV0 O} (hta : ta ∈ S.carrier .rv)
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- **`Θ(U♭) = -2b`** (the paper's `2b`, in Lean's orientation). -/
+/-- In **`Θ(U♭) = -2b`**, the right-hand side equals Lean's `(2 : ℤ) • β` for
+`α = Additive.ofMul ((lab ta).2)` and `β = Additive.ofMul ((lab tb).2)` when the additive
+endpoints are written in the opposite value-group orientation as `a = −α` and `b = −β`.
+The difference with `Θ(U)` is `b − a` up to sign, as in Remark 5.27. -/
 theorem profileTheta_exampleBlowup {ta tb : RV0 O} (hta : ta ∈ S.carrier .rv)
     (htb : tb ∈ S.carrier .rv) (htb0 : tb ≠ 0) (hab : unsignedValue O tb < unsignedValue O ta) (hta1 : unsignedValue O ta < 1) :
     profileTheta hv hs powers reps interpret defSharp witness lang semi affine laws sat

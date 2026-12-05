@@ -8,12 +8,13 @@ import TCVFSection4.CovariantRestriction
 /-!
 # Definition 4.26 · The morphisms of `μVF^◇[k]` and `μΓVF^◇[k]`
 
-A morphism of `μVF^◇[k]` is a finite composite of diamond steps between proper invariant objects
-(`DiamondHom`, with its composite map). Identities (`DiamondHom.id`), composites
-(`DiamondHom.comp`) and inverses (`DiamondHom.symm`, from inverses of diamond steps,
-`DiamondStep.symm`) make these a groupoid: the composite maps satisfy the groupoid laws on the
-carriers. Every morphism is a morphism of `μVF[k]` (`DiamondHom.toHom`) and identifies classes in
-`K₊ μVF^◇[k]` (`DiamondHom.lpcls_eq`). The same for `Γ`-valued forms (`GammaDiamondHom`).
+`DiamondHom` records a finite composite of diamond steps between proper invariant objects
+together with its map. Identities (`DiamondHom.id`), composition (`DiamondHom.comp`) and
+inverses (`DiamondHom.symm`) satisfy the groupoid laws on the carriers. For each step,
+`DiamondStep.exists_symm` gives an inverse step. `DiamondHom.exists_hom` gives a morphism of
+`μVF[k]` agreeing with the composite map on its essential domain, and `DiamondHom.lpcls_eq`
+identifies the classes of the endpoints in `K₊ μVF^◇[k]`. `GammaDiamondHom` is the version for
+`Γ`-valued forms.
 -/
 
 public section

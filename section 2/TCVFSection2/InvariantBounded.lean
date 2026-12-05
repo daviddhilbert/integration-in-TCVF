@@ -5,9 +5,9 @@ public import TCVFSection2.OPartitionBounded
 /-!
 # Lemma 2.33 · Functions constant on the discs of one radius
 
-Lemma 2.33: let `A ⊆ VF^n × RV^m` be definable with `A_VF` bounded and `A_RV` doubly bounded,
-and let `f : A → |Γ|` be definable and constant on `A ∩ 𝔞` for every open polydisc `𝔞` of radius
-`γ`. Then `f(A)` is doubly bounded.
+Lemma 2.33 gives a double bound for the image of a definable map into `|Γ|`. The domain has
+a bounded field projection and a doubly bounded `RV` projection. The map is constant on
+the intersection of the domain with each open polydisc of a fixed radius.
 
 This module proves the case without `RV`-coordinates (`IsConstOnDiscs.isDoublyValueBounded`); the
 general case is `CanonicalQEModel.lemma_2_33` in `TCVFSection2.InvariantBoundedDerived`.
@@ -42,7 +42,8 @@ section Def
 variable {K : Type*} [Field K] {O : ValuationSubring K} {n : Type*} {Γ : Type*}
 
 /-- The constancy hypothesis of Lemma 2.33: `f` is constant on `A ∩ 𝔞` for every open polydisc
-`𝔞` of radius `γ`. A polydisc of radius `γ` that meets `A` has its centre in `A`. -/
+`𝔞` of radius `γ`. A polydisc of radius `γ` that meets `A` can be recentered at any point of
+its intersection with `A`. -/
 @[expose]
 def IsConstOnDiscs (A : Set (n → K)) (γ : O.ValueGroup) (f : (n → K) → Γ) : Prop :=
   ∀ a ∈ A, ∀ b ∈ A, b ∈ openPolydisc O a γ → f b = f a

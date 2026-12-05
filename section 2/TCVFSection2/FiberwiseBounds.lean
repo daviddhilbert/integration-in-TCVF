@@ -9,8 +9,8 @@ Lemmas 2.33 and 2.35 are about a set `A ⊆ VF^n × RV^m` and a definable functi
 In both, the paper proves the case without `RV`-coordinates and says that the general case follows
 by Lemma 2.31. This module provides the two steps of that reduction in a canonical model:
 
-* `CanonicalQEModel.def_fiber_graph`: the graph of `p` on a fiber `A_t` is definable in the field
-  sort, with `t` as a parameter, as the case without `RV`-coordinates needs;
+* `CanonicalQEModel.def_fiber_graph` gives definability of the graph of `p` on a fixed fiber
+  `A_t` in the field sort, with all field elements available as parameters.
 * `CanonicalQEModel.isDoublyValueBounded_of_fibers`: if `A_RV` is doubly bounded and the values of
   `p` on every fiber `A_t` form a doubly bounded set, then `p(A)` is doubly bounded. This is the
   core of Lemma 2.31 (`CanonicalQEModel.value_bound_of_fibers`) applied to the set of `(t, s)` with
@@ -51,8 +51,9 @@ variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E] [IsStrictO
 
 omit [LinearOrder E] [IsStrictOrderedRing E] in
 set_option linter.style.haveILetI false in
-/-- The graph of a definable `p : A → |Γ|`, `A ⊆ VF^n × RV^m`, on a fiber `A_t` is definable in
-the field sort with parameters. -/
+/-- On a fixed fiber `A_t`, the graph of a definable `p : A → |Γ|`, `A ⊆ VF^n × RV^m`, is
+definable in the field sort with all field elements available as parameters. The value coordinate
+is represented by a field element of the specified valuation. -/
 theorem CanonicalQEModel.def_fiber_graph (d : CanonicalQEModel T Tv F powerGraph K)
     (hd : d.satisfiesTCVF) {G : ℕ → Type u}
     (presentation : ContinuousFieldPresentation.{u,u,u,u} T F G) :

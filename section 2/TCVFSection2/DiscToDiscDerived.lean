@@ -3,27 +3,32 @@ module
 public import TCVFSection2.OMinimalFacts
 
 /-!
-# Lemma 2.41 from the hypotheses of the paper
+# Lemma 2.41 · A definable disc-to-disc partition
 
-`DiscToDisc` proves Lemma 2.41 from the conclusions of the o-minimal first steps of its proof on
-each interval `B_a`: strict monotonicity, the intermediate value property, and the common value of
-the difference quotients. This module derives those steps, so that Lemma 2.41 assumes only what
-the paper's statement assumes, together with `Section2Inputs` (derived in canonical models from the
-first paper's hypotheses by `CanonicalQEModel.section2Inputs`).
+`exists_definable_isOPartition₁_discToDisc_of_derivative` gives an `𝔬`-partition on whose discs
+a continuous definable injection has the disc-to-disc property. The graph of the partition
+`p` is definable with parameters (`Def`, with all field elements allowed). Definition 2.34 asks
+for an `𝔬`-partition definable over the base `S`, which the Lean statement does not track.
+`exists_isOPartition₁_discToDisc_of_derivative` gives the geometric conclusion alone.
+Both theorems use `Section2Inputs`, derived for canonical models by
+`CanonicalQEModel.section2Inputs`.
+
+Lean assumes less about the derivative than the paper does. On the punctured interval
+`B_a ∖ {a}`, every derivative that exists in the sense of `HasOrderDerivativeAt` must have
+one unsigned value `α`. Constancy of the signed value of `f'` on that punctured interval,
+as assumed in the paper, implies this condition.
 
 On each side of `a`, monotonicity (first paper, Corollary 3.4) makes `f` equal to a function `g`
 definable in the language of `T` on a one-sided interval at `a`, and the first paper's o-minimal
 calculus input gives, on a cell next to `a`, the mean value theorem and the intermediate value
-property for `g`, with the derivative of `g` equal to that of `f` (`side_data_right`,
-`side_data_left`). Hence the difference quotients on each side have the value `α` of `f'`.
+property for `g`, with the derivative of `g` equal to that of `f` (`side_data`). Hence the
+difference quotients on each side have the value `α` of `f'`.
 Continuity at `a` extends the intermediate value property and the value of the quotients across
-`a` (`glue_at_point`); there the paper's bounds `b < f' < b'` are not needed: since `f` is
-monotone, `f(y) - f(a)` and `f(a) - f(x)` have the same sign for `x < a < y`, and the value of
-such a sum is the larger of the two values.
+`a` (`glue_at_point`). Monotonicity gives `f(y) - f(a)` and `f(a) - f(x)` the same sign for
+`x < a < y`, so the value of their sum is the larger of their two values.
 
-The paper's hypothesis "`val ∘ f'` is constant on `B_a ∖ a`" is used in the form "every derivative
-of `f` at a point of `B_a ∖ a` has value `α`", with the first paper's derivative
-`HasOrderDerivativeAt`; this is weaker, since existence of `f'` is not assumed.
+The strict monotonicity, intermediate value property and common value of the difference
+quotients give the disc-to-disc estimate in `DiscToDisc`.
 -/
 
 public section
@@ -282,6 +287,121 @@ theorem glue_at_point {f : K → K} {a ε : K} (hcont : ContinuousAt f a)
 
 end Glue
 
+/-- The intermediate value and difference-quotient conditions on the discs of Lemma 2.41. -/
+private def goodQuotientDisc (O : ValuationSubring K) (f : K → K) (J : Set K) : Prop :=
+  HasIVTOn f J ∧ ∃ α : O.ValueGroup, α ≠ 0 ∧
+    ∀ x ∈ J, ∀ y ∈ J, O.valuation (f y - f x) = O.valuation (y - x) * α
+
+omit [Field K] [LinearOrder K] [IsStrictOrderedRing K] in
+/-- Universal quantification over finitely many field coordinates. -/
+private theorem def_forall_coords {L' : Language} [L'.Structure K]
+    {β γ : Type*} [Finite γ] {S : Set (β ⊕ γ → K)} (hS : Def L' S) :
+    Def L' {v : β → K | ∀ z : γ → K, Sum.elim v z ∈ S} := by
+  convert (Def.exists_coords hS.compl).compl using 1
+  ext v
+  simp only [mem_ofPred_eq, mem_compl_iff, not_exists, not_not]
+
+/-- A nonempty set of nonzero values whose field ray has an upper end disc has a least upper
+bound in the value group. -/
+private theorem isLUB_of_allowedBelow {S : Set O.ValueGroup} (hO : IsOrderConvex O)
+    [DenselyOrdered O.ValueGroup] (hne : S.Nonempty) (hS0 : 0 ∉ S)
+    (e : ValuativeIntervalEnd (K := K)) (he : IsEndDisc O e.disc)
+    (hS : ∀ x : K, (x ≤ 0 ∨ O.valuation x ∈ S) ↔ allowedBelow (some e) x) :
+    ∃ s, IsLUB S s := by
+  have representative {s : O.ValueGroup} (hs : s ≠ 0) :
+      ∃ x : K, 0 < x ∧ O.valuation x = s := by
+    obtain ⟨x, hx⟩ := O.valuation_surjective s
+    exact ⟨|x|, abs_pos.mpr ((map_ne_zero _).mp (hx.symm ▸ hs)),
+      (valuation_abs O x).trans hx⟩
+  obtain ⟨s₀, hs₀⟩ := hne
+  obtain ⟨x₀, hx₀, hv₀⟩ := representative (fun h => hS0 (h ▸ hs₀))
+  have hx₀S := (hS x₀).mp (Or.inr (hv₀.symm ▸ hs₀))
+  have hpositive : ∃ d ∈ e.disc, 0 < d := by
+    obtain ⟨D, b⟩ := e
+    cases b
+    · obtain ⟨d, hd⟩ : D.Nonempty := by
+        rcases he with ⟨c, rfl⟩ | ⟨c, r, hr, rfl | rfl⟩
+        · exact ⟨c, mem_singleton c⟩
+        · exact ⟨c, mem_openDisc_center O hr c⟩
+        · exact ⟨c, mem_closedDisc_center O r c⟩
+      exact ⟨d, hd, hx₀.trans (hx₀S d hd)⟩
+    · obtain ⟨d, hd, hxd⟩ := hx₀S
+      exact ⟨d, hd, hx₀.trans_le hxd⟩
+  have lub (s : O.ValueGroup)
+      (hub : ∀ x : K, 0 < x → allowedBelow (some e) x → O.valuation x ≤ s)
+      (hlb : ∀ x : K, 0 < x → O.valuation x < s → allowedBelow (some e) x) :
+      IsLUB S s := by
+    refine ⟨?_, ?_⟩
+    · intro r hr
+      obtain ⟨x, hx, hval⟩ := representative (fun h => hS0 (h ▸ hr))
+      rw [← hval]
+      exact hub x hx ((hS x).mp (Or.inr (hval.symm ▸ hr)))
+    · intro b hb
+      by_contra! hbs
+      obtain ⟨r, hbr, hrs⟩ := exists_between hbs
+      obtain ⟨x, hx, hval⟩ := representative (zero_lt_iff.mp (zero_le.trans_lt hbr))
+      have hmem := ((hS x).mpr (hlb x hx (hval ▸ hrs))).resolve_left hx.not_ge
+      exact hbr.not_ge (hb (hval ▸ hmem))
+  have constant (s : O.ValueGroup) (hs : ∀ d ∈ e.disc, O.valuation d = s) : IsLUB S s := by
+    obtain ⟨d₀, hd₀, hpos₀⟩ := hpositive
+    refine lub s (fun x hx h => ?_) (fun x hx h => ?_)
+    · obtain ⟨D, b⟩ := e
+      have hle : ∃ d ∈ D, x ≤ d := by
+        cases b
+        · exact ⟨d₀, hd₀, (h d₀ hd₀).le⟩
+        · exact h
+      obtain ⟨d, hd, hxd⟩ := hle
+      rw [← hs d hd]
+      exact valuation_le_of_abs_le_abs O hO (by
+        simpa [abs_of_pos hx, abs_of_pos (hx.trans_le hxd)] using hxd)
+    · have hlt (d : K) (hd : d ∈ e.disc) (hpos : 0 < d) : x < d := by
+        rw [← hs d hd] at h
+        simpa [abs_of_pos hx, abs_of_pos hpos] using abs_lt_abs_of_valuation_lt hO h
+      obtain ⟨D, b⟩ := e
+      cases b
+      · intro d hd
+        exact hlt d hd (hx₀.trans (hx₀S d hd))
+      · exact ⟨d₀, hd₀, (hlt d₀ hd₀ hpos₀).le⟩
+  have centered (r : O.ValueGroup) (hzero : 0 ∈ e.disc)
+      (hsub : openDisc O 0 r ⊆ e.disc) (hsup : e.disc ⊆ closedDisc O 0 r) :
+      IsLUB S r := by
+    obtain ⟨D, b⟩ := e
+    cases b
+    · exact False.elim (hx₀.not_gt (hx₀S 0 hzero))
+    · refine lub r (fun x hx h => ?_) (fun x hx h => ?_)
+      · obtain ⟨d, hd, hxd⟩ := h
+        apply le_trans (valuation_le_of_abs_le_abs O hO ?_) (show O.valuation d ≤ r by
+          simpa [closedDisc] using hsup hd)
+        simpa [abs_of_pos hx, abs_of_pos (hx.trans_le hxd)] using hxd
+      · obtain ⟨s, hxs, hsr⟩ := exists_between h
+        obtain ⟨d, hd, hv⟩ := representative (zero_lt_iff.mp (zero_le.trans_lt hxs))
+        refine ⟨d, hsub (by simpa [openDisc, hv] using hsr), ?_⟩
+        exact (show x < d by
+          simpa [abs_of_pos hx, abs_of_pos hd, hv] using
+            (abs_lt_abs_of_valuation_lt hO (show O.valuation x < O.valuation d by rwa [hv]))).le
+  rcases he with ⟨c, hc⟩ | ⟨c, r, -, hc | hc⟩
+  · exact ⟨O.valuation c, constant _ (fun d hd => by rw [hc, mem_singleton_iff] at hd; rw [hd])⟩
+  · by_cases hzero : 0 ∈ e.disc
+    · have hD : e.disc = openDisc O 0 r := hc.trans
+        (openDisc_change_center O (hc ▸ hzero)).symm
+      exact ⟨r, centered r hzero hD.symm.subset (hD.subset.trans (openDisc_subset_closedDisc O))⟩
+    · have hrc : r ≤ O.valuation c := by
+        rw [hc] at hzero
+        simpa [openDisc, Valuation.map_neg, not_lt] using hzero
+      refine ⟨O.valuation c, constant _ fun d hd => O.valuation.map_eq_of_sub_lt ?_⟩
+      rw [hc] at hd
+      exact (show O.valuation (d - c) < r from hd).trans_le hrc
+  · by_cases hzero : 0 ∈ e.disc
+    · have hD : e.disc = closedDisc O 0 r := hc.trans
+        (closedDisc_change_center O (hc ▸ hzero)).symm
+      exact ⟨r, centered r hzero ((openDisc_subset_closedDisc O).trans hD.symm.subset) hD.subset⟩
+    · have hrc : r < O.valuation c := by
+        rw [hc] at hzero
+        simpa [closedDisc, Valuation.map_neg, not_le] using hzero
+      refine ⟨O.valuation c, constant _ fun d hd => O.valuation.map_eq_of_sub_lt ?_⟩
+      rw [hc] at hd
+      exact (show O.valuation (d - c) ≤ r from hd).trans_lt hrc
+
 section Assembly
 
 universe w
@@ -496,10 +616,11 @@ theorem local_quotient_data (h : Section2Inputs K L O hO power F)
     exact (show a < a + ε / 2 by linarith).ne' (hinj (hJA hy) (hJA ha') this)
   exact ⟨ε, hε0, hJlu, hα0, hivt, hmono, hQ⟩
 
-/-- **Lemma 2.41.** Let `f` be a continuous definable injection on an open set `A ⊆ VF` such that
-every `a ∈ A` lies in an open interval `B_a ⊆ A` on which every derivative of `f` away from `a` has
-one value `α`. Then `A` has an `𝔬`-partition such that `f` has dtdp on each of its discs. The
-inputs are `Section2Inputs`, derived in canonical models by `CanonicalQEModel.section2Inputs`. -/
+/-- The geometric conclusion of **Lemma 2.41**. Let `f` be a continuous definable injection
+on an open set `A`. Around each `a ∈ A`, assume all derivatives that exist on a punctured
+open interval in `A` have one unsigned value. The discs of the resulting `IsOPartition₁`
+lie in `A` and `f` has the disc-to-disc property on each disc. For definability of the
+partition graph, see `exists_definable_isOPartition₁_discToDisc_of_derivative`. -/
 theorem exists_isOPartition₁_discToDisc_of_derivative (h : Section2Inputs K L O hO power F)
     {A : Set K} (hA : IsOpen A) {f : K → K}
     (hf : letI := convexStructure O L
@@ -520,6 +641,453 @@ theorem exists_isOPartition₁_discToDisc_of_derivative (h : Section2Inputs K L 
     local_quotient_data h hA hf hcont hinj ha hlu₀ hlu hα
   exact ⟨Ioo (a - ε) (a + ε), ⟨by linarith, by linarith⟩, hJlu.trans hlu, isOpen_Ioo, α, hα0, hQ,
     hmono, hivt⟩
+
+omit [OrderTopology K] in
+/-- The good radii used in Lemma 2.41 form a definable relation on centers and field
+representatives of radii. -/
+private theorem def_goodQuotientDisc (h : Section2Inputs K L O hO power F)
+    {A : Set K} {f : K → K}
+    (hf : letI := convexStructure O L
+      Def (convexLanguage L) {w : Fin 1 ⊕ Fin 1 → K |
+        w (Sum.inl 0) ∈ A ∧ f (w (Sum.inl 0)) = w (Sum.inr 0)}) :
+    letI := convexStructure O L
+    Def (convexLanguage L) {w : Fin 1 ⊕ Fin 1 → K |
+      O.valuation (w (Sum.inr 0)) ∈ goodRadii₁ (O := O) A (goodQuotientDisc O f) (w (Sum.inl 0))} := by
+  letI := convexStructure O L
+  let H := h.curve
+  let β := Fin 1 ⊕ Fin 1
+  let a : β := Sum.inl 0
+  let r : β := Sum.inr 0
+  have hval := def_valuation_lt F.toFieldTerms h.terms.toInterpretsFieldTerms O
+  have hmul : Def (convexLanguage L) {v : Fin 3 → K | v 2 = v 0 * v 1} :=
+    (def_mul_of_terms F h.terms).toConvex
+  have hdisc {γ : Type} [Finite γ] (i j k : γ) :
+      Def (convexLanguage L) {v : γ → K | v k ∈ openDisc O (v i) (O.valuation (v j))} :=
+    def_rel₂ (R := fun x y => O.valuation x < O.valuation y) hval
+      (H.isDefTerm_sub (isDefTerm_coord k) (isDefTerm_coord i)) (isDefTerm_coord j)
+  have hg {γ : Type} (i j : γ) :
+      Def (convexLanguage L) {v : γ → K | v i ∈ A ∧ f (v i) = v j} :=
+    hf.preimage (Sum.elim (fun _ => i) (fun _ => j))
+  have hA {γ : Type} (i : γ) : Def (convexLanguage L) {v : γ → K | v i ∈ A} := by
+    convert (hg (Sum.inl i) (Sum.inr ())).exists_coords using 1
+    ext v
+    simp only [mem_ofPred_eq, Sum.elim_inl, Sum.elim_inr]
+    exact ⟨fun hv => ⟨fun _ => f (v i), hv, rfl⟩, fun ⟨_, hv, _⟩ => hv⟩
+  have hne {γ : Type} [Finite γ] (i : γ) :
+      Def (convexLanguage L) {v : γ → K | v i ≠ 0} :=
+    (def_rel₂ (R := (· = ·)) def_eq_diagonal (isDefTerm_coord i) (isDefTerm_const 0)).compl
+  have hle {γ : Type} [Finite γ] (i j : γ) :
+      Def (convexLanguage L) {v : γ → K | v i ≤ v j} :=
+    H.def_le (isDefTerm_coord i) (isDefTerm_coord j)
+  have huIcc {γ : Type} [Finite γ] (i j k : γ) :
+      Def (convexLanguage L) {v : γ → K | v k ∈ uIcc (v i) (v j)} := by
+    simpa only [mem_uIcc, mem_ofPred_eq] using ((hle i k).inter' (hle k j)).union'
+      ((hle j k).inter' (hle k i))
+  have hsub : Def (convexLanguage L) {v : β → K |
+      openDisc O (v a) (O.valuation (v r)) ⊆ A} := by
+    have hd := def_forall_coords ((hdisc (Sum.inl a) (Sum.inl r) (Sum.inr ())).himp
+      (hA (Sum.inr ())))
+    convert hd using 1
+    ext v
+    simp only [mem_ofPred_eq]
+    exact ⟨fun h z hz => h hz, fun h x hx => h (fun _ => x) hx⟩
+  -- Use graph coordinates for the endpoint values and the intermediate value.
+  have hivt : Def (convexLanguage L) {v : β → K |
+      ∀ z : Fin 5 → K, z 0 ∈ openDisc O (v a) (O.valuation (v r)) →
+        z 1 ∈ openDisc O (v a) (O.valuation (v r)) →
+        (z 0 ∈ A ∧ f (z 0) = z 2) → (z 1 ∈ A ∧ f (z 1) = z 3) →
+        z 0 ≤ z 1 → z 4 ∈ uIcc (z 2) (z 3) →
+        ∃ c, (c ∈ A ∧ f c = z 4) ∧ z 0 ≤ c ∧ c ≤ z 1} := by
+    let x : β ⊕ Fin 5 := Sum.inr 0
+    let y : β ⊕ Fin 5 := Sum.inr 1
+    let u : β ⊕ Fin 5 := Sum.inr 2
+    let v : β ⊕ Fin 5 := Sum.inr 3
+    let t : β ⊕ Fin 5 := Sum.inr 4
+    have hex : Def (convexLanguage L) {s : β ⊕ Fin 5 → K |
+        ∃ c, (c ∈ A ∧ f c = s t) ∧ s x ≤ c ∧ c ≤ s y} := by
+      have hd := ((hg (Sum.inr ()) (Sum.inl t)).inter'
+        ((hle (Sum.inl x) (Sum.inr ())).inter' (hle (Sum.inr ()) (Sum.inl y)))).exists_coords
+      convert hd using 1
+      ext s
+      simp only [mem_ofPred_eq, Sum.elim_inl, Sum.elim_inr]
+      exact ⟨fun ⟨c, hc⟩ => ⟨fun _ => c, hc⟩, fun ⟨c, hc⟩ => ⟨c (), hc⟩⟩
+    exact def_forall_coords ((hdisc (Sum.inl a) (Sum.inl r) x).himp
+      ((hdisc (Sum.inl a) (Sum.inl r) y).himp
+        ((hg x u).himp ((hg y v).himp ((hle x y).himp ((huIcc u v t).himp hex))))))
+  -- A nonzero field representative supplies the common valuation of the quotients.
+  have hquot : Def (convexLanguage L) {v : β → K |
+      ∃ d, d ≠ 0 ∧ ∀ z : Fin 4 → K, z 0 ∈ openDisc O (v a) (O.valuation (v r)) →
+        z 1 ∈ openDisc O (v a) (O.valuation (v r)) →
+        (z 0 ∈ A ∧ f (z 0) = z 2) → (z 1 ∈ A ∧ f (z 1) = z 3) →
+        O.valuation (z 3 - z 2) = O.valuation ((z 1 - z 0) * d)} := by
+    let x : (β ⊕ Unit) ⊕ Fin 4 := Sum.inr 0
+    let y : (β ⊕ Unit) ⊕ Fin 4 := Sum.inr 1
+    let u : (β ⊕ Unit) ⊕ Fin 4 := Sum.inr 2
+    let v : (β ⊕ Unit) ⊕ Fin 4 := Sum.inr 3
+    let d : (β ⊕ Unit) ⊕ Fin 4 := Sum.inl (Sum.inr ())
+    have hs := H.isDefTerm_sub (isDefTerm_coord v) (isDefTerm_coord u)
+    have ht := IsDefTerm.comp₂ (F := (· * ·)) hmul
+      (H.isDefTerm_sub (isDefTerm_coord y) (isDefTerm_coord x)) (isDefTerm_coord d)
+    have heq : Def (convexLanguage L) {s : (β ⊕ Unit) ⊕ Fin 4 → K |
+        O.valuation (s v - s u) = O.valuation ((s y - s x) * s d)} := by
+      have h₁ := def_rel₂ (R := fun x y => O.valuation x < O.valuation y) hval hs ht
+      have h₂ := def_rel₂ (R := fun x y => O.valuation x < O.valuation y) hval ht hs
+      convert h₂.compl.inter h₁.compl using 1
+      ext s
+      simp only [mem_ofPred_eq, mem_inter_iff, mem_compl_iff, not_lt, le_antisymm_iff]
+    have hd := ((hne (Sum.inr () : β ⊕ Unit)).inter'
+      (def_forall_coords ((hdisc (Sum.inl (Sum.inl a)) (Sum.inl (Sum.inl r)) x).himp
+        ((hdisc (Sum.inl (Sum.inl a)) (Sum.inl (Sum.inl r)) y).himp
+          ((hg x u).himp ((hg y v).himp heq)))))).exists_coords
+    convert hd using 1
+    ext s
+    simp only [mem_ofPred_eq, Sum.elim_inr, x, y, u, v, d]
+    exact ⟨fun ⟨d, hd⟩ => ⟨fun _ => d, hd⟩, fun ⟨d, hd⟩ => ⟨d (), hd⟩⟩
+  convert (hne r).inter' (hsub.inter' (hivt.inter' hquot)) using 1
+  ext v
+  simp only [mem_ofPred_eq, goodRadii₁, goodQuotientDisc]
+  let B := openDisc O (v a) (O.valuation (v r))
+  have hB : B.OrdConnected :=
+    valuativeDisc_ordConnected O hO (v a) (Iio (O.valuation (v r)))
+      (fun _ _ hxy hy => hxy.trans_lt hy)
+  constructor
+  · rintro ⟨hr, hsub, hivt, α, hα, hquot⟩
+    obtain ⟨d, hd⟩ := O.valuation_surjective α
+    refine ⟨fun hr' => hr (by rw [hr', map_zero]), hsub, ?_, d, ?_, ?_⟩
+    · intro z hx hy hxG hyG hxy hw
+      obtain ⟨c, hc, hfc⟩ := hivt (z 0) hx (z 1) hy hxy (hB.out hx hy) (z 4)
+        (by simpa only [hxG.2, hyG.2] using hw)
+      exact ⟨c, ⟨hsub (hB.out hx hy hc), hfc⟩, hc.1, hc.2⟩
+    · intro hd0
+      exact hα (by rw [← hd, hd0, map_zero])
+    · intro z hx hy hxG hyG
+      rw [map_mul, hd, ← hxG.2, ← hyG.2]
+      exact hquot _ hx _ hy
+  · rintro ⟨hr, hsub, hivt, d, hd, hquot⟩
+    refine ⟨(map_ne_zero O.valuation).mpr hr, hsub, ?_, O.valuation d,
+      (map_ne_zero O.valuation).mpr hd, ?_⟩
+    · intro x hx y hy hxy _ t ht
+      obtain ⟨c, hcG, hxc, hcy⟩ :=
+        hivt ![x, y, f x, f y, t] hx hy ⟨hsub hx, rfl⟩ ⟨hsub hy, rfl⟩ hxy ht
+      exact ⟨c, ⟨hxc, hcy⟩, hcG.2⟩
+    · intro x hx y hy
+      rw [← map_mul]
+      exact hquot ![x, y, f x, f y] hx hy ⟨hsub hx, rfl⟩ ⟨hsub hy, rfl⟩
+
+omit [OrderTopology K] in
+/-- A nonempty definable initial segment of the field is the lower closure of a valuative
+interval. The upper end disc of that interval determines the cut. -/
+private theorem exists_allowedBelow_of_isLowerSet (h : Section2Inputs K L O hO power F)
+    {R : Set K} (hR : IsLowerSet R) (hne : R.Nonempty)
+    (hdef : letI := convexStructure O L
+      Def (convexLanguage L) {v : Fin 1 → K | v 0 ∈ R}) :
+    ∃ hi : Option (ValuativeIntervalEnd (K := K)),
+      (∀ e ∈ hi, IsEndDisc O e.disc) ∧ ∀ x : K, x ∈ R ↔ allowedBelow hi x := by
+  classical
+  letI := convexStructure O L
+  have hG : Def (convexLanguage L) {v : Fin 1 ⊕ Fin 1 → K |
+      v (Sum.inl 0) ∈ R ∧ v (Sum.inl 0) = v (Sum.inr 0)} :=
+    (hdef.preimage Sum.inl).inter (def_rel₂ (R := (· = ·)) def_eq_diagonal
+      (isDefTerm_coord _) (isDefTerm_coord _))
+  have hm := definableRelation_of_convexDefinable (hO := hO) (power := power)
+    F.minusOne h.terms.realize_minusOne hG
+    (topSubstructure (L := L) (O := O) (hO := hO) (power := power)).carrier (subset_univ _)
+  obtain ⟨m, D, hcov, hD⟩ := h.mono R id (hm.congr fun _ _ => Iff.rfl)
+  have hi : (Finset.univ : Finset (Fin m)).Nonempty := by
+    obtain ⟨x, hx⟩ := hne
+    obtain ⟨i, _⟩ := (hcov x hx).exists
+    exact ⟨i, Finset.mem_univ _⟩
+  obtain ⟨i, -, hmax⟩ := Finset.exists_max_image Finset.univ (fun j => lowerClosure (D j)) hi
+  have hRD : R = (lowerClosure (D i) : Set K) := by
+    apply Subset.antisymm
+    · intro x hx
+      obtain ⟨j, hj⟩ := (hcov x hx).exists
+      exact hmax j (Finset.mem_univ _) (subset_lowerClosure hj)
+    · exact lowerClosure_min (hD i).1 hR
+  obtain ⟨hiD, lo, hi, -, hhi, hDi⟩ := (hD i).2.1
+  refine ⟨hi, hhi, fun x => ?_⟩
+  rw [hRD, hDi]
+  change (x ∈ {x | ∃ y ∈ valuativeInterval lo hi, x ≤ y}) ↔ _
+  rw [lowerClosure_valuativeInterval (hDi ▸ hiD)]
+  rfl
+
+omit [OrderTopology K] in
+/-- A nonempty, bounded family of positive radii has a least upper bound if its field
+representatives form a definable lower cut after including nonpositive field elements. -/
+private theorem exists_isLUB_of_definable_lowerCut
+    (h : Section2Inputs K L O hO power F) [DenselyOrdered O.ValueGroup]
+    {S : Set O.ValueGroup} (hne : S.Nonempty) (hS0 : 0 ∉ S)
+    (hdown : ∀ {r s : O.ValueGroup}, r ≠ 0 → r ≤ s → s ∈ S → r ∈ S)
+    (hb : BddAbove S)
+    (hdef : letI := convexStructure O L
+      Def (convexLanguage L) {v : Fin 1 → K | O.valuation (v 0) ∈ S}) :
+    ∃ s, IsLUB S s := by
+  letI := convexStructure O L
+  let R : Set K := {x | x ≤ 0 ∨ O.valuation x ∈ S}
+  have hR : IsLowerSet R := by
+    intro x y hyx hx
+    rcases le_or_gt y 0 with hy | hy
+    · exact Or.inl hy
+    have hx0 := hy.trans_le hyx
+    exact Or.inr (hdown ((map_ne_zero O.valuation).mpr hy.ne')
+      (valuation_le_of_nonneg_le O hO hy.le hyx) (hx.resolve_left hx0.not_ge))
+  have hRdef : Def (convexLanguage L) {v : Fin 1 → K | v 0 ∈ R} :=
+    (h.curve.def_le (isDefTerm_coord 0) (isDefTerm_const 0)).union hdef
+  obtain ⟨hi, hhi, hRh⟩ :=
+    exists_allowedBelow_of_isLowerSet h hR ⟨0, Or.inl le_rfl⟩ hRdef
+  cases hi with
+  | none =>
+    obtain ⟨ub, hub⟩ := hb
+    obtain ⟨t, ht⟩ := hne
+    have hub0 : 0 < ub := (zero_lt_iff.mpr (fun h => hS0 (h ▸ ht))).trans_le (hub ht)
+    obtain ⟨c, hc0, hc⟩ := h.nontrivial
+    let r := ub / O.valuation c
+    have hlt : ub < r := (lt_div_iff₀ (zero_lt_iff.mpr ((map_ne_zero O.valuation).mpr hc0))).mpr
+      (mul_lt_of_lt_one_right hub0 hc)
+    obtain ⟨y, hy⟩ := O.valuation_surjective r
+    have hyv : O.valuation |y| = r := by rwa [valuation_abs]
+    have hypos : 0 < |y| := abs_pos.mpr ((map_ne_zero O.valuation).mp
+      (hy.symm ▸ (hub0.trans hlt).ne' : O.valuation y ≠ 0))
+    have hyR := (hRh |y|).mpr trivial
+    have hyS : O.valuation |y| ∈ S := hyR.resolve_left hypos.not_ge
+    exact (hlt.not_ge (hyv ▸ hub hyS)).elim
+  | some e =>
+    exact isLUB_of_allowedBelow hO hne hS0 e (hhi e (by simp)) hRh
+
+omit [OrderTopology K] in
+/-- A definable family of good radii yields an 𝔬-partition with definable graph. The selector
+takes the greatest good radius when it exists, a fixed multiple below the supremum for a
+bounded cut without a greatest radius, and `1` for an unbounded cut. -/
+private theorem exists_definable_isOPartition₁_of_local
+    (h : Section2Inputs K L O hO power F)
+    {A : Set K} {P : Set K → Prop}
+    (hP : ∀ (a b : K) (γ δ : O.ValueGroup), P (openDisc O a γ) →
+      openDisc O b δ ⊆ openDisc O a γ → P (openDisc O b δ))
+    (hloc : ∀ a ∈ A, (goodRadii₁ (O := O) A P a).Nonempty)
+    (hgood : letI := convexStructure O L; Def (convexLanguage L) {w : Fin 1 ⊕ Fin 1 → K |
+      O.valuation (w (Sum.inr 0)) ∈ goodRadii₁ (O := O) A P (w (Sum.inl 0))}) :
+    ∃ p : K → O.ValueGroup, IsOPartition₁ O A p ∧
+      (letI := convexStructure O L; Def (convexLanguage L) {w : Fin 1 ⊕ Fin 1 → K |
+        w (Sum.inl 0) ∈ A ∧ O.valuation (w (Sum.inr 0)) = p (w (Sum.inl 0))}) ∧
+      ∀ a ∈ A, openDisc O a (p a) ⊆ A ∧ P (openDisc O a (p a)) := by
+  classical
+  letI := convexStructure O L
+  obtain ⟨c, hc0, hc⟩ := h.nontrivial
+  haveI : DenselyOrdered O.ValueGroup := denselyOrdered_valueGroup
+    (fun x hx => exists_mul_self_eq_of_isOMinimal F h.terms h.omin hx) hc0 hc
+  let S := goodRadii₁ (O := O) A P
+  let select (R : Set O.ValueGroup) (r : O.ValueGroup) : Prop :=
+    (¬ BddAbove R ∧ r = 1) ∨ ∃ s, IsLUB R s ∧
+      ((s ∈ R ∧ r = s) ∨ (s ∉ R ∧ r = s * O.valuation c))
+  let p (a : K) := Classical.epsilon (select (S a))
+  have hdown {a : K} {r s : O.ValueGroup} (hr : r ≠ 0) (hrs : r ≤ s) (hs : s ∈ S a) :
+      r ∈ S a := by
+    have hsub := openDisc_mono' a hrs
+    exact ⟨hr, hsub.trans hs.2.1, hP a a s r hs.2.2 hsub⟩
+  have huni {R : Set O.ValueGroup} {r t : O.ValueGroup} (hr : select R r) (ht : select R t) :
+      r = t := by
+    rcases hr with ⟨hr, rfl⟩ | ⟨s, hs, hr⟩
+    · rcases ht with ⟨-, rfl⟩ | ⟨t, ht, -⟩
+      · rfl
+      · exact (hr ⟨t, ht.1⟩).elim
+    · rcases ht with ⟨ht, -⟩ | ⟨s', hs', ht⟩
+      · exact (ht ⟨s, hs.1⟩).elim
+      · rw [← hs.unique hs'] at ht
+        rcases hr with ⟨hr, rfl⟩ | ⟨hr, rfl⟩ <;>
+          rcases ht with ⟨ht, rfl⟩ | ⟨ht, rfl⟩ <;> first | rfl | contradiction
+  have hsel (a : K) (ha : a ∈ A) : select (S a) (p a) := by
+    apply Classical.epsilon_spec
+    by_cases hb : BddAbove (S a)
+    · have hcut : Def (convexLanguage L) {w : Fin 1 → K |
+          O.valuation (w 0) ∈ S a} := by
+        have hG := hgood
+        have hpull : Def (convexLanguage L) {w : Fin 1 → K |
+            ∃ u : Unit → K, u () = a ∧ O.valuation (w 0) ∈ S (u ())} := by
+          have hG' := hG.preimage (Sum.elim (fun _ => Sum.inr ()) Sum.inl :
+            Fin 1 ⊕ Fin 1 → Fin 1 ⊕ Unit)
+          have heq : Def (convexLanguage L) {v : Fin 1 ⊕ Unit → K | v (Sum.inr ()) = a} :=
+            def_rel₂ (R := (· = ·)) def_eq_diagonal (isDefTerm_coord _) (isDefTerm_const _)
+          exact Def.exists_coords (heq.inter hG')
+        convert hpull using 1
+        ext w
+        constructor
+        · exact fun hw => ⟨fun _ => a, rfl, hw⟩
+        · rintro ⟨u, hu, hw⟩
+          simpa only [mem_ofPred_eq, hu] using hw
+      obtain ⟨s, hs⟩ := exists_isLUB_of_definable_lowerCut h (hloc a ha)
+        (fun h0 => h0.1 rfl) hdown hb hcut
+      by_cases hsR : s ∈ S a
+      · exact ⟨s, Or.inr ⟨s, hs, Or.inl ⟨hsR, rfl⟩⟩⟩
+      · exact ⟨_, Or.inr ⟨s, hs, Or.inr ⟨hsR, rfl⟩⟩⟩
+    · exact ⟨1, Or.inl ⟨hb, rfl⟩⟩
+  have hp (a : K) (ha : a ∈ A) : p a ∈ S a := by
+    rcases hsel a ha with ⟨hunb, hr⟩ | ⟨s, hs, hmax | ⟨-, hr⟩⟩
+    · have hex : ∃ r ∈ S a, 1 < r := by
+        by_contra! hn
+        exact hunb ⟨1, hn⟩
+      obtain ⟨r, hrS, hlt⟩ := hex
+      rw [hr]
+      exact hdown one_ne_zero hlt.le hrS
+    · rw [hmax.2]
+      exact hmax.1
+    · obtain ⟨t, ht⟩ := hloc a ha
+      have hs0 := ne_of_gt ((zero_lt_iff.mpr ht.1).trans_le (hs.1 ht))
+      have hlt : s * O.valuation c < s := mul_lt_of_lt_one_right
+        (zero_lt_iff.mpr hs0) hc
+      obtain ⟨r, hrS, hsr⟩ := (lt_isLUB_iff hs).mp hlt
+      rw [hr]
+      exact hdown (mul_ne_zero hs0 ((map_ne_zero O.valuation).mpr hc0)) hsr.le hrS
+  refine ⟨p, ⟨fun a ha => (hp a ha).1, fun a ha b _ hab => ?_⟩, ?_,
+    fun a ha => (hp a ha).2⟩
+  · have heq := goodRadii₁_eq hP (hp a ha) hab
+    change Classical.epsilon (select (S b)) = Classical.epsilon (select (S a))
+    exact congrArg (fun R => Classical.epsilon (select R)) heq
+  · have hval := def_valuation_lt F.toFieldTerms h.terms.toInterpretsFieldTerms O
+    have defLe {β : Type} [Finite β] {r t : (β → K) → K}
+        (hr : IsDefTerm (convexLanguage L) r) (ht : IsDefTerm (convexLanguage L) t) :
+        Def (convexLanguage L) {v | O.valuation (r v) ≤ O.valuation (t v)} := by
+      convert (def_rel₂ (R := fun x y => O.valuation x < O.valuation y) hval ht hr).compl using 1
+      ext v
+      exact (not_lt (a := O.valuation (t v)) (b := O.valuation (r v))).symm
+    have defEq {β : Type} [Finite β] {r t : (β → K) → K}
+        (hr : IsDefTerm (convexLanguage L) r) (ht : IsDefTerm (convexLanguage L) t) :
+        Def (convexLanguage L) {v | O.valuation (r v) = O.valuation (t v)} := by
+      convert (defLe hr ht).inter (defLe ht hr) using 1
+      ext v
+      exact le_antisymm_iff
+    have defGood {β : Type} (a r : β) :
+        Def (convexLanguage L) {v : β → K | O.valuation (v r) ∈ S (v a)} :=
+      hgood.preimage (Sum.elim (fun _ => a) (fun _ => r))
+    have defUpper {β : Type} [Finite β] (a s : β) :
+        Def (convexLanguage L) {v : β → K | O.valuation (v s) ∈ upperBounds (S (v a))} := by
+      have hG := defGood (Sum.inl a : β ⊕ Unit) (Sum.inr ())
+      have hL := defLe (isDefTerm_coord (Sum.inr () : β ⊕ Unit)) (isDefTerm_coord (Sum.inl s))
+      convert def_forall_coords (hG.himp hL) using 1
+      ext v
+      change (∀ r ∈ S (v a), r ≤ O.valuation (v s)) ↔
+        ∀ u : Unit → K, O.valuation (u ()) ∈ S (v a) → O.valuation (u ()) ≤ O.valuation (v s)
+      constructor
+      · exact fun h u => h (O.valuation (u ()))
+      · intro h r hr
+        obtain ⟨t, rfl⟩ := O.valuation_surjective r
+        exact h (fun _ => t) hr
+    have defBdd {β : Type} [Finite β] (a : β) :
+        Def (convexLanguage L) {v : β → K | BddAbove (S (v a))} := by
+      convert Def.exists_coords (defUpper (Sum.inl a : β ⊕ Unit) (Sum.inr ())) using 1
+      ext v
+      constructor
+      · rintro ⟨s, hs⟩
+        obtain ⟨t, rfl⟩ := O.valuation_surjective s
+        exact ⟨fun _ => t, hs⟩
+      · rintro ⟨u, hu⟩
+        exact ⟨O.valuation (u ()), hu⟩
+    have defLUB {β : Type} [Finite β] (a s : β) :
+        Def (convexLanguage L) {v : β → K | IsLUB (S (v a)) (O.valuation (v s))} := by
+      refine (defUpper a s).inter ?_
+      change Def (convexLanguage L) {v : β → K |
+        ∀ r ∈ upperBounds (S (v a)), O.valuation (v s) ≤ r}
+      have hU := defUpper (Sum.inl a : β ⊕ Unit) (Sum.inr ())
+      have hL := defLe (isDefTerm_coord (Sum.inl s : β ⊕ Unit)) (isDefTerm_coord (Sum.inr ()))
+      convert def_forall_coords (hU.himp hL) using 1
+      ext v
+      change (∀ r ∈ upperBounds (S (v a)), O.valuation (v s) ≤ r) ↔
+        ∀ u : Unit → K, O.valuation (u ()) ∈ upperBounds (S (v a)) →
+          O.valuation (v s) ≤ O.valuation (u ())
+      constructor
+      · exact fun h u => h (O.valuation (u ()))
+      · intro h r hr
+        obtain ⟨t, rfl⟩ := O.valuation_surjective r
+        exact h (fun _ => t) hr
+    let β := Fin 1 ⊕ Fin 1
+    let a : β := Sum.inl 0
+    let r : β := Sum.inr 0
+    have hseldef : Def (convexLanguage L) {v : β → K | select (S (v a)) (O.valuation (v r))} := by
+      refine ((defBdd a).compl.inter ?_).union ?_
+      · change Def (convexLanguage L) {v : β → K | O.valuation (v r) = 1}
+        simpa only [map_one] using defEq (isDefTerm_coord r) (isDefTerm_const (1 : K))
+      change Def (convexLanguage L) {v : β → K |
+        ∃ s, IsLUB (S (v a)) s ∧ ((s ∈ S (v a) ∧ O.valuation (v r) = s) ∨
+          (s ∉ S (v a) ∧ O.valuation (v r) = s * O.valuation c))}
+
+      let s : β ⊕ Unit := Sum.inr ()
+      have hmul : IsDefTerm (convexLanguage L) (fun v : β ⊕ Unit → K => v s * c) :=
+        IsDefTerm.comp₂ (F := (· * ·)) ((def_mul_of_terms F h.terms).toConvex)
+          (isDefTerm_coord s) (isDefTerm_const c)
+      have hright := (defGood (Sum.inl a) s).compl.inter (defEq (isDefTerm_coord (Sum.inl r)) hmul)
+      have hleft := (defGood (Sum.inl a) s).inter
+        (defEq (isDefTerm_coord (Sum.inl r)) (isDefTerm_coord s))
+      have hbody := (defLUB (Sum.inl a) s).inter (hleft.union hright)
+      convert Def.exists_coords hbody using 1
+      ext v
+      change (∃ s, IsLUB (S (v a)) s ∧ ((s ∈ S (v a) ∧ O.valuation (v r) = s) ∨
+          (s ∉ S (v a) ∧ O.valuation (v r) = s * O.valuation c))) ↔
+        ∃ u : Unit → K, IsLUB (S (v a)) (O.valuation (u ())) ∧
+          ((O.valuation (u ()) ∈ S (v a) ∧ O.valuation (v r) = O.valuation (u ())) ∨
+            (O.valuation (u ()) ∉ S (v a) ∧ O.valuation (v r) = O.valuation (u () * c)))
+      simp only [map_mul]
+      constructor
+      · rintro ⟨s, hs⟩
+        obtain ⟨t, rfl⟩ := O.valuation_surjective s
+        exact ⟨fun _ => t, hs⟩
+      · rintro ⟨u, hu⟩
+        exact ⟨_, hu⟩
+    have hAdef : Def (convexLanguage L) {v : β → K | v a ∈ A} := by
+      convert Def.exists_coords (defGood (Sum.inl a : β ⊕ Unit) (Sum.inr ())) using 1
+      ext v
+      constructor
+      · intro ha
+        obtain ⟨t, ht⟩ := hloc _ ha
+        obtain ⟨x, rfl⟩ := O.valuation_surjective t
+        exact ⟨fun _ => x, ht⟩
+      · rintro ⟨u, hu⟩
+        exact hu.2.1 (mem_openDisc_center O hu.1 (v a))
+    convert hAdef.inter hseldef using 1
+    ext v
+    change (_ ∧ O.valuation (v r) = p (v a)) ↔ _ ∧ select (S (v a)) (O.valuation (v r))
+    exact and_congr_right fun ha => ⟨fun he => he.symm ▸ hsel _ ha, fun hs => huni hs (hsel _ ha)⟩
+
+/-- **Lemma 2.41 with the definable partition.** Under the local derivative-value hypothesis, a
+continuous definable injection on an open set has dtdp on every disc of an `𝔬`-partition whose
+radius graph on `A`, encoded by field representatives, is definable with parameters (`Def`, with
+all field elements allowed). Definition 2.34 asks for an `𝔬`-partition definable over the base
+`S`, which the Lean statement does not track. -/
+theorem exists_definable_isOPartition₁_discToDisc_of_derivative (h : Section2Inputs K L O hO power F)
+    {A : Set K} (hA : IsOpen A) {f : K → K}
+    (hf : letI := convexStructure O L
+      Def (convexLanguage L) {w : Fin 1 ⊕ Fin 1 → K | w (Sum.inl 0) ∈ A ∧ f (w (Sum.inl 0)) = w (Sum.inr 0)})
+    (hcont : ContinuousOn f A) (hinj : InjOn f A)
+    (hloc : ∀ a ∈ A, ∃ l u, a ∈ Ioo l u ∧ Ioo l u ⊆ A ∧ ∃ α : O.ValueGroup,
+      ∀ x ∈ Ioo l u, x ≠ a → ∀ e, HasOrderDerivativeAt f x e → O.valuation e = α) :
+    ∃ p : K → O.ValueGroup, IsOPartition₁ O A p ∧
+      (letI := convexStructure O L; Def (convexLanguage L)
+        {w : Fin 1 ⊕ Fin 1 → K | w (Sum.inl 0) ∈ A ∧
+          O.valuation (w (Sum.inr 0)) = p (w (Sum.inl 0))}) ∧
+      ∀ a ∈ A, openDisc O a (p a) ⊆ A ∧
+        DiscToDiscOn O (openDisc O a (p a)) (f '' openDisc O a (p a)) f
+          (Function.invFunOn f (openDisc O a (p a))) := by
+  obtain ⟨c, hc0, hc⟩ := h.nontrivial
+  have : DenselyOrdered O.ValueGroup := denselyOrdered_valueGroup
+    (fun x hx => exists_mul_self_eq_of_isOMinimal F h.terms h.omin hx) hc0 hc
+  have hP {B C : Set K} (hB : goodQuotientDisc O f B) (hCB : C ⊆ B) :
+      goodQuotientDisc O f C := by
+    obtain ⟨hivt, α, hα, hQ⟩ := hB
+    exact ⟨hivt.mono hCB, α, hα, fun x hx y hy => hQ x (hCB hx) y (hCB hy)⟩
+  have hgood (a : K) (ha : a ∈ A) :
+      (goodRadii₁ (O := O) A (goodQuotientDisc O f) a).Nonempty := by
+    obtain ⟨l, u, hlu₀, hlu, α, hα⟩ := hloc a ha
+    obtain ⟨ε, hε, hJlu, hα0, hivt, -, hQ⟩ :=
+      local_quotient_data h hA hf hcont hinj ha hlu₀ hlu hα
+    obtain ⟨r, hr, hsub⟩ := exists_openDisc_subset_of_isOpen hO isOpen_Ioo
+      (a := a) (show a ∈ Ioo (a - ε) (a + ε) from ⟨by linarith, by linarith⟩)
+    exact ⟨r, hr, hsub.trans (hJlu.trans hlu), hP ⟨hivt, α, hα0, hQ⟩ hsub⟩
+  obtain ⟨p, hp, hdef, hd⟩ := exists_definable_isOPartition₁_of_local h
+    (fun _ _ _ _ => hP) hgood (def_goodQuotientDisc h hf)
+  refine ⟨p, hp, hdef, fun a ha => ?_⟩
+  obtain ⟨hsub, hivt, α, hα, hQ⟩ := hd a ha
+  have hconv : (openDisc O a (p a)).OrdConnected :=
+    valuativeDisc_ordConnected O hO a (Iio (p a)) (fun _ _ hxy hy => hxy.trans_lt hy)
+  have hmono := strictMonoOn_or_strictAntiOn_of_injOn hconv (hinj.mono hsub) hivt
+  exact ⟨hsub, discToDiscOn_of_quotients hO hα hQ hmono hivt (hp.1 a ha) Subset.rfl⟩
 
 end Assembly
 

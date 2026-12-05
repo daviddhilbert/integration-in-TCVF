@@ -6,9 +6,9 @@ public import TCVFSection2.FiberwiseBounds
 /-!
 # Lemma 2.33 in a canonical model
 
-Lemma 2.33: let `A ⊆ VF^n × RV^m` be definable with `A_VF` bounded and `A_RV` doubly bounded,
-and let `f : A → |Γ|` be definable and constant on `A ∩ 𝔞` for every open polydisc `𝔞` of radius
-`γ`. Then `f(A)` is doubly bounded.
+Lemma 2.33 gives a double bound for the image of a definable map into `|Γ|`. The map is
+constant on the part of each open polydisc of a fixed radius in its domain, whose field
+projection is bounded and whose `RV` projection is doubly bounded.
 
 The paper reduces the lemma to `A ⊆ VF^n` by Lemma 2.31 and o-minimality in the `Γ`-sort. The Lean
 proof applies the case without `RV`-coordinates (`IsConstOnDiscs.isDoublyValueBounded`) to every
@@ -36,9 +36,10 @@ variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E] [IsStrictO
   {powerGraph : E → L.Formula (Fin 2)}
 
 set_option linter.style.haveILetI false in
-/-- **Lemma 2.33** in a canonical model. Let `A ⊆ VF^n × RV^m` with `A_VF` bounded and `A_RV`
-doubly bounded, and let `f : A → |Γ|` have a graph definable with parameters and be constant on
-`A ∩ 𝔞` for every open polydisc `𝔞` of radius `γ`. Then `f(A)` is doubly bounded.
+/-- **Lemma 2.33** in a canonical model. A map into `|Γ|` with a graph definable with
+parameters has a doubly bounded image when its domain has a bounded field projection and a
+doubly bounded `RV` projection, and the map is constant on the part of each open polydisc
+of a fixed radius in the domain.
 
 The hypotheses are those of `CanonicalQEModel.value_bound_of_fibers` and `Section2Inputs`, which
 `CanonicalQEModel.section2Inputs` derives. -/

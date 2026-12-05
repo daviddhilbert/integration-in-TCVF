@@ -3,21 +3,20 @@ module
 public import TCVFSection4.Proposition413Core
 
 /-!
-# Proposition 4.13 · Proper special covariant bijections making a finite cover into `RV`-pullbacks
+# Proposition 4.13 · Simultaneous preparation of a finite cover
 
-`proposition_4_13`: let `H` be a proper invariant `RV`-pullback, not necessarily doubly bounded,
-and `(A_i)_i` a definable finite cover of `H` by proper invariant sets. Then there is a
-proper special covariant bijection `f` on `H` (`IsContProperSpecialCovariant`: Remark 4.9's
-preparation followed by Definition 4.8's steps) such that
+`proposition_4_13` takes a finite family of `S`-definable proper invariant subsets of
+`VF^(n+1) × RV₀^r` whose union is fixed by `rvHull`. The covering sets may overlap, and
+proper invariance of the union follows from proper invariance of the members.
 
-* its focus maps are continuous, and hence its components: every `VF`-fiber of `f` is continuous;
-* its restriction to each `A_i` is a proper special covariant bijection (with continuous foci);
-* every `f(A_i)` is a doubly bounded `RV`-pullback.
+A single map has an `IsContProperSpecialCovariant` certificate on the union and on every
+member of the cover. The theorem also gives `ContinuousOn` on each field fiber over the union.
+For each member's image it returns an `rvHull` fixed-point equality and separate
+`IsDoublyBoundedVF` and `IsDoublyBoundedRV` assertions on the projections.
 
-The base is assumed to have points in its definable sets (`BaseVFPoints`, the paper's standing
-hypothesis that `S` is `VF`-generated with nontrivial `Γ(S)`); `proposition_4_13_of_liftInputs`
-takes it from the elementarity of the base. The proof (`exists_frozen_chain`) prepares the field
-coordinates from the last to the first.
+The proof uses `BaseVFPoints` to choose a preparation point, then applies `exists_frozen_chain`
+from the last field coordinate to the first. `proposition_4_13_of_liftInputs` supplies
+`BaseVFPoints` from the elementarity of the base.
 -/
 
 public section

@@ -6,16 +6,26 @@ public import Section3.DerivativeFormula
 public import Mathlib.Data.Finset.Fold
 
 /-!
-# Lemma 2.42 from the hypotheses of the paper
+# Lemma 2.42 · A `C¹` adjustment preserving signed derivative values
 
 `AdjustC1` proves Lemma 2.42 from the choice of the discs `𝔞ᵢ`, the slopes `dᵢ` and the images
 `f(𝔞ᵢ)`. This module derives those inputs from `Section2Inputs`: `f` is `C¹` away from a finite
 set (monotone pieces of `f`, the calculus pieces of their pure branches, and the calculus pieces of
 the derivatives of the branches, which are definable by the first paper's
 `definable_order_derivative_family`; a monotone function with intermediate values is continuous);
-around each exceptional point the discs of Lemma 2.41 are chosen pairwise disjoint; the slopes are
-the limits of `f'` from the right, which exist by monotonicity and o-minimality and have the value
-of `f'` because the set of elements of one value is closed.
+the discs around the exceptional points are chosen pairwise disjoint.
+
+`adjust_C1_of_derivative_signed` preserves `signedValuation` of the derivative wherever
+`f'` exists, as the paper's `vv` does. The paper chooses each slope `dᵢ` as the right-hand
+limit of `f'` at `aᵢ`. On each disc, `f` is strictly monotone or strictly antitone. The Lean
+proof takes a difference quotient of `f` with the same sign and unsigned value as `f'`
+near `aᵢ`, giving the signed value required for the affine replacement.
+`adjust_C1_of_derivative` follows from this theorem and records preservation of the unsigned
+value alone.
+
+The paper asks for `f*` and the discs to be definable over the base. Lean gives definability
+with parameters only. The graph of `f*` is definable in the sense of `Def`, and each disc
+can use its center and a field representative of its radius as parameters.
 -/
 
 public section
@@ -27,7 +37,7 @@ set_option linter.style.haveILetI false
 namespace IntegrationTCVF.Section2
 
 open FirstOrder FirstOrder.Language GeneralizedEuler.Section2 GeneralizedEuler.Section3
-  GeneralizedEuler.Section5 Set Filter Topology
+  GeneralizedEuler.Section5 Set Filter Topology SignType
 
 section Generic
 
@@ -453,12 +463,12 @@ variable {K : Type w} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [Topolog
   [L.Structure (Residue O)] {hO : IsOrderConvex O} {power : E → RV0 O → RV0 O}
   {F : OrderedFieldTerms L}
 
-/-- **Lemma 2.42.** Let `f` be as in Lemma 2.41 (`exists_isOPartition₁_discToDisc_of_derivative`).
-There are finitely many pairwise disjoint open discs `𝔬(a, ρ(a)) ⊆ A`, `a ∈ N`, and a definable
-bijection `f*` from `A` onto `f(A)` with a continuous derivative on `A`, equal to `f` off the
-discs, whose derivative is constant on each disc and has the value of the derivative of `f`
-wherever the latter exists. The inputs are `Section2Inputs`. -/
-theorem adjust_C1_of_derivative (h : Section2Inputs K L O hO power F)
+/-- **Lemma 2.42.** For `f` as in Lemma 2.41, there are finitely many pairwise disjoint open
+discs in `A` and a bijection `f*` from `A` onto `f(A)` with a continuous derivative on `A`.
+Both `f*` and the discs are definable with parameters. The map `f*` agrees with `f` off the
+discs, and its derivative is constant on each disc and preserves the signed value of the
+derivative of `f` wherever that derivative exists. -/
+theorem adjust_C1_of_derivative_signed (h : Section2Inputs K L O hO power F)
     {A : Set K} (hA : IsOpen A) {f : K → K}
     (hf : letI := convexStructure O L
       Def (convexLanguage L) {w : Fin 1 ⊕ Fin 1 → K | w (Sum.inl 0) ∈ A ∧ f (w (Sum.inl 0)) = w (Sum.inr 0)})
@@ -474,7 +484,10 @@ theorem adjust_C1_of_derivative (h : Section2Inputs K L O hO power F)
       (∀ a ∈ N, ∀ x ∈ openDisc O a (ρ a), fs' x = d a) ∧
       (∀ x ∈ A, ∀ e, HasOrderDerivativeAt f x e → O.valuation (fs' x) = O.valuation e) ∧
       (letI := convexStructure O L; Def (convexLanguage L)
-          {w : Fin 1 ⊕ Fin 1 → K | w (Sum.inl 0) ∈ A ∧ fs (w (Sum.inl 0)) = w (Sum.inr 0)}) := by
+          {w : Fin 1 ⊕ Fin 1 → K | w (Sum.inl 0) ∈ A ∧ fs (w (Sum.inl 0)) = w (Sum.inr 0)}) ∧
+      (∀ x ∈ A, ∀ e, HasOrderDerivativeAt f x e →
+        GeneralizedEuler.Section2.signedValuation O hO (fs' x) =
+          GeneralizedEuler.Section2.signedValuation O hO e) := by
   classical
   letI := convexStructure O L
   obtain ⟨c, hc0, hc⟩ := h.nontrivial
@@ -533,9 +546,60 @@ theorem adjust_C1_of_derivative (h : Section2Inputs K L O hO power F)
       have := (hρle a).2 b (Finset.mem_erase.mpr ⟨hab.symm, hb⟩)
       rw [← Valuation.map_neg, neg_sub] at this
       exact lt_irrefl _ (hba.trans_le this)
-  -- slopes with the value of the derivative
-  have hslope (a : K) : ∃ s : K, O.valuation s = α a := O.valuation_surjective (α a)
-  choose d hd using hslope
+  -- A right-hand difference quotient supplies the value and the sign of the slope.
+  let d (a : K) : K := (f (a + ε a / 2) - f a) / (ε a / 2)
+  have hhalf (a : K) (ha : a ∈ A) : 0 < ε a / 2 := half_pos (hε a ha)
+  have haJ (a : K) (ha : a ∈ A) : a ∈ Ioo (a - ε a) (a + ε a) :=
+    ⟨sub_lt_self _ (hε a ha), lt_add_of_pos_right _ (hε a ha)⟩
+  have hmidJ (a : K) (ha : a ∈ A) : a + ε a / 2 ∈ Ioo (a - ε a) (a + ε a) :=
+    ⟨by linarith [hε a ha], by linarith [hε a ha]⟩
+  have hd (a : K) (ha : a ∈ A) : O.valuation (d a) = α a := by
+    have hdiff := hQ a ha a (haJ a ha) (a + ε a / 2) (hmidJ a ha)
+    rw [add_sub_cancel_left] at hdiff
+    have hv : O.valuation (ε a / 2) ≠ 0 := (map_ne_zero _).mpr (hhalf a ha).ne'
+    dsimp only [d]
+    rw [map_div₀, hdiff, mul_comm, mul_div_assoc, div_self hv, mul_one]
+  have hval_d (a : K) (ha : a ∈ N) (x : K) (hx : x ∈ openDisc O a (ρ a))
+      (e : K) (he : HasOrderDerivativeAt f x e) : O.valuation e = O.valuation (d a) := by
+    have haA := ((hmemN a).mp ha).2
+    rw [hd a haA]
+    by_cases hxa : x = a
+    · subst x
+      exact valuation_deriv_eq_of_quotients hO hc0 hc (hε a haA) (hα0 a haA) (hQ a haA) he
+    · exact hder a haA x (hdiscJ a ha hx) hxa e he
+  have hsign_d (a : K) (ha : a ∈ N) (x : K) (hx : x ∈ openDisc O a (ρ a))
+      (e : K) (he : HasOrderDerivativeAt f x e) : sign (d a) = sign e := by
+    have haA := ((hmemN a).mp ha).2
+    have hxJ := hdiscJ a ha hx
+    have he0 : e ≠ 0 := by
+      intro hzero
+      apply hα0 a haA
+      simpa [hzero, hd a haA] using (hval_d a ha x hx e he).symm
+    have hT : Tendsto (fun t => (f (x + t) - f x) / t) (𝓝[>] 0) (𝓝 e) :=
+      (show Tendsto (fun t => (f (x + t) - f x) / t) (𝓝[≠] 0) (𝓝 e) from
+        hasOrderDerivAt_iff_hasOrderDerivativeAt.mpr he).mono_left
+          (nhdsWithin_mono _ fun t (ht : 0 < t) => ht.ne')
+    have hnear : ∀ᶠ t in 𝓝[>] (0 : K), 0 < t ∧ x + t ∈ Ioo (a - ε a) (a + ε a) := by
+      filter_upwards [Ioo_mem_nhdsGT (sub_pos.mpr hxJ.2)] with t ht
+      exact ⟨ht.1, hxJ.1.trans (lt_add_of_pos_right _ ht.1), by linarith [ht.2]⟩
+    have hsign : ∀ᶠ t in 𝓝[>] (0 : K), sign ((f (x + t) - f x) / t) = sign e := by
+      rcases lt_or_gt_of_ne he0 with hen | hep
+      · filter_upwards [hT.eventually (gt_mem_nhds hen)] with t ht
+        rw [sign_eq_neg_one_iff.mpr ht, sign_eq_neg_one_iff.mpr hen]
+      · filter_upwards [hT.eventually (lt_mem_nhds hep)] with t ht
+        rw [sign_eq_one_iff.mpr ht, sign_eq_one_iff.mpr hep]
+    obtain ⟨t, ⟨ht, hxt⟩, htsign⟩ := (hnear.and hsign).exists
+    rw [← htsign]
+    have hamid : a < a + ε a / 2 := lt_add_of_pos_right _ (hhalf a haA)
+    have hxt' : x < x + t := lt_add_of_pos_right _ ht
+    rcases hmono a haA with hinc | hdec
+    · have hdp : 0 < d a := div_pos
+        (sub_pos.mpr (hinc (haJ a haA) (hmidJ a haA) hamid)) (hhalf a haA)
+      rw [sign_eq_one_iff.mpr hdp, sign_eq_one_iff.mpr (div_pos (sub_pos.mpr (hinc hxJ hxt hxt')) ht)]
+    · have hdn : d a < 0 := div_neg_of_neg_of_pos
+        (sub_neg.mpr (hdec (haJ a haA) (hmidJ a haA) hamid)) (hhalf a haA)
+      rw [sign_eq_neg_one_iff.mpr hdn,
+        sign_eq_neg_one_iff.mpr (div_neg_of_neg_of_pos (sub_neg.mpr (hdec hxJ hxt hxt')) ht)]
   -- points off the discs are good points
   have hgood (x : K) (hx : x ∈ A) (hoff : ∀ a ∈ N, x ∉ openDisc O a (ρ a)) : x ∉ Nset := by
     intro hxN
@@ -544,7 +608,7 @@ theorem adjust_C1_of_derivative (h : Section2Inputs K L O hO power F)
   have himg (i : ι) : f '' openDisc O i.1 (ρ i.1) =
       openDisc O (f i.1) (ρ i.1 * O.valuation (d i.1)) := by
     have hiA := ((hmemN i.1).mp i.2).2
-    rw [hd]
+    rw [hd i.1 hiA]
     exact image_openDisc_eq_of_quotients hO (hα0 i.1 hiA) (hQ i.1 hiA) (hmono i.1 hiA)
       (hivt i.1 hiA) (hρ0 i.1 i.2) (hdiscJ i.1 i.2)
   obtain ⟨fs, fs', hfsin, hout, hbij, hderfs, hcontfs, hconst, hvalfs⟩ :=
@@ -552,7 +616,7 @@ theorem adjust_C1_of_derivative (h : Section2Inputs K L O hO power F)
       (fun i => d i.1) (fun i => hρ0 i.1 i.2)
       (fun i => by
         intro h0
-        have := hd i.1
+        have := hd i.1 ((hmemN i.1).mp i.2).2
         rw [h0, map_zero] at this
         exact hα0 i.1 ((hmemN i.1).mp i.2).2 this.symm)
       (fun i => hdiscA i.1 i.2)
@@ -567,19 +631,28 @@ theorem adjust_C1_of_derivative (h : Section2Inputs K L O hO power F)
           intro a ha hxa
           exact hx.2 (mem_iUnion.mpr ⟨⟨a, ha⟩, hxa⟩)
         exact (hNgood x hx.1 (hgood x hx.1 hoff)).2.continuousWithinAt)
-      (fun i x hx e he => by
-        have hiA := ((hmemN i.1).mp i.2).2
-        rw [hd]
-        rw [hasOrderDerivAt_iff_hasOrderDerivativeAt] at he
-        by_cases hxa : x = i.1
-        · subst hxa
-          exact valuation_deriv_eq_of_quotients hO hc0 hc (hε _ hiA) (hα0 _ hiA) (hQ _ hiA) he
-        · exact hder i.1 hiA x (hdiscJ i.1 i.2 hx) hxa e he)
+      (fun i x hx e he => hval_d i.1 i.2 x hx e (hasOrderDerivAt_iff_hasOrderDerivativeAt.mp he))
+  have hsigned (x : K) (hx : x ∈ A) (e : K) (he : HasOrderDerivativeAt f x e) :
+      signedValuation O hO (fs' x) = signedValuation O hO e := by
+    by_cases hon : ∃ i : ι, x ∈ openDisc O i.1 (ρ i.1)
+    · obtain ⟨i, hi⟩ := hon
+      rw [hconst i x hi, signedValuation_eq_iff]
+      exact ⟨hsign_d i.1 i.2 x hi e he, (hval_d i.1 i.2 x hi e he).symm⟩
+    · push Not at hon
+      have hcl : IsClosed (⋃ i : ι, openDisc O i.1 (ρ i.1)) :=
+        isClosed_iUnion_of_finite fun i => isClosed_openDisc hO hc0 hc i.1 (hρ0 i.1 i.2)
+      have hxn : x ∉ ⋃ i : ι, openDisc O i.1 (ρ i.1) := by
+        simpa only [mem_iUnion, not_exists] using hon
+      have heq : f =ᶠ[𝓝 x] fs := by
+        filter_upwards [hcl.isOpen_compl.mem_nhds hxn] with y hy
+        exact (hout y (by simpa only [mem_compl_iff, mem_iUnion, not_exists] using hy)).symm
+      have hfs := (hasOrderDerivAt_iff_hasOrderDerivativeAt.mpr he).congr_of_eventuallyEq heq
+      rw [(hderfs x hx).unique hfs]
   refine ⟨N, ρ, d, fs, fs', fun a ha => ⟨hρ0 a ha, hdiscA a ha⟩, hdisj,
     fun x hx => hout x (fun i => hx i.1 i.2), hbij,
     fun x hx => hasOrderDerivAt_iff_hasOrderDerivativeAt.mp (hderfs x hx), hcontfs,
     fun a ha x hx => hconst ⟨a, ha⟩ x hx,
-    fun x hx e he => hvalfs x hx e (hasOrderDerivAt_iff_hasOrderDerivativeAt.mpr he), ?_⟩
+    fun x hx e he => hvalfs x hx e (hasOrderDerivAt_iff_hasOrderDerivativeAt.mpr he), ?_, hsigned⟩
   -- the graph of `f*` is definable
   have H := h.curve
   have hval := def_valuation_lt F.toFieldTerms h.terms.toInterpretsFieldTerms O
@@ -636,6 +709,31 @@ theorem adjust_C1_of_derivative (h : Section2Inputs K L O hO power F)
       change fs (w x₀) = w y₀
       rw [hfsin i (w x₀) hi]
       linear_combination -haffw
+
+/-- The unsigned conclusion of **Lemma 2.42**, derived from `adjust_C1_of_derivative_signed`.
+The bijection `f*` has a graph definable with parameters and a continuous derivative on `A`.
+It agrees with `f` outside finitely many pairwise disjoint open discs in `A`, has constant
+derivative on each disc and preserves the unsigned value of `f'` wherever `f'` exists. -/
+theorem adjust_C1_of_derivative (h : Section2Inputs K L O hO power F)
+    {A : Set K} (hA : IsOpen A) {f : K → K}
+    (hf : letI := convexStructure O L
+      Def (convexLanguage L) {w : Fin 1 ⊕ Fin 1 → K | w (Sum.inl 0) ∈ A ∧ f (w (Sum.inl 0)) = w (Sum.inr 0)})
+    (hcont : ContinuousOn f A) (hinj : InjOn f A)
+    (hloc : ∀ a ∈ A, ∃ l u, a ∈ Ioo l u ∧ Ioo l u ⊆ A ∧ ∃ α : O.ValueGroup,
+      ∀ x ∈ Ioo l u, x ≠ a → ∀ e, HasOrderDerivativeAt f x e → O.valuation e = α) :
+    ∃ (N : Finset K) (ρ : K → O.ValueGroup) (d : K → K) (fs fs' : K → K),
+      (∀ a ∈ N, ρ a ≠ 0 ∧ openDisc O a (ρ a) ⊆ A) ∧
+      (∀ a ∈ N, ∀ b ∈ N, a ≠ b → Disjoint (openDisc O a (ρ a)) (openDisc O b (ρ b))) ∧
+      (∀ x, (∀ a ∈ N, x ∉ openDisc O a (ρ a)) → fs x = f x) ∧
+      BijOn fs A (f '' A) ∧
+      (∀ x ∈ A, HasOrderDerivativeAt fs x (fs' x)) ∧ ContinuousOn fs' A ∧
+      (∀ a ∈ N, ∀ x ∈ openDisc O a (ρ a), fs' x = d a) ∧
+      (∀ x ∈ A, ∀ e, HasOrderDerivativeAt f x e → O.valuation (fs' x) = O.valuation e) ∧
+      (letI := convexStructure O L; Def (convexLanguage L)
+          {w : Fin 1 ⊕ Fin 1 → K | w (Sum.inl 0) ∈ A ∧ fs (w (Sum.inl 0)) = w (Sum.inr 0)}) := by
+  obtain ⟨N, ρ, d, fs, fs', hsub, hdisj, hout, hbij, hder, hcont', hconst, hval, hdef, -⟩ :=
+    adjust_C1_of_derivative_signed h hA hf hcont hinj hloc
+  exact ⟨N, ρ, d, fs, fs', hsub, hdisj, hout, hbij, hder, hcont', hconst, hval, hdef⟩
 
 end Main
 

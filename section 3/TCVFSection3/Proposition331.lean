@@ -11,20 +11,26 @@ import all Section4.SignedValueGeneration
 
 For a definable point `t = t_γ` of `RV` with `|γ| > 0` (in Lean's orientation, `|vrv(t)| < 1`),
 the element
-`P_γ = [RV°° ∖ RV°°_{|γ|}] + [{t_γ}] - [1]` of `K μΓRV^db[1]`, with the volume form `1`
-(`Pgamma`). The annulus `RV°° ∖ RV°°_{|γ|}` is the lift `(D^♯, 1)` of
+`P_γ = [RV°° ∖ RV°°_{|γ|}] + [{t_γ}] - [1]`, a degree-one element of the ring `K μΓRV^db[*]`,
+with the volume form `1` (`Pgamma`). The annulus `RV°° ∖ RV°°_{|γ|}` is the lift `(D^♯, 1)` of
 `D = {x ∈ Γ : |γ| ≤ |x| < 1}` with both signs (`annulusObj`, `annulusObj_carrier`), and `{t}`
 (`tpointObj`) is `[t] · [1]` (`cls_point_mul_oneObj`), where `[t]` is the point of degree `0` with
-the volume form `vrv(t)`. `P_γ` does not depend on the choice of `t_γ` (`Pgamma_congr`), and
-`[{t_γ}] ≠ [1]` when `|γ| ≠ 0` (`tpoint_ne_one`).
+the volume form `vrv(t)`. Two choices of `t_γ` with the same signed value give the same `P_γ`
+(`Pgamma_congr`), and `[{t_γ}] ≠ [1]` when `|γ| ≠ 0` (`tpoint_ne_one`).
 
 Proposition 3.31 is proved through the inverse of `μΓD` on all of `K₊ μΓRV[*]`
 (Proposition 3.19) followed by the Euler integral: `(φ ⊗ λ^ι) ∘ μΓD⁻¹` extends to
 `K μΓRV[*] → B` (`eulerRetractionRing`), and
 `𝔼^db : K μΓRV^db[*] → K μΓRV[*] → B → ℤ[X]` (`eulerRetractionDB`) composes it with the inclusion
-and with `eulerPoly`, the Euler integral of the coefficients, which is how Notation 3.28 identifies
-the quotient by `P` with `ℤ[X]`. The paper's intermediate ring `ℤ|Γ| ⊕ X fn^db(|Γ|, ℤ)[X] / P` is
-not formed: the statement is made after the identification with `ℤ[X]`.
+and with `eulerPoly`, the Euler integral of the coefficients of the polynomial component, which is
+how Notation 3.28 identifies the quotient by `P` with `ℤ[X]`. This direct definition does not pass
+through the quotient. The version with values in `B^db / P`, for
+`B^db = ℤ|Γ| ⊕ X fn^db(|Γ|, ℤ)[X]`, is also constructed (`eulerRetractionDBQuot`): on doubly
+bounded classes the polynomial component of `(φ ⊗ λ^ι) ∘ μΓD⁻¹` lies in `B^db`
+(`eulerRetractionSemiring_cls_mem_db`), and the identification `B^db / P ≅ ℤ[X]`
+(`dbQuotientEquiv`) carries `eulerRetractionDBQuot` to `eulerRetractionDB`
+(`dbQuotientEquiv_eulerRetractionDBQuot`). Both maps keep only the polynomial component, so in
+degree `0` they do not see the sign of a point.
 
 * `(φ ⊗ λ^ι)(μΓD⁻¹(P_γ)) = (-2 o_γ - 2 p_γ + p_γ - p₀) X` (`eulerRetractionRing_Pgamma`): the
   annulus goes to `-λ(D) X = -2 (o_γ + p_γ) X` (`lamE_annulusVal`), `[t]` to `p_γ` and `[1]` to
@@ -546,7 +552,7 @@ theorem eulerRetractionRing_rcls {k : ℕ} (W : MuGammaRVObject M₀ S k) :
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- `[K⁺] ↦ -p₀ X`. -/
+/-- `[K⁺] ↦ -p₀ X` in `B`, before any quotient. -/
 theorem eulerRetractionRing_Tobj :
     𝔼ᵣ ((muGammaRV M₀ S).rcls (Tobj (S := S))) = homogElt 1 one_ne_zero (-1) := by
   rw [rcls_Tobj_eq_sharp (defSharp := defSharp) (hmul := hmul) (laws := laws) (sat := sat),
@@ -559,7 +565,7 @@ theorem eulerRetractionRing_Tobj :
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- `[1] ↦ p₀ X`, from `[K⁺] + [1] = 0`. -/
+/-- `[1] ↦ p₀ X` in `B`, before any quotient, from `[K⁺] + [1] = 0`. -/
 theorem eulerRetractionRing_one :
     𝔼ᵣ ((muGammaRV M₀ S).rcls (oneObj (S := S))) = homogElt 1 one_ne_zero 1 := by
   have h := congrArg (𝔼ᵣ) (rcls_Tobj_add_one laws sat hres)
@@ -618,9 +624,10 @@ theorem eulerRetractionRing_toRing (x : (muGammaRV M₀ S).Semiring) :
 
 /-! #### `P_γ` and `𝔼^db` -/
 
-/-- **Notation 3.30: `P_γ = [RV°° ∖ RV°°_{|γ|}] + [{t_γ}] - [1]`** in `K μΓRV^db[1]`, with the
-volume form `1`, for a point `t = t_γ` of `RV` over the base with `|vrv(t)| < 1` (the paper's
-`|γ| > 0`, in Lean's orientation). (That `|vrv(t)|` is in `G` is automatic, `labValue_mem_base`.) -/
+/-- **Notation 3.30: `P_γ = [RV°° ∖ RV°°_{|γ|}] + [{t_γ}] - [1]`**, a degree-one element of the
+ring `K μΓRV^db[*]`, with the volume form `1`, for a point `t = t_γ` of `RV` over the base with
+`|vrv(t)| < 1` (the paper's `|γ| > 0`, in Lean's orientation). (That `|vrv(t)|` is in `G` is
+automatic, `labValue_mem_base`.) -/
 @[expose]
 def Pgamma {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) (hG : Additive.ofMul (lab t).2 ∈ G)
     (hsmall : (lab t).2 < 1) : (muGammaRVdb M₀ S).Ring :=
@@ -633,8 +640,10 @@ include hv hs powers reps interpret defSharp witness lang semi affine laws sat p
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
 /-- **Proposition 3.31: `𝔼^db : K μΓRV^db[*] → ℤ[X]`**: the composite of the inclusion
 `K μΓRV^db[*] → K μΓRV[*]`, of `(φ ⊗ λ^ι) ∘ μΓD⁻¹` and of `eulerPoly`, the Euler integral of the
-coefficients, by which Notation 3.28 identifies `ℤ|Γ| ⊕ X fn^db(|Γ|, ℤ)[X] / P` with `ℤ[X]`. The
-paper's intermediate quotient is not formed here. -/
+coefficients of the polynomial component, by which Notation 3.28 identifies
+`ℤ|Γ| ⊕ X fn^db(|Γ|, ℤ)[X] / P` with `ℤ[X]`. The version with values in `B^db / P` is
+`eulerRetractionDBQuot`, carried to this map by `dbQuotientEquiv`
+(`dbQuotientEquiv_eulerRetractionDBQuot`). -/
 @[expose]
 def eulerRetractionDB : (muGammaRVdb M₀ S).Ring →+* ℤ[X] :=
   (eulerPoly χ hV).comp
@@ -728,8 +737,8 @@ theorem Pgamma_congr {t t' : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient χ hV
       ordinary unitLine in
-/-- **`[{t_γ}] ≠ [1]` in `K μΓRV^db[1]` when `|γ| ≠ 0`**: their images under `(φ ⊗ λ^ι) ∘ μΓD⁻¹`
-are `p_{|γ|} X` and `p₀ X`. -/
+/-- **`[{t_γ}] ≠ [1]` in `K μΓRV^db[*]` when `|γ| ≠ 0`** (classes of degree one): their
+images under `(φ ⊗ λ^ι) ∘ μΓD⁻¹` are `p_{|γ|} X` and `p₀ X`. -/
 theorem tpoint_ne_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) (h1 : (lab t).2 ≠ 1) :
     (muGammaRVdb M₀ S).rcls ⟨tpointObj ht ht0, tpointObj_isDoublyBounded ht ht0⟩ ≠
       (muGammaRVdb M₀ S).rcls ⟨oneObj (S := S), oneObj_isDoublyBounded⟩ := by
@@ -797,7 +806,7 @@ theorem phiFn_mem_ptRing {k : ℕ} (U : (muGammaRES M₀ S).Obj k) :
 omit [IsStrictOrderedModule F (Additive O.ValueGroupˣ)] [DenselyOrdered O.ValueGroupˣ]
   [Nontrivial O.ValueGroupˣ] [IsStrictOrderedRing F] [Module F (Additive (PositiveRV O))]
   [LinearOrder F] in
-/-- `φ` takes values in `ℤ|Γ| ⊕ X ℤ|Γ|[X] ⊆ B^db`. -/
+/-- The polynomial component of `φ` lies in `ℤ|Γ|[X] ⊆ B^db`. -/
 theorem phiVal_snd_mem_dbTarget {k : ℕ} (U : (muGammaRES M₀ S).Obj k) :
     (phiVal χ hV T separate witness ordinary U).val.2 ∈ dbTarget χ hV := by
   change monomial k (phiFn χ hV T separate witness ordinary U) ∈ dbTarget χ hV
@@ -810,7 +819,7 @@ theorem phiVal_snd_mem_dbTarget {k : ℕ} (U : (muGammaRES M₀ S).Obj k) :
 
 omit [DenselyOrdered O.ValueGroupˣ] in
 include semi in
-/-- `λ^ι` of a doubly bounded object of `μΓ` lies in `B^db`. -/
+/-- The polynomial component of `λ^ι` of a doubly bounded object of `μΓ` lies in `B^db`. -/
 theorem lambdaIota_snd_mem_dbTarget {r : ℕ} (U : MuValueObject (J := JS) A r)
     (hU : U.IsDoublyBounded) :
     (lambdaIotaHom χ hV interpret defSharp witness baseG hmul
@@ -831,8 +840,9 @@ theorem lambdaIota_snd_mem_dbTarget {r : ℕ} (U : MuValueObject (J := JS) A r)
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- `(φ ⊗ λ^ι) ∘ μΓD⁻¹` sends the class of an object `(V, ω)` with `V` doubly bounded into
-`B^db`: the pieces `[(U', 1)] · [(I, σ)^♯]` of Lemma 3.17 have `I` doubly bounded. -/
+/-- The polynomial component of `(φ ⊗ λ^ι) ∘ μΓD⁻¹` of the class of an object `(V, ω)` with `V`
+doubly bounded lies in `B^db`: the pieces `[(U', 1)] · [(I, σ)^♯]` of Lemma 3.17 have `I` doubly
+bounded. -/
 theorem eulerRetractionSemiring_ofSet_mem_db {n : ℕ} (V : Set (Fin n → RV0 O))
     (hVd : isRVSet M₀ S V) (hnz : ∀ x ∈ V, ∀ i, x i ≠ 0)
     (ω : (Fin n → RV0 O) → SignedValueGroup O)
@@ -898,7 +908,8 @@ theorem eulerRetractionSemiring_ofSet_mem_db {n : ℕ} (V : Set (Fin n → RV0 O
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- **`(φ ⊗ λ^ι) ∘ μΓD⁻¹` sends the class of a doubly bounded object into `B^db`.** -/
+/-- **The polynomial component of `(φ ⊗ λ^ι) ∘ μΓD⁻¹` of the class of a doubly bounded object lies
+in `B^db`.** -/
 theorem eulerRetractionSemiring_cls_mem_db {k : ℕ} (W : MuGammaRVObject M₀ S k)
     (hW : W.IsDoublyBounded) : (𝔼₊ ((muGammaRV M₀ S).cls W)).val.2 ∈ dbTarget χ hV := by
   obtain ⟨γ, hγ⟩ := hW
@@ -916,7 +927,8 @@ theorem eulerRetractionSemiring_cls_mem_db {k : ℕ} (W : MuGammaRVObject M₀ S
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- `(φ ⊗ λ^ι) ∘ μΓD⁻¹` on `K₊ μΓRV^db[*]`, with values in `B^db`. -/
+/-- The polynomial component of `(φ ⊗ λ^ι) ∘ μΓD⁻¹` on `K₊ μΓRV^db[*]`, with values in `B^db`
+(the component in `ℤΓ` is dropped). -/
 @[expose]
 def eulerRetractionDBTarget : (muGammaRVdb M₀ S).Semiring →+* dbTarget χ hV :=
   ((RingHom.snd _ _).comp ((lambdaTarget χ hV).subtype.comp
@@ -930,7 +942,8 @@ def eulerRetractionDBTarget : (muGammaRVdb M₀ S).Semiring →+* dbTarget χ hV
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- **Proposition 3.31 with values in `B^db / P`**: `𝔼^db : K μΓRV^db[*] → B^db / P`. -/
+/-- **Proposition 3.31 with values in `B^db / P`**: `𝔼^db : K μΓRV^db[*] → B^db / P`, built from
+the polynomial component (`eulerRetractionDBTarget`). -/
 @[expose]
 def eulerRetractionDBQuot : (muGammaRVdb M₀ S).Ring →+* dbTarget χ hV ⧸ dbIdeal χ hV :=
   (Ideal.Quotient.mk _).comp (GradedScissors.ringLift _

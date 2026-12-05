@@ -7,30 +7,30 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 /-!
 # Definitions 3.13–3.14 · The `Γ`-categories with volume forms
 
-Definition 3.13 is that of the first paper: the objects of `Γ[k]` are finite disjoint unions of
-definable subsets of `Γ^k` (`GeneralizedEuler.Section4.ValueObject.Over A`, tagged unions of sets
-definable in a language `J` on the signed value group over parameters `A`), its morphisms are the
-definable bijections, and `Γ^c[k]` is the full subcategory of finite objects
-(`ValueObject.IsFinite`).
+Definition 3.13 is taken from the first paper: `Γ[k]` has the tagged finite unions of definable
+subsets of `Γ^k` as objects (`GeneralizedEuler.Section4.ValueObject.Over A`, definable in a
+language `J` on the signed value group over parameters `A`) and definable bijections as morphisms;
+`Γ^c[k]` keeps the finite objects (`ValueObject.IsFinite`).
 
-Definition 3.14: an object of `μΓ[k]` is a pair `(I, ω)` with `I ∈ Γ[k]` and `ω : I → Γ`
-definable. A morphism `(I, ω) → (J, σ)` is a definable bijection `F : I → J` such that
+Definition 3.14 adds a definable volume form `ω : I → Γ`. The objects of `μΓ[k]` are
+`MuValueObject`, with underlying data `ValueFormedSet`; the morphisms are `ValueFormedSet.Hom`
+(`MuValueObject.Hom`, isomorphism relation `MuValueObject.Isomorphic`). A morphism is a definable
+bijection `F` subject to two conditions involving the `Γ`-Jacobian `jcb_Γ F(α) = (Π α)⁻¹ Π F(α)`
+(`valueJacobian`):
 
-* `|ω(α)| = |σ(F(α))| + jcb_|Γ| F(α)` for all `α ∈ I`, and
-* `ω(α) = σ(F(α)) · jcb_Γ F(α) · sgn(det F(α))` for all `α ∈ I` outside a definable subset of
-  `Γ`-dimension less than `k`,
+* `everywhere`: the `|Γ|`-components of `ω` and of `σ ∘ F · jcb_Γ F` agree at every point;
+* `generic`: off a definable set of `Γ`-dimension `< k` (`GammaDimLT`), `ω = σ ∘ F · jcb_Γ F`
+  holds with the extra sign `sgn det D`, where `D` is the linear part of `F` at the point
+  (`HasLinearPartAt`).
 
-where `jcb_Γ F(α) = (Π α)⁻¹ Π F(α)` and `det F(α) ∈ 𝕂` is the determinant of the linear part of
-`F` at `α`. By Lemma 2.29 (first paper, Lemma 4.12) a definable bijection is, on a definable
-finite partition with fixed signs, of the form `γ ↦ Aγ + δ` in the additive coordinates of `|Γ|`
-with `A ∈ GL_k(𝕂)`; the linear part at `α` is the matrix `A` of such a description on a
-neighbourhood of `α` (`HasLinearPartAt`). `𝕂` is the field of exponents, acting on the unsigned
-value group `|Γ|` (in Lean the module `Additive O.ValueGroupˣ`, the first paper's
-`unsignedValueModule` in a canonical model). The determinant is the same in the paper's additive
-notation, which differs from Lean's by an order-reversing linear isomorphism.
+Linear parts make sense because, by Lemma 2.29 (first paper, Lemma 4.12), a definable bijection is
+piecewise affine `γ ↦ Dγ + δ` with `D ∈ GL_k(𝕂)` in the additive coordinates of `|Γ|`, where the
+field of exponents `𝕂` acts on `Additive O.ValueGroupˣ` (in a canonical model this is the first
+paper's `unsignedValueModule`). The paper's additive coordinates on `|Γ|` and the Lean ones differ
+by an order-reversing linear isomorphism, which does not change `det D`.
 
-The topology of `Γ` is the product of the discrete topology on the signs and the order topology of
-`|Γ|`; the `Γ`-dimension is the first paper's projection dimension in it.
+`Γ` carries the product of the discrete topology on signs with the order topology on `|Γ|`
+(`gammaTopology`); `Γ`-dimension is the first paper's projection dimension for it.
 -/
 
 public section
@@ -108,7 +108,8 @@ variable {A}
 def MuValueObject.data {k : ℕ} (U : MuValueObject (J := J) A k) : ValueFormedSet (O := O) k :=
   ⟨U.tags, U.piece, U.form⟩
 
-/-- Definition 3.13: the object is in `μΓ^c[k]` when its pieces are finite. -/
+/-- Definition 3.14: the object is in `μΓ^c[k]` when its pieces are finite (the underlying
+object is in the category `Γ^c[k]` of Definition 3.13). -/
 @[expose]
 def MuValueObject.IsFinite {k : ℕ} (U : MuValueObject (J := J) A k) : Prop :=
   U.toValueObject.IsFinite

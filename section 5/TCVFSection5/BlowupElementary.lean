@@ -750,7 +750,7 @@ private theorem absGammaJacobian_delete {d : ℕ} (u v : Fin (d + 1) → RV0 O) 
   simp only [Function.comp_apply, div_eq_mul_inv (G := RV0 O), mul_inv_rev (G := RV0 O), mul_assoc (G := RV0 O),
     mul_left_comm (G := RV0 O), mul_comm (G := RV0 O)]
 
-/-- The multiplier correction has unsigned value one. Its generic identity compensates for
+/-- The multiplier factor has unsigned value one. Its generic identity compensates for
 the projected Jacobian and the sign from deleting different coordinates. -/
 theorem exists_blowup_multiplier (I : RVAlgebraInputs S)
     {T : OrderedFieldTerms L} (hT : InterpretsOrderedFieldTerms (A := K) T)
@@ -1046,7 +1046,7 @@ private theorem exists_ordinaryBlowup_hom_of_injective (I : RVAlgebraInputs S)
     rw [map_mul, hm, one_mul, ← IntegrationTCVF.Section4.absGammaJacobian_eq]
     exact h
 
-/-- The corrected ordinary comparison when the deletion label on the source is injective. -/
+/-- The ordinary comparison when the deletion label on the source is injective. -/
 theorem elementaryBlowup_isomorphic_of_injective (I : RVAlgebraInputs S)
     {T : OrderedFieldTerms L} (hT : InterpretsOrderedFieldTerms (A := K) T) {d : ℕ}
     {U V : MuRVObject M₀ S (d + 1)} (F : U.Hom V) (j j' : Fin (d + 1))

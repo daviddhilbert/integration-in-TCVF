@@ -37,6 +37,16 @@ public import TCVFSection5.MainTheorems
 public import TCVFSection5.IntegralsRightProduct
 public import TCVFSection5.Integrals
 public import TCVFSection5.IntegralsGamma
+public import TCVFSection5.JvarIdeals
+public import TCVFSection5.StandardContractionFacts
+public import TCVFSection5.IntegralsSupplementsSmul
+public import TCVFSection5.IntegralsSupplementsSmulProper
+public import TCVFSection5.IntegralsGammaSmulLeft
+public import TCVFSection5.JvarGammaIdeals
+public import TCVFSection5.IntegralsSupplementsReindex
+public import TCVFSection5.IntegralsSupplementsRVReindex
+public import TCVFSection5.IntegralsSupplementsGammaReindex
+public import TCVFSection5.IntegralsSupplementsWeight
 
 /-!
 # Section 5 · Integration

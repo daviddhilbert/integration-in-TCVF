@@ -6,6 +6,8 @@ public import Section2.ValueResidueOrthogonality
 public import Section2.ResidueCells
 public import Section2.RVInvariants
 public import Section2.HollyNormalForm
+public import Section3.DefinablePoints
+public import Section3.FixedHolly
 public import Section3.PiecewiseFunctions
 public import Section3.CanonicalPureBranches
 public import Section3.ClosedDiscPoints
@@ -15,6 +17,7 @@ public import Section3.CanonicalContraction
 public import Section3.CanonicalDiscParameters
 public import Section3.CanonicalDifferentialPolynomial
 public import Section4.PiecewiseValueLift
+public import Section4.SignedAffinePartitions
 public import Section5.CanonicalValueFiberDimension
 public import Section5.CanonicalPreparation
 public import Section5.CanonicalHollyMonotonicity
@@ -24,11 +27,8 @@ public import Section5.CanonicalClosedDiscPoints
 /-!
 # The statements of Section 2 cited from the first paper
 
-Each statement of Section 2 that is cited from the first paper is formalized in generalized-Euler.
-The aliases below give its main Lean form under the number it has here, so that the
-correspondence of the README is checked by the compiler and the axiom audit of this package
-covers these declarations. The numbers of the first paper are in the comments; the README lists
-further declarations for each statement and the hypotheses under which they are proved.
+The aliases below give selected Lean forms of statements from generalized-Euler under
+their Section 2 numbers. The README describes their hypotheses and gives further references.
 -/
 
 public section
@@ -48,7 +48,12 @@ alias remark_2_8 := GeneralizedEuler.Section2.elementary_iff_nontrivial_of_vfGen
 /-- Remark 2.8 in the canonical model (first paper, Hypothesis 5.11). -/
 alias remark_2_8_canonical := GeneralizedEuler.Section5.canonical_elementary_field_bases
 
-/-- Lemma 2.10 (van den Dries, Proposition 5.8; first paper, Lemma 2.23). -/
+/-- Remark 2.8, RV definable closure (first paper, Lemma 3.19).
+With quantifier elimination and RV closure, an RV point definable over the base lies in it. -/
+alias remark_2_8_rv := GeneralizedEuler.Section3.rv_definable_point_mem
+
+/-- Value-residue orthogonality in coordinates, Lemma 2.10 here and Lemma 2.23 of the first
+paper (van den Dries, Proposition 5.8). -/
 alias lemma_2_10 := GeneralizedEuler.Section2.finite_ranges_of_crossSortRVGraph
 
 /-- Remark 2.11, the Euler characteristic of a set with one value tuple (first paper,
@@ -61,6 +66,10 @@ alias theorem_2_12 := GeneralizedEuler.Section2.rvDefinablyEquivalent_iff_projec
 /-- Remark 2.16, Holly normal form (first paper, Remark 2.38). -/
 alias remark_2_16 := GeneralizedEuler.Section2.existsUnique_hollyDecomposition
 
+/-- Remark 2.16, definability of the Holly pieces over the original parameters.
+This form uses a one-sorted language with a relation for the field order. -/
+alias remark_2_16_fixed_base := GeneralizedEuler.Section3.fixed_base_holly_components
+
 /-- Lemma 2.17 (first paper, Lemma 3.3). -/
 alias lemma_2_17 := GeneralizedEuler.Section3.piecewise_field_functions_of_qe
 
@@ -72,6 +81,11 @@ alias corollary_2_18 := GeneralizedEuler.Section5.canonical_holly_monotonicity
 
 /-- Lemma 2.19 (first paper, Lemma 3.6). -/
 alias lemma_2_19 := GeneralizedEuler.Section5.canonical_elementary_extension_rv_points_over_signed_values
+
+/-- Lemma 2.19, the VF point assertion (first paper, Lemma 3.6).
+A VF point definable over base field parameters and arbitrary RV parameters lies in the base
+when automorphisms fixing the base field and all of RV can move every field point outside it. -/
+alias lemma_2_19_vf := GeneralizedEuler.Section3.vf_definable_point_mem
 
 /-- Lemma 2.20 (first paper, Lemma 3.20). -/
 alias lemma_2_20 := GeneralizedEuler.Section3.definable_closed_disc_has_base_point
@@ -90,6 +104,11 @@ alias lemma_2_28 := GeneralizedEuler.Section3.canonical_almost_contraction
 
 /-- Lemma 2.29 (first paper, Lemma 4.12). -/
 alias lemma_2_29 := GeneralizedEuler.Section4.lemma_4_12
+
+/-- Lemma 2.29, the signed affine partition before lifting to RV (first paper, Lemma 4.12).
+The partition follows from the signed interpretation, the value language, semilinearity,
+and realization of affine avoidance types. -/
+alias lemma_2_29_partition := GeneralizedEuler.Section4.signedAffinePartitions_of_semilinearity
 
 /-- Lemma 2.32 (first paper, Lemma 3.8). -/
 alias lemma_2_32 := GeneralizedEuler.Section3.canonical_elementary_extension_disc_parameter_field_closure

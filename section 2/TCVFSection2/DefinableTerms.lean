@@ -5,13 +5,11 @@ public import Mathlib.ModelTheory.Definability
 /-!
 # Definability with parameters: terms and atomic relations
 
-The lemmas of §2.3 are stated for sets definable with arbitrary parameters: "for
-convenience, we shall enlarge `S` so that all the relevant parametrically definable sets
-become definable". Here `Def L' s` is Mathlib's definability of `s ⊆ K^β` in a first-order
-language `L'` with all of `K` as parameters. For the field sort of `T`-convex valued fields
-`L'` is the language `L_convex` of the first paper, in which the order and the field
-operations are named; the lemmas below only use that the graphs of the relations and
-functions involved are definable.
+For Lemma 2.36, Corollary 2.37 and Lemma 2.38, the paper allows the parameters needed in the
+proofs to be added to the base `S`. Here `Def L' s` is Mathlib's definability of `s ⊆ K^β` in a
+first-order language `L'` with all of `K` as parameters. On the field sort of a `T`-convex valued
+field, `L'` is the first paper's `L_convex`, which names the order and field operations.
+The lemmas below use definability of the graphs of the relations and functions involved.
 
 A function of the coordinates is a *definable term* (`IsDefTerm`) if its graph is definable.
 Coordinates and constants are definable terms, definable terms can be substituted into

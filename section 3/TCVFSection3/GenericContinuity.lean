@@ -572,7 +572,10 @@ theorem exists_localFunction_of_mem_interior {n m : ℕ}
   exact (hcdN hzB).1
 
 /-- **`C` is a local bijection at `(u, v)`**: near `(u, v)` it is the graph of a homeomorphism
-between open neighbourhoods `A` of `u` and `B` of `v`. -/
+between open neighbourhoods `A` of `u` and `B` of `v`.
+
+The predicate is used at pairs `(u, v) ∈ C` of the correspondence; there the last clause, applied
+to `u ∈ A` and `v ∈ B`, gives `φ u = v`. -/
 @[expose]
 def IsLocalBijectionAt {n : ℕ} (C : Set ((Fin n → RV0 O) × (Fin n → RV0 O)))
     (u v : Fin n → RV0 O) : Prop :=

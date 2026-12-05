@@ -3,18 +3,18 @@ module
 public import TCVFSection4.ContinuousCovariance
 
 /-!
-# Corollary 4.6 · Restrictions of continuous proper covariant bijections
+# Corollary 4.6 · Proper covariance under restriction
 
-Corollary 4.6: let `f : A → B` be a continuous proper covariant bijection and `A' ⊆ A` proper
-invariant. Then `f ↾ A'` is proper covariant (`IsProperCovariant.restrict`).
+`IsProperCovariant.restrict` uses `CovarianceInputs` to pass proper covariance from
+`A` to a proper invariant subset `A'`. It assumes that `f` is injective on `A`
+and continuous on each of its field fiber domains. Both sets and the graph of the
+total ambient map are definable with ambient parameters (`MapDefinable f` for the graph).
 
-As in the paper, by Lemmas 4.3 and 4.5 it is enough that `f(A')` is clopen. Every `VF`-fiber
-`f_t` is a continuous injection on the closed bounded set `dom(f_t)`, hence a homeomorphism onto
-`ran(f_t)` by Corollary 2.37 (`exists_homeomorph_fiber`); this is the step the paper phrases as
-"since `f` is continuous". So `f_t` maps `dom(f_t) ∩ A'` onto a relatively clopen subset of the
-clopen set `ran(f_t)`. The fiber `f(A')_{s'}` is the union over `s` of these images; it is open,
-and it is closed since its complement in the clopen set `f(A)_{s'}` is the union of the open
-images of `dom(f_t) ∖ A'` (the ranges for different `s` are disjoint, `f` being injective).
+`exists_homeomorph_fiber` identifies each original field fiber domain with its range
+by a homeomorphism. Within each target field fiber, injectivity gives disjoint ranges
+in which the images of the restricted domains are clopen. Together these images give
+clopen fibers of `f '' A'`, so the proper invariance criterion and the bijective
+covariance criterion apply to the restriction.
 -/
 
 public section
@@ -146,8 +146,9 @@ theorem isOpen_image_inter_of_homeomorph {X Y : Type*} [TopologicalSpace X] [Top
   · rintro ⟨_, ⟨⟨a, haD⟩, haW, rfl⟩, rfl⟩
     exact ⟨a, ⟨haD, haW⟩, (he ⟨a, haD⟩).symm⟩
 
-/-- **Corollary 4.6.** The restriction of a continuous proper covariant bijection `f : A → f(A)`
-to a proper invariant subset `A' ⊆ A` is proper covariant. -/
+/-- **Corollary 4.6.** Suppose `f` is proper covariant and injective on `A`, with continuous
+field fiber maps. If `A' ⊆ A` is proper invariant and both sets and the total ambient graph
+of `f` are definable with ambient parameters, then `f` is proper covariant on `A'`. -/
 theorem IsProperCovariant.restrict (I : CovarianceInputs (L := L) O P F)
     {A A' : Set ((Fin n → K) × (Fin m → RV0 O))}
     {f : (Fin n → K) × (Fin m → RV0 O) → (Fin n' → K) × (Fin m' → RV0 O)}

@@ -707,7 +707,9 @@ def DbBlowupStep : ∀ {k : ℕ}, {V : MuRVObject M₀ S k // V.IsDoublyBounded}
   | 0, _, _ => False
   | _ + 1, V, W => ∃ D : BlowupData V.1, D.IsAnnular ∧ W.1 = D.result
 
-/-- A blowup of length `n` is a composition of `n` blowups (Definition 5.2); in `μRV[k]`. -/
+/-- In `μRV[k]`, `W` is a blowup of `V` of length `n` (Definition 5.2) if exactly `n` successive
+blowup steps lead from `V` to `W`, each starting at the result of the preceding step. Length zero
+means `V = W`. -/
 abbrev IsBlowupOfLength {k : ℕ} (n : ℕ) (V W : MuRVObject M₀ S k) : Prop :=
   BlowupSteps BlowupStep n V W
 
@@ -725,9 +727,9 @@ def Isp {k : ℕ} (U V : MuRVObject M₀ S k) : Prop :=
     U'.Isomorphic V'
 
 /-- **Definition 5.8**: `(U, V) ∈ μD_sp[k]`, the relation of `μRV^db[k]` itself: there are isomorphic
-annular blowups `U♭`, `V♭` of the doubly bounded objects. This is not the restriction of `μI_sp` to
-doubly bounded objects (written `μI_sp^db` in Remark 5.10); `remark_5_10` shows that it is contained
-in that restriction. -/
+annular blowups `U♭`, `V♭` of the doubly bounded objects. It is defined intrinsically by annular blowups;
+`remark_5_10` shows that it is contained in the restriction of `μI_sp` to doubly bounded objects
+(written `μI_sp^db` in Remark 5.10). -/
 @[expose]
 def IspDb {k : ℕ} (U V : {V : MuRVObject M₀ S k // V.IsDoublyBounded}) : Prop :=
   ∃ (U' V' : {V : MuRVObject M₀ S k // V.IsDoublyBounded}) (m n : ℕ),

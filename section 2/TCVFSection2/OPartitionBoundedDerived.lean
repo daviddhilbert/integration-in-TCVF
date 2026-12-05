@@ -6,14 +6,15 @@ public import TCVFSection2.FiberwiseBounds
 /-!
 # Lemma 2.35 in a canonical model
 
-Lemma 2.35: let `p` be an `𝔬`-partition of `A ⊆ VF^n × RV^m`. If `A_t` is closed and bounded for
-every `t ∈ A_RV` and `A_RV` is doubly bounded, then `p(A)` is doubly bounded.
+For Lemma 2.35, the set `A ⊆ VF^n × RV^m` has closed bounded field fibers over a doubly bounded
+`RV` projection. The conclusion gives a double bound for the radii of a definable
+`𝔬`-partition of `A`.
 
-The case without `RV`-coordinates is `IsOPartitionVF.isDoublyValueBounded`. The paper says that
-the general case follows from it and Lemma 2.31. The Lean proof applies the case without
-`RV`-coordinates to every fiber `A_t`, so that the values of `p` above every `t` form a doubly
-bounded set, and then `CanonicalQEModel.isDoublyValueBounded_of_fibers`, the core of Lemma 2.31,
-which turns these pointwise bounds into one bound over the doubly bounded set `A_RV`.
+For each fixed fiber `A_t`, `CanonicalQEModel.def_fiber_graph` makes the graph of `p` definable
+in the field sort with all field elements available as parameters.
+`IsOPartitionVF.isDoublyValueBounded` then bounds the values of `p` on that fiber.
+`CanonicalQEModel.isDoublyValueBounded_of_fibers` combines the fiberwise bounds into one
+bound over the doubly bounded projection `A_RV` using the core of Lemma 2.31.
 -/
 
 public section
@@ -34,9 +35,9 @@ variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E] [IsStrictO
   {powerGraph : E → L.Formula (Fin 2)}
 
 set_option linter.style.haveILetI false in
-/-- **Lemma 2.35** in a canonical model. Let `p` be an `𝔬`-partition of
-`A ⊆ VF^n × RV^m` whose graph is definable with parameters. If every fiber `A_t`, `t ∈ A_RV`, is
-closed and bounded and `A_RV` is doubly bounded, then `p(A)` is doubly bounded.
+/-- **Lemma 2.35** in a canonical model. An `𝔬`-partition with a graph definable with
+parameters has doubly bounded radii when the domain has closed bounded field fibers and a
+doubly bounded `RV` projection.
 
 The hypotheses are those of `CanonicalQEModel.value_bound_of_fibers` and `Section2Inputs`, which
 `CanonicalQEModel.section2Inputs` derives. -/

@@ -9,9 +9,10 @@ public import Section5.CanonicalValueParameterFiberPartition
 # The statements of Section 3 cited from the first paper
 
 Lemmas 3.2 and 3.16 are Lemmas 4.2 and 4.17 of the first paper, formalized in generalized-Euler.
-The aliases give their main Lean forms under the numbers they have here, so that the
-correspondence of the README is checked by the compiler and covered by the axiom audit of this
-package. The hypotheses under which they are proved are those of the first paper.
+The aliases give their main Lean forms under the numbers they have here. Compiling them checks
+that the target declarations exist and gives each alias the type of its target; it does not check
+the descriptions in the README or its other declaration references. The hypotheses under which
+the targets are proved are those of the first paper.
 -/
 
 public section

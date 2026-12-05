@@ -9,7 +9,7 @@ import all Section4.ValuePullback
 /-!
 # Proposition 3.19 · `μΓD` is an isomorphism
 
-The weight `coverLift` of `ProductCovers` is instantiated in the tensor product
+The weight `coverLift` (module `TCVFSection3.ProductCovers`) is instantiated in the tensor product
 `T = K₊ μΓRES[*] ⊗_{K₊ μΓ^c[*]} K₊ μΓ[*]`, with `res = [U] ↦ [U] ⊗ 1` and `val = [I] ↦ 1 ⊗ [I]`.
 The hypotheses of the weight on the target hold there: the images of the residue and value
 semirings commute, and the balance of the tensor product over `K₊ μΓ^c[*]`,
@@ -21,7 +21,7 @@ a finite value object in `K₊ μΓRES[*]` is the sum of its atoms (`finiteValue
 `atomOf_ones`).
 
 The weight undoes the lift of `μΓ` (`coverLift_gammaValue`) and is the identity on `K₊ μΓRES[*]`
-(`coverLift_residue`), so it is a left inverse of `μΓD` (`coverLift_muGammaD`). Hence `μΓD` is
+(`coverLift_residue`), so it is a left inverse of `μΓD` (`coverLift_leftInverse`). Hence `μΓD` is
 injective (`muGammaD_injective`) and, with the surjectivity, bijective
 (`muGammaD_bijective`, Proposition 3.19).
 -/

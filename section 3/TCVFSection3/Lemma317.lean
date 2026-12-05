@@ -16,18 +16,21 @@ import all Section4.ValueStratification
 /-!
 # Lemma 3.17
 
-**Lemma 3.17.** Let `A ⊆ RV^k × Γ^l` be definable with projection `U ⊆ RV^k`. Then there are
-finitely many definable injections `ρ_i : V_i → U` with `V_i ⊆ RV^k` whose images partition `U`,
-such that each set `⋃_{t ∈ V_i} t × A^♯_{ρ_i(t)}` is a product `U_i × I_i^♯` with
-`U_i ⊆ (K^+)^{k_i}`, `I_i ⊆ Γ^{l_i}`, `k_i + l_i = k + l` and `k_i ≤ k` (`lemma_3_17`).
+`lemma_3_17` states that a definable `A ⊆ RV^k × Γ^l` whose `RV`-coordinates are nonzero has a
+fibered decomposition (`HasFiberedDecomposition`): finitely many definable injections into the
+projection `U` of `A`, with images partitioning `U`, along which the pulled-back fibers of `A`
+assemble into products `U_i × I_i^♯` with `U_i ⊆ (K^+)^{k_i}`, `I_i ⊆ Γ^{l_i}`, `k_i + l_i = k + l`
+and `k_i ≤ k`. The variant `lemma_3_17_monomial` also records that the injections are monomial
+maps (`MonomialOn`).
 
-The proof uses the first paper's Lemma 4.20 instead of the paper's induction on `k`: the
-positive part of `U` is covered by the charts of `canonical_rectangles`; each chart is refined so
-that the fibers of `A` become value sets in the chart coordinates (`fibered_refinement`, with the
-separation and the shear invariance of the fibers from `FiberedCharts`), and each refined chart
-is a piece (`exists_fiberedPiece`). The signs of the coordinates of `U` are moved by
-`hasFiberedDecomposition_of_pos`. The hypotheses are those of the first paper's Lemma 4.20 and
-`rv(-1)` in the base.
+The proof uses the first paper's Lemma 4.20 instead of the paper's induction on `k`. The positive
+part of `U` is covered by the charts of the first paper's `canonical_rectangles`; each chart is
+refined so that the fibers of `A` become value sets in the chart coordinates (`fibered_refinement`,
+with the separation and the shear invariance of the fibers from module
+`TCVFSection3.FiberedCharts`), and each refined chart is a piece (`exists_fiberedPiece`); this
+gives `hasFiberedDecomposition_of_positive`. The signs of the coordinates of `U` are then handled
+by `hasFiberedDecompositionWith_of_pos`. The hypotheses are those of the first paper's Lemma 4.20
+and `rv(-1)` in the base.
 -/
 
 public section

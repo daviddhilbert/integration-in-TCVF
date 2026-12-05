@@ -5,20 +5,22 @@ public import TCVFSection4.Definability
 /-!
 # Terminology 4.2 · Proper covariant maps
 
-A definable map `f : A → B`, `A ⊆ VF^n × RV^m`, `B ⊆ VF^{n'} × RV^{m'}`, is *proper covariant*
-(`IsProperCovariant`) if
+`IsProperCovariant` records the following properties of an ambient map `f` on a set
+`A ⊆ VF^n × RV^m`.
 
-* `A_VF`, `f(A)_VF` are bounded and `A_RV`, `f(A)_RV` are doubly bounded;
-* every `VF`-fiber `f_t`, `t = (s, s')`, is `(α_t, β_t)`-covariant, `dom(f_t)` is
-  `α_t`-invariant and `ran(f_t)` is `β_t`-invariant, for radii `α_t, β_t ∈ |Γ|` that are
-  "`t`-definable": they are given by functions of `t ∈ f_RV ⊆ RV^{m + m'}` (`fiberIndex`) whose
-  graphs are definable with parameters.
+* `A_VF` and `f(A)_VF` are bounded, and `A_RV` and `f(A)_RV` are doubly bounded.
+* Every nonempty `VF`-fiber `f_t`, indexed by `t = (s, s')` in `fiberIndex A f`, is
+  `(α_t, β_t)`-covariant, with `α_t`-invariant domain and `β_t`-invariant range.
+  The functions giving `α_t, β_t ∈ |Γ|` have graphs definable with ambient parameters
+  (`ValueGraphDefinable` on `fiberIndex A f`).
 
-The two observations of Terminology 4.2:
+Terminology 4.2 also gives the following consequences.
 
-* `IsProperCovariant.exists_uniform`: since `(A × f(A))_RV` is doubly bounded, Lemma 2.31 gives
-  one `γ ∈ |Γ|` such that every `f_t` is `(γ, β_t)`-covariant and `dom(f_t)`, `ran(f_t)` are
-  `γ`-invariant;
+* `IsProperCovariant.exists_uniform` uses Lemma 2.31 to give one `γ ∈ |Γ|` and, for each
+  nonempty fiber, a target radius `β ∈ |Γ|`. The fiber map is `(γ, β)`-covariant and its domain
+  and range are `γ`-invariant. With source and target radius graphs definable over `S`,
+  `IsProperCovariant.exists_uniform_definable` in `DiamondHomCovariance` gives an
+  `S`-definable `γ` and retains the specified target radii.
 * `doublyBounded_ran_of_isClosed`: if every `A_t` is closed and the `RV`-coordinates of `f(A)` are
   nonzero, the double boundedness of `f(A)_RV` follows from the other conditions. The radii
   `α_t` read at the points of `A` form an `𝔬`-partition of `A`; by Lemma 2.35 its values are
@@ -105,7 +107,8 @@ structure IsProperCovariant (A : Set ((Fin n → K) × (Fin m → RV0 O)))
   bounded_ran : IsBoundedVF O (Prod.fst '' (f '' A))
   doublyBounded_dom : IsDoublyBoundedRV O (Prod.snd '' A)
   doublyBounded_ran : IsDoublyBoundedRV O (Prod.snd '' (f '' A))
-  /-- The radii `α_t`, `β_t`, given by functions of `t` with definable graphs. -/
+  /-- The radii `α_t`, `β_t`, given by functions of `t` whose graphs are definable
+  with ambient parameters. -/
   radii : ∃ α β : (Fin (m + m') → RV0 O) → O.ValueGroup,
     ValueGraphDefinable (L := L) O P (fiberIndex A f) α ∧
     ValueGraphDefinable (L := L) O P (fiberIndex A f) β ∧
@@ -117,8 +120,9 @@ structure IsProperCovariant (A : Set ((Fin n → K) × (Fin m → RV0 O)))
 
 variable {O P} {F : OrderedFieldTerms L}
 
-/-- **Terminology 4.2**: for a proper covariant `f` there is one radius `γ ∈ |Γ|` such that every
-`VF`-fiber `f_t` is `(γ, β_t)`-covariant and `dom(f_t)`, `ran(f_t)` are `γ`-invariant. -/
+/-- **Terminology 4.2.** For a proper covariant map there is one radius `γ ∈ |Γ|` making
+the domain and range of each nonempty field fiber `γ`-invariant. For each such fiber
+there exists a target radius `β ∈ |Γ|` for which the fiber map is `(γ, β)`-covariant. -/
 theorem IsProperCovariant.exists_uniform (I : CovarianceInputs (L := L) O P F)
     {A : Set ((Fin n → K) × (Fin m → RV0 O))}
     {f : (Fin n → K) × (Fin m → RV0 O) → (Fin n' → K) × (Fin m' → RV0 O)}

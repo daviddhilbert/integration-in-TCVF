@@ -7,20 +7,19 @@ public import Section5.CanonicalAtomicTuples
 /-!
 # Definable `𝔬`-partitions by maximal radii
 
-The proofs of Lemmas 4.3 and 4.5 build `𝔬`-partitions `p` from a property `Φ` of open polydiscs
-that passes to subpolydiscs: `p(a)` is the largest radius `γ` (in the paper's notation, the
-smallest) such that `Φ` holds for the open polydisc `𝔬(a, γ)`. Two facts make this work:
+Lemmas 4.3 and 4.5 use `exists_definable_oPartition` to choose the largest good radius at
+each point of a definable set of positive field arity. For each `RV` index `t`, the test
+`Φ t` is a predicate on all subsets of the field tuple space. If `Φ t D` holds, it holds
+for every subset `D' ⊆ D`. It also holds for unions of good open polydiscs with a common
+center. The test on open polydiscs is definable with ambient parameters in the center,
+a field representative of the radius, and `t`. Each point `(a, t)` must have a good open
+polydisc of nonzero radius centered at `a`, and every good set `D` containing `a` must
+lie in the bounded ambient set `B t`.
 
-* if `Φ(𝔬(a, γ))` and `b ∈ 𝔬(a, γ)`, then `Φ(𝔬(b, δ)) ↔ Φ(𝔬(a, δ))` for every `δ`, so `p` is
-  constant on `𝔬(a, p(a))`, i.e. `p` is an `𝔬`-partition (`isOPartition_maxRadius`);
-* the set of good radii is definable, so by Holly normal form (Theorem 2.3) and the first paper's
-  `value_cells_of_holly` it is a finite union of points and intervals of `|Γ|`; being bounded and
-  closed under the open polydiscs it exhausts, it has a largest element (`exists_isGreatest_radii`).
-
-`exists_definable_oPartition` collects this: under `CovarianceInputs`, a definable family of such
-properties on a definable set `A ⊆ VF^n × RV^m` gives an `𝔬`-partition with a definable graph,
-which is what Lemma 2.35 needs. Definability is with parameters, through Section 3's `MixedPred`
-over the substructure of all elements (`top`).
+Holly normal form and `value_cells_of_holly` express the good radii as a finite union of points
+and intervals. For a densely ordered value group, `exists_isGreatest_radiiSet` gives a largest
+radius from this description, nonemptiness, boundedness, and closure under the indicated unions.
+The choices give a definable `𝔬`-partition to which Lemma 2.35 can be applied.
 -/
 
 public section
@@ -247,11 +246,13 @@ theorem mixedPred_fix {Y R : Type} {Q : (Y ⊕ Unit → K) → (R → RV0 O) →
   change Q _ _ ↔ Q _ _
   exact Iff.of_eq (congrArg₂ Q (funext fun i => by rcases i with i | i <;> rfl) rfl)
 
-/-- **Definable `𝔬`-partitions by maximal radii.** Let `Φ_t` be properties of open polydiscs of
-`VF^n` that pass to subpolydiscs and to unions of good polydiscs with a common center, definable
-with parameters in the center, the radius and `t`. If around every point `(a, t)` of a definable
-set `A` some open polydisc has `Φ_t`, and the good polydiscs around `a` lie in a bounded set,
-then the largest good radius `p` is an `𝔬`-partition of `A` with a definable graph. -/
+/-- **Definable `𝔬`-partitions by maximal radii.** For each `t`, the test `Φ t` on all subsets
+of `VF^n` is closed under arbitrary subsets of good sets and under unions of good open
+polydiscs with a common center. On open polydiscs the test is definable with ambient
+parameters in the center, a field representative of the radius, and `t`. At every
+`(a, t) ∈ A` there is a good open polydisc of nonzero radius centered at `a`, and every
+good set `D` containing `a` lies in the bounded set `B t`. Choosing the largest good radius
+at each point gives an `𝔬`-partition of the definable set `A` with a definable graph. -/
 theorem exists_definable_oPartition [DenselyOrdered O.ValueGroup] {n m : ℕ} [NeZero n]
     (holly : ∀ U : Set K, SortedDefinableOver M₀ (fun _ => univ)
       {v : ∀ s, MixedVariables 1 Empty s → CanonicalSort O s | v .vf 0 ∈ U} →

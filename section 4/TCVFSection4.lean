@@ -60,11 +60,15 @@ public import TCVFSection4.MeasuredLift
 public import TCVFSection4.DiamondMorphisms
 public import TCVFSection4.CentripetalGeometry
 public import TCVFSection4.PaperForms
+public import TCVFSection4.DiamondHomCovariance
+public import TCVFSection4.LiftCompletion
+public import TCVFSection4.RelativeProperSpecial
+public import TCVFSection4.UnmeasuredFactorization
 
 /-!
 # Section 4 · Special covariant bijections
 
 Lean formalization of Section 4 of the paper
-*Integration in power-bounded T-convex valued fields*. The `README.md` of this package lists the
-statements covered so far, with their modules.
+*Integration in power-bounded T-convex valued fields*. The package README maps the paper's
+statements to Lean declarations and their modules.
 -/

@@ -17,9 +17,9 @@ There is one Lake package for each section of the paper, in Lean 4.35.0 with Mat
 | [`section 4`](section%204) | Special covariant bijections |
 | [`section 5`](section%205) | Integration |
 
-Each package requires the previous one. The `section 2` package requires the `section 5` package of
-generalized-Euler at tag v1.0.4, which brings in that formalization and the Mathlib revision it
-uses. Build everything from the `section 5` folder:
+Each package requires the previous one. The `section 2` package requires Mathlib and the four
+packages of generalized-Euler (its sections 2–5), each by git at the commit of tag v1.0.4, the
+revision that formalization uses. Build everything from the `section 5` folder:
 
 ```sh
 lake exe cache get
@@ -35,11 +35,12 @@ python3 scripts/axiom_audit.py "section 2" "section 3" "section 4" "section 5"
 
 ## Status
 
-Section 2 is formalized. Its new statements are proved in Lean in the canonical models of the
-first paper, from the first paper's results and the literature inputs that the first
-paper also uses; the statements it cites from the first paper are matched with that paper's Lean
-declarations. The [section README](section%202/README.md) lists every statement with its modules
-and the inputs. Sections 3–5 are not started.
+Sections 2–5 are formalized, with no `sorry`; every declaration passes the axiom audit. Each
+section README lists every numbered statement of its section with the Lean declarations and
+modules that prove it, the conventions of the Lean statements, and the inputs: results of the
+first paper (with the canonical models in which its formalization derives them), results of earlier
+sections, and results from the literature that the paper cites. Where a Lean statement differs
+from the paper's, the README says how.
 
 ## Licence
 

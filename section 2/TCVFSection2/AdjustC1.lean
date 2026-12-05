@@ -7,20 +7,16 @@ public import Mathlib.Topology.Order.DenselyOrdered
 /-!
 # Lemma 2.42 · Making a function `C¹` on finitely many discs
 
-Lemma 2.42: for `f : A → B` as in Lemma 2.41 there are finitely many definable open discs
-`𝔞ᵢ ⊆ A` and a definable `C¹` bijection `f* : A → B` with `f* = f` off `⋃ 𝔞ᵢ`, with
-`val ∘ (f*)' = val ∘ f'` wherever `f'` exists, and with `(f*)'` constant on each `𝔞ᵢ`.
+The construction in Lemma 2.42 replaces `f` by an affine map on each of finitely many
+pairwise disjoint open discs. Given centers `aᵢ`, slopes `dᵢ` and the image discs supplied by
+the estimate of Lemma 2.41, `adjust_C1` constructs the bijection onto `f(A)`. Each affine piece
+sends `aᵢ` to `f(aᵢ)`, has derivative `dᵢ` on its disc and maps onto the same image disc as `f`.
+Outside these discs the replacement equals `f` and inherits its derivatives.
 
-In the proof, `f` is `C¹` off finitely many definable points `aᵢ`; around them one takes open
-discs `𝔞ᵢ` inside the intervals of Lemma 2.41, on which `val ∘ f'` is constant away from `aᵢ` and
-whose images `𝔟ᵢ = f(𝔞ᵢ)` are open discs; `dᵢ` is the limit of `f'` at `aᵢ⁺`, and `f*` is the
-affine bijection `𝔞ᵢ → 𝔟ᵢ` of slope `dᵢ` through `(aᵢ, f(aᵢ))` on `𝔞ᵢ` and `f` elsewhere.
-"The claim follows" is checked here (`adjust_C1`): given the discs, their images, the points and
-slopes (with `val(dᵢ)` the value of `f'` on `𝔞ᵢ`, so that `𝔟ᵢ = 𝔬(f(aᵢ), rad(𝔞ᵢ) · val(dᵢ))` by the
-estimate of Lemma 2.41), the function `f*` is a bijection from `A` onto `f(A)`, agrees with `f`
-off the discs, has derivative `dᵢ` on `𝔞ᵢ` and the derivative of `f` at the other points, so it
-is `C¹` where `f` is and has the values of `f'`. The choice of the discs (o-minimal: `f` is `C¹`
-off a finite definable set) and of `dᵢ` (a limit of a definable function) is the input.
+`adjust_C1_deriv` gives a continuous derivative when the derivative off the discs is continuous.
+It preserves the unsigned values of existing derivatives when those values agree with the
+chosen slopes on the discs. `AdjustC1Derived` supplies the discs and slopes and proves preservation
+of the signed values required in the paper.
 
 Derivatives are taken in the order topology (`HasOrderDerivAt`), which for a nontrivial
 order-convex valuation agrees with Definition 2.39 (`hasValDerivAt₁_iff_tendsto`).

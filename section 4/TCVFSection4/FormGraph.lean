@@ -17,9 +17,9 @@ invariant and `ω`, read as a map without field coordinates (`formValue ω`), is
 * `IsProperInvariantPair.isProperInvariant_formGraph`: `A_ω` is then proper invariant.
 * `MuVFObject.formGraphHom`: an object `(A, ω)` of `μVF[k]` is isomorphic to `(A_ω, ω)`
   (`MuVFObject.formGraphObject`), the volume form read at the last coordinate.
-* `IsProperInvariantPair.isProperCovariant_formGraph`,
-  `IsProperInvariantPair.isProperCovariant_dropLast`: for a proper invariant pair, this
-  isomorphism and its inverse are proper covariant (Lemma 4.5).
+* `IsProperInvariantPair.isProperCovariant_formGraph` gives proper covariance of `formGraph ω`
+  and, in its second conjunct, of the inverse `dropLast`. It takes definability with ambient
+  parameters of `A` and the total form `ω` as hypotheses.
 -/
 
 public section

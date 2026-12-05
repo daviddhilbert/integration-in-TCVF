@@ -3,14 +3,20 @@ module
 public import TCVFSection3.ResidueRays
 
 /-!
-# Remark 3.24 · The vanishing in degrees at least two is forced
+# Remark 3.24 · Ring maps killing `P` square `[H^♯]` and `[1]` to zero
 
-Let `D` be a ring homomorphism on `K μΓRV[*]` that kills `P = [1] - [RV°°]`, both with the volume
-form `1`. Write `a = D([H^♯])`, `u = D([1])`, and `c` for the image of the point `[-1]` of degree
-`0` with the volume form `-1`. The relation `[H^♯]² + [H^♯][K^+] = 0` (`relation_H_sq`) and
-`[K^+] = -[1]` (`rcls_Tobj_add_one`) give `a² = a u`. The map `s ↦ -s` gives
-`[(-H)^♯] = [-1][H^♯]` (`cls_Hneg`), so `u = (1 + c) a` since `RV°° = H^♯ ⊔ (-H)^♯`. Hence
-`a² = (1 + c) a²`, so `a² = 0` and `u² = 0` (`remark_3_24`). The grading of `D` is not used.
+`remark_3_24`: if a ring homomorphism `D` out of `K μΓRV[*]` sends `P = [1] - [RV°°]` (`Pclass`,
+unit volume forms) to `0`, then `D [H^♯]` and `D [1]` both square to `0`. No grading on `D` is
+needed. Only these two images are treated here; that the target `B / I` of `𝔼` vanishes in
+degrees at least two is part of Proposition 3.23 (`prop_3_23_vanish`).
+
+The ingredients, with `a = D [H^♯]`, `u = D [1]` and `c = D [-1]` (`minusOnePoint`):
+
+* `relation_H_sq` together with `[K^+] = -[1]` (`rcls_Tobj_add_one`) gives `a² = a u`;
+* `RV°°` splits as `H^♯` and its negative, and the negation `negMap` turns the latter into
+  `[-1][H^♯]` (`cls_Hneg`, `rcls_RVoo`), so `u = (1 + c) a`;
+* combining the two gives `c a² = 0`; since `c² = 1` (`cls_minusOnePoint_sq`) and `c` commutes
+  with `a` (`cls_point_mul_comm`), `a² = 0`, and then `u² = (1 + c)² a² = 0`.
 -/
 
 public section
@@ -299,7 +305,8 @@ theorem Hneg_isomorphic (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountabl
       map_one, mul_one, mul_comm (signElement O (-1)) (signedLabel O hO.out (y 0)),
       inv_mul_cancel_left, signElement_mul_self]
 
-/-- `[(-H)^♯] = [-1][H^♯]` in `K₊ μΓRV[1]`. -/
+/-- `[(-H)^♯] = [-1][H^♯]` in the total semiring `K₊ μΓRV[*]`, with `[-1]` of degree `0` and the
+other two classes of degree one. -/
 theorem cls_Hneg (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S) :
     (muGammaRV M₀ S).cls (HnegObj (S := S) neg) =
       (muGammaRV M₀ S).cls (minusOnePoint neg) * (muGammaRV M₀ S).cls (Hobj (S := S) neg) := by
@@ -310,7 +317,7 @@ theorem cls_Hneg (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSatura
       (isRVSet_constForm (isRVSet_Hset neg) (signRep_mem neg (-1)) (signRep_ne_zero (-1)))
       (fun _ => (mul_one _).symm)]
 
-/-- `[RV°°] = [H^♯] + [-1][H^♯]` in `K μΓRV[1]`. -/
+/-- `[RV°°] = [H^♯] + [-1][H^♯]` in the ring `K μΓRV[*]`, on classes of degree one. -/
 theorem rcls_RVoo (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S) :
     (muGammaRV M₀ S).rcls (RVooObj (S := S) neg) =
       (muGammaRV M₀ S).rcls (Hobj (S := S) neg) +
@@ -324,7 +331,8 @@ theorem rcls_RVoo (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSatur
   rw [← toRing_cls_eq, ← toRing_cls_eq, ← toRing_cls_eq]
   exact h
 
-/-- `P = [1] - [RV°°]` in `K μΓRV[1]`, both with the volume form `1`. -/
+/-- `P = [1] - [RV°°]`, a degree-one element of the ring `K μΓRV[*]`, both classes with the volume
+form `1`. -/
 @[expose]
 def Pclass : (muGammaRV M₀ S).Ring :=
   (muGammaRV M₀ S).rcls (oneObj (S := S)) - (muGammaRV M₀ S).rcls (RVooObj (S := S) neg)

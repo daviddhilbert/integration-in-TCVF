@@ -16,10 +16,10 @@ Four definitions of the first paper have bodies that are not exposed outside the
 hypothesis `IsOMinimalFieldTheory T` (o-minimality of `T`, in its models whose order and field
 operations are named by the language), the derivative `HasOrderDerivativeAt` in the order
 topology, the linear form `linearTest` of its semilinear sets, and the coordinate presentation
-`RVValueSection.canonicalCoordinatePresentation` of Lemma 2.10 there. The first paper's own modules
-unfold them with `import all`. This module does the same for the lemmas below, which state the
-bodies, and uses no other declaration of those modules, so that no other module of this package
-needs `import all`.
+`RVValueSection.canonicalCoordinatePresentation` for orthogonality (Lemma 2.10 here and
+Lemma 2.23 of the first paper). This module uses `import all` to access those four bodies in the
+proofs below. The resulting lemmas let other modules in this package use the definitions through
+ordinary imports.
 -/
 
 public section
@@ -52,8 +52,8 @@ theorem linearTest_eq {F V : Type*} [Field F] [AddCommGroup V] [Module F V] {I :
   unfold GeneralizedEuler.Section4.Polyhedral.linearTest
   rfl
 
-/-- In the coordinate presentation of Lemma 2.10 of the first paper, encoding is the coordinate
-map of the section. -/
+/-- In the coordinate presentation for orthogonality (Lemma 2.10 here and Lemma 2.23 of the
+first paper), encoding is the coordinate map of the section. -/
 theorem canonicalCoordinatePresentation_encode {K : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] {O : ValuationSubring K} {L : Language} [L.Structure (Residue O)]
     {E : Type*} {JG JH : Language} [JG.Structure O.ValueGroupˣ] [JH.Structure (Residue O)]
@@ -68,8 +68,8 @@ theorem canonicalCoordinatePresentation_encode {K : Type*} [Field K] [LinearOrde
   unfold RVValueSection.canonicalCoordinatePresentation
   rfl
 
-/-- In the coordinate presentation of Lemma 2.10 of the first paper, decoding joins a value and
-a residue by the section. -/
+/-- In the coordinate presentation for orthogonality (Lemma 2.10 here and Lemma 2.23 of the
+first paper), decoding joins a value and a residue by the section. -/
 theorem canonicalCoordinatePresentation_decode {K : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] {O : ValuationSubring K} {L : Language} [L.Structure (Residue O)]
     {E : Type*} {JG JH : Language} [JG.Structure O.ValueGroupˣ] [JH.Structure (Residue O)]

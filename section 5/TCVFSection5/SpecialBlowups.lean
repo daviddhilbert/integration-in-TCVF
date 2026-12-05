@@ -10,12 +10,13 @@ import TCVFSection3.ZeroPatterns
 /-!
 # Special covariant bijections and blowups (Lemma 5.11)
 
-**Lemma 5.11.** For a special covariant bijection `T` of length `ℓ` on the lift `L(U, f)` of an
-object `U` of `μRV[k]` (pseudo; proper if `U` is in `μRV^db[k]`), the image `A = T(L(U, f))` is an
-`RV`-pullback; the points of `A` whose `k` field coordinates are all nonzero, with the volume form
-induced by `ω`, form the object `U_T` of `μRV[k]` (Section 4's `IsFormedPullback.object`, the
-structural map being the leading terms of the field coordinates), and `U_T` is isomorphic to a
-blowup of `U` of length `ℓ`.
+**Lemma 5.11.** For a special covariant bijection `T` of length `ℓ` on the lift `L(U, f)`,
+`lemma_5_11` in the pseudo case and `lemma_5_11_db` in the proper case supply an
+`IsFormedPullback` on `topImage`, the part of `T(L(U, f))` where all `k` field coordinates are
+nonzero. The resulting `RV` object `U_T`, given by `IsFormedPullback.object`, has carrier
+`polydiscTuple '' topImage`, structural coordinates given by the field leading terms, and the
+volume form induced by `ω`. It is isomorphic to a blowup of `U` of length `ℓ`, in `μRV[k]` for
+the pseudo case and in `μRV^db[k]` for the proper case.
 -/
 
 public section

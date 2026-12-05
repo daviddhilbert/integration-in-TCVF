@@ -13,10 +13,12 @@ at an isolated point, in degree `0` the volume forms must agree. So an element o
 determined by the numbers of its points of each degree and weight class.
 
 These numbers are read off from the image in `K₊ μΓRES[*]`: the Euler characteristic of the points
-of weight class `t` in degree `k` (`weightEuler`) takes the value `(-1)^k` on the image of a point
-of degree `k` and weight class `t`, and `0` on the other points (`weightEuler_finiteValue_single`),
-by the first paper's hypothesis that the Euler characteristic of the unit line is `-1`. This is the
-argument of the paper (Remark 2.11 and Theorem 2.12, as in Notation 3.22).
+of weight class `t` in degree `k` (`weightEuler`) takes the value `ordinary 1^♯ ^ k` on the image
+of a single point of degree `k` and weight class `t`, and `0` on the other single points
+(`weightEuler_single`); with the first paper's hypothesis that the Euler characteristic of the unit
+line is `-1` this value is `(-1)^k ≠ 0`, which gives the injectivity
+(`muGammaFiniteToRES_injective`).
+This is the argument of the paper (Remark 2.9 and Theorem 2.12).
 -/
 
 public section
@@ -510,7 +512,7 @@ theorem weightEuler_single (k' : ℕ) (t : SignedValueGroup O) (s : Σ k, Single
 include he in
 /-- **Remark 3.18: the restriction `K₊ μΓ^c[*] → K₊ μΓRES[*]` is injective**, under the first
 paper's hypotheses on the Euler characteristic of the residue field (the hypothesis `ordinary` with
-the value `-1` on the unit line, as in its Corollary 4.22). -/
+the value `-1` on the unit line, as in its Lemma 4.22). -/
 theorem muGammaFiniteToRES_injective (unitLine : ordinary (unitLineClass defSharp he) = -1) :
     Function.Injective (muGammaFiniteToRES defSharp interpret laws sat witness base neg hres trace
       cells smooth T separate hmul) := by

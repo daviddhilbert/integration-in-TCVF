@@ -12,9 +12,11 @@ import all Section4.Scissors
 The pullback `γ^♯` of a point `γ ∈ Γ^k` is the box of the tuples with the signed values of a point
 `a ∈ γ^♯` over the base (`rvBox`). It is the product of `k` boxes of dimension `1`, each of which is
 isomorphic to `1^♯` by a multiplication, so its class in the first paper's `K₊ RES[*]` is the
-`k`-th power of the class of the unit line `1^♯` (`residueClass_box`). With the first paper's
-hypothesis that the Euler characteristic of the unit line is `-1`, the Euler characteristic of
-`γ^♯` is `(-1)^k` (`ordinary_box`).
+`k`-th power of the class of the unit line `1^♯` (`residueClass_box`, with `unitLineClass`).
+Consequently, for a semiring homomorphism `ordinary : K₊ RES[*] → ℤ`, the points of weight class `t` of an
+atom of degree `k` have Euler characteristic `ordinary 1^♯ ^ k` if `t` is the weight class of the
+atom and `0` otherwise (`weightEulerObj_atom`); under the first paper's hypothesis
+`ordinary 1^♯ = -1` this is `(-1)^k`, as used in `TCVFSection3.FiniteInclusion`.
 -/
 
 public section

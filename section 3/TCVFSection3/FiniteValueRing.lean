@@ -12,7 +12,7 @@ nontrivial (`gammaDimLT_of_finite`): its coordinate projections have no interior
 objects of positive degree the signed identity of Definition 3.14 is required only outside the
 whole object, and a reindexing that keeps the volume forms in `|Γ|` is an isomorphism whatever the
 signs (`MuValueObject.isomorphic_of_perm_finite`). With the exchange rule this makes
-`K₊ μΓ^c[*]` commutative (`cls_finite_mul_comm`, `finiteValueCommSemiring`), the base of the tensor
+`K₊ μΓ^c[*]` commutative (`fcls_mul_comm`, `finiteValueCommSemiring`), the base of the tensor
 product of Proposition 3.19.
 -/
 

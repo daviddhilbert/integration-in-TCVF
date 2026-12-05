@@ -6,18 +6,13 @@ public import TCVFSection2.DoublyBoundedImageDerived
 /-!
 # Lemma 2.38 · Continuity from continuity on the fibers
 
-Lemma 2.38: let `A ⊆ VF^n` and `f : A → VF` be definable. Suppose that for every `a ∈ A₁`, the
-projection of `A` to the first coordinate, the fiber `A_a ⊆ VF^(n-1)` is open and `f_a : A_a → VF`
-is continuous. Then there is a definable finite set `B ⊆ A₁` such that `f` is continuous away from
-`⋃_{a ∈ B} a × A_a`.
+In Lemma 2.38, continuity of a definable function on each first-coordinate fiber confines
+its discontinuities to finitely many such fibers. `lemma_2_38` gives a finite subset of the
+first projection of `A` and continuity after removing the fibers over that subset. The proof
+constructs the subset from the first coordinates of the discontinuity points. Every finite
+set is definable with parameters.
 
-Here `B` is the set of first coordinates of the points at which `f` is not continuous, and the
-lemma says that it is finite (`lemma_2_38`); every finite set is definable with parameters.
-
-The paper argues with the dimension of the set of discontinuity points, a continuous
-`L_T`-definable section through it, curves approaching it, a uniform family of such curves made
-continuous by van den Dries–Lewenberg, Lemma 1.5, and curves inside the fibers. The Lean proof is
-shorter and uses only definable choice and the continuity of definable unary functions off a
+The Lean proof uses definable choice and the continuity of definable unary functions off a
 finite set (`exists_finite_not_continuousAt`, from the first paper's monotonicity theorem and its
 calculus input). If infinitely many first coordinates are bad, they contain an open interval `I`,
 and definable choice gives, for `a ∈ I`, a bad point `(a, z(a))`, a jump `ε(a)` of `f` there, a
@@ -28,7 +23,7 @@ continuous at some `a₀ ∈ I`. Near `(a₀, z(a₀))` there is a point `(a, z)
 `|f(a, z) - v(a₀)| ≤ |f(a, z) - v(a)| + |v(a) - v(a₀)| < η(a) + |v(a) - v(a₀)|`, which is less than
 `ε(a₀)` for `a` close to `a₀`.
 
-The argument does not use that the fibers `A_a` are open: continuity of `f_a` on `A_a` suffices.
+Continuity of `f_a` relative to its fiber suffices in Lean, while the paper assumes open fibers.
 -/
 
 public section
@@ -286,10 +281,9 @@ theorem exists_finite_not_continuousAt (h : Section2Inputs K L O hO power F) {A 
   exact (continuousAt_of_monotonePiece_ivt ⟨hpx, hxq⟩ hmono hivt).congr heq.symm
 
 set_option linter.style.haveILetI false in
-/-- **Lemma 2.38.** Let `f : A → VF` be definable, `A ⊆ VF^(n+1)`, and continuous on every fiber
-`A_a = {z | (a, z) ∈ A}`. Then the set `B` of first coordinates of the points at which `f` is not
-continuous is finite, and `f` is continuous on `A` away from the fibers over `B`. The paper also
-assumes that the fibers are open; the proof does not use it. The inputs are `Section2Inputs`. -/
+/-- **Lemma 2.38.** For a definable function on `A ⊆ VF^(n+1)`, continuity relative to each
+first-coordinate fiber gives continuity after removing the fibers above a finite set of first
+coordinates. The paper assumes open fibers. The Lean inputs are `Section2Inputs`. -/
 theorem lemma_2_38 (h : Section2Inputs K L O hO power F) {n : ℕ} {A : Set (Fin (n + 1) → K)}
     {f : (Fin (n + 1) → K) → K}
     (hf : letI := convexStructure O L

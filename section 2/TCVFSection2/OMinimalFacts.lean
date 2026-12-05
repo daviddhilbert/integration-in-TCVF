@@ -106,7 +106,8 @@ section SquareRoots
 variable {L : Language} [L.Structure K]
 
 omit [IsStrictOrderedRing K] in
-/-- The graph of multiplication is definable without parameters in the language of `T`. -/
+/-- The graph of multiplication is definable with parameters in the language of `T` (`Def`).
+The proof uses a parameter-free term. -/
 theorem def_mul_of_terms (F : OrderedFieldTerms L) (hF : InterpretsOrderedFieldTerms (A := K) F) :
     Def L {x : Fin 3 → K | x 2 = x 0 * x 1} := by
   have h := ((F.mul.definableFun_realize (L := L) (M := K)).mono (empty_subset univ)).preimage_comp

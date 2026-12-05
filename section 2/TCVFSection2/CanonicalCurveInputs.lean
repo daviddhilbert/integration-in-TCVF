@@ -124,7 +124,8 @@ section Order
 
 variable {K : Type*} [Field K] [LinearOrder K] {L : Language} [L.Structure K]
 
-/-- The order is definable without parameters in the language of `T`. -/
+/-- The order relation `≤` is definable with parameters in the language of `T` (`Def`).
+The proof uses a parameter-free formula. -/
 theorem def_le_of_terms (F : OrderedFieldTerms L) (hF : InterpretsOrderedFieldTerms (A := K) F) :
     Def L {x : Fin 2 → K | x 0 ≤ x 1} := by
   refine Definable.mono (Set.empty_definable_iff.mpr
@@ -141,7 +142,8 @@ theorem def_lt_of_terms (F : OrderedFieldTerms L) (hF : InterpretsOrderedFieldTe
   ext x
   simp [not_le]
 
-/-- The graph of subtraction is definable without parameters in the language of `T`. -/
+/-- The graph of subtraction is definable with parameters in the language of `T` (`Def`).
+The proof uses a parameter-free term. -/
 theorem def_sub_of_terms (F : OrderedFieldTerms L) (hF : InterpretsOrderedFieldTerms (A := K) F) :
     Def L {x : Fin 3 → K | x 2 = x 0 - x 1} := by
   have h := ((F.sub.definableFun_realize (L := L) (M := K)).mono (empty_subset univ)).preimage_comp
@@ -668,8 +670,9 @@ private theorem uniform_finiteness_of_saturation (d : CanonicalQEModel T Tv F po
 /-- **The curve inputs in a canonical model.** Under the hypotheses with which the first paper
 proves its main theorems (literature inputs for `T` and `T_convex`, the o-minimal calculus input
 `calculus`), saturation of the model, and a small `VF`-generated base with a nontrivial value, the
-field sort satisfies `CurveInputs`. So Lemmas 2.35–2.37 hold in such a model with no further
-hypothesis. -/
+field sort satisfies `CurveInputs`. These supply definable choice and curve limits for
+Lemmas 2.35–2.37. The mixed-sort form of Lemma 2.35, `CanonicalQEModel.lemma_2_35`, also takes
+`ValueGroupLiterature`. -/
 theorem CanonicalQEModel.curveInputs [T.IsUniversal]
     (d : CanonicalQEModel T Tv F powerGraph K) (hd : d.satisfiesTCVF)
     (hQE : EliminatesQuantifiers T) (hQEv : EliminatesQuantifiers Tv)
@@ -950,8 +953,8 @@ theorem interpretsFieldTerms_toConvex {F : FieldTerms L} (hF : InterpretsFieldTe
     exact hF.inv x
 
 omit [LinearOrder K] in
-/-- The order of values is definable without parameters in the valued-field language (used in
-Lemma 2.35). -/
+/-- Strict comparison of valuations is definable with parameters in the valued-field language
+(`Def`), as used in Lemma 2.35. The proof uses a parameter-free formula. -/
 theorem def_valuation_lt (F : FieldTerms L) (hF : InterpretsFieldTerms (K := K) F)
     (O : ValuationSubring K) :
     letI := convexStructure O L

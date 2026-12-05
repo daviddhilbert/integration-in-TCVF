@@ -4,34 +4,42 @@ public import TCVFSection2.DoublyBoundedImage
 public import TCVFSection2.CanonicalCurveInputs
 public import TCVFSection2.Unfoldings
 public import Section4.SemilinearBoxDecomposition
+public import Section4.SignedValueReflection
 public import Section5.CanonicalValueModuleOrder
 public import Section5.CanonicalEventuallyConstantValue
 
 /-!
 # Lemma 2.31 in a canonical model
 
-Lemma 2.31: if `U ⊆ RV^k` is doubly bounded and `f : U → RV` or `g : U → Γ` is definable, then
-the image is doubly bounded. Here it is proved for a canonical model `d` of the first paper
-(`CanonicalQEModel.lemma_2_31_value` and `CanonicalQEModel.lemma_2_31_rv`), with definability
-with all parameters.
+The three forms of Lemma 2.31 take a doubly bounded domain `U ⊆ RV^k` in a canonical model
+and a graph definable with parameters.
+
+* `CanonicalQEModel.lemma_2_31_rv` gives a doubly bounded image for a function into `RV`.
+* `CanonicalQEModel.lemma_2_31_value` gives a doubly bounded image for a function into the
+  unsigned group `|Γ|`, represented by the nonzero elements of `O.ValueGroup`.
+* `CanonicalQEModel.lemma_2_31_signed` uses `WithZero (SignedValueGroup O)` for the signed
+  codomain, with nonzero values on `U`. It applies the unsigned theorem to the absolute values
+  of `g(U)`. Boundedness of this set of absolute values on both sides is the meaning of
+  double boundedness for a subset of `Γ` in Terminology 2.30.
 
 The paper reduces both claims, by induction on `k`, to `k = 1`, contracts `g` to a function on
-`vrv(U)` by weak o-minimality and Lemma 2.10, and bounds that function by Theorem B. The Lean
-proof uses Lemma 2.10 for `RV^(k+1)` at once, so no induction is needed:
+`vrv(U)` by weak o-minimality and orthogonality (Lemma 2.10 here, Lemma 2.23 of the first paper),
+and bounds that function by Theorem B. The Lean proof uses orthogonality for `RV^(k+1)` at once.
 
-* Lemma 2.10, in the first paper's coordinate presentation (`RVValueSection`,
-  `canonicalCoordinatePresentation`, `separated_rv_pullback`): the graph of `g`, written in value
-  and residue coordinates, is a finite union of products of sets definable in the ordered value
+* The first paper's coordinate presentation (`RVValueSection`,
+  `canonicalCoordinatePresentation`, `separated_rv_pullback`) writes the graph of `g` in value
+  and residue coordinates as a finite union of products of sets definable in the ordered value
   language and sets definable in the residue field. So fixing the residue coordinates leaves only
   finitely many sets of values (`separatedSets_exists_finite_slices`).
 * For `t ∈ U`, fixing the residue coordinates of `t` and of one point above `t`, the value `g(t)`
   is the only point above the value coordinates of `t` in one of these finitely many sets.
-* Theorem B: these sets are semilinear. A semilinear set with a single point above `γ` has that
-  point on one of finitely many affine functions of `γ` (`semilinear_exists_affine_of_singleton`),
-  which are bounded on a box (`semilinear_exists_bound_of_singleton`).
+* By Theorem B these sets are semilinear. Each point of a bounded fiber above `γ` lies between
+  the values of two of finitely many affine functions at `γ`
+  (`semilinear_bounds_of_bounded_fiber`). The functions are bounded on a box
+  (`semilinear_exists_bound_of_bounded_fiber`).
 
-The literature inputs are the fields of `ValueGroupLiterature`; the rest is derived from the
-first paper's library under the hypotheses of its main theorem.
+The fields of `ValueGroupLiterature` supply the literature inputs. The proof uses the first
+paper's library under the hypotheses of its main theorem.
 -/
 
 public section
@@ -313,8 +321,8 @@ set_option linter.style.haveILetI false in
 bounded, and suppose that above every `t ∈ U` the values of the points of `D` form a doubly bounded
 set. Then all these values together form a doubly bounded set.
 
-The hypotheses are those of the first paper's main theorem used for quantifier elimination and
-for the coordinate presentation of Lemma 2.10 there, and the literature inputs
+The proof uses quantifier elimination and the coordinate presentation of orthogonality
+(Lemma 2.10 here, Lemma 2.23 of the first paper), together with the literature inputs
 `ValueGroupLiterature`. -/
 theorem CanonicalQEModel.value_bound_of_fibers [T.IsUniversal]
     (d : CanonicalQEModel T Tv F powerGraph K) (hd : d.satisfiesTCVF)
@@ -374,7 +382,7 @@ theorem CanonicalQEModel.value_bound_of_fibers [T.IsUniversal]
       pair residueModel powers pullback wilkie exchange φ
     exact ⟨ψ, q, fun v => (eq (⟨_, M, v, fun s => by cases s <;> exact ⟨0⟩, models⟩ :
       Tc.PointedModel W)).symm⟩
-  -- the value and residue coordinates of Lemma 2.10 of the first paper
+  -- Value and residue coordinates for orthogonality (Lemma 2.10 here, Lemma 2.23 of the first paper).
   have residueTerms := d.residueOrderedTerms hd
   obtain ⟨residuePowers, _⟩ := powers (Residue O) residueTerms hd.1.residueModel
   let g := d.powers
@@ -507,10 +515,10 @@ theorem CanonicalQEModel.value_bound_of_fibers [T.IsUniversal]
   simp only [toMul_ofMul, RVValueSection.coe_valueCoordinate (hfib0 t ht s hs)]
 
 set_option linter.style.haveILetI false in
-/-- **Lemma 2.31**, codomain `Γ`, in a canonical model: if `U ⊆ RV^k` is doubly bounded and
-`g : U → Γ` is definable, that is, its graph `{(t, s) : t ∈ U, |vrv(s)| = g(t)}` is definable with
-parameters, then `g(U)` is doubly bounded. The hypotheses are those of
-`CanonicalQEModel.value_bound_of_fibers`. -/
+/-- **Lemma 2.31** for the unsigned codomain `|Γ|` in a canonical model.
+If `U ⊆ RV^k` is doubly bounded and the graph `{(t, s) : t ∈ U, |vrv(s)| = g(t)}` of a nonzero
+unsigned-valued function `g` is definable with parameters, then `g(U)` is doubly bounded.
+For the signed codomain see `CanonicalQEModel.lemma_2_31_signed`. -/
 theorem CanonicalQEModel.lemma_2_31_value [T.IsUniversal]
     (d : CanonicalQEModel T Tv F powerGraph K) (hd : d.satisfiesTCVF)
     (hQE : EliminatesQuantifiers T) (hQEv : EliminatesQuantifiers Tv)
@@ -574,9 +582,93 @@ theorem CanonicalQEModel.lemma_2_31_value [T.IsUniversal]
   exact hs₀
 
 set_option linter.style.haveILetI false in
-/-- **Lemma 2.31**, codomain `RV`, in a canonical model: if `U ⊆ RV^k` is doubly bounded and
-`f : U → RV` is definable, that is, its graph is definable with parameters, then `f(U)` is doubly
-bounded. The hypotheses are those of `CanonicalQEModel.value_bound_of_fibers`. -/
+/-- **Lemma 2.31** for the signed codomain, represented by `WithZero (SignedValueGroup O)`.
+If `U ⊆ RV^k` is doubly bounded, `g` takes nonzero values on `U`, and its graph
+`{(t, s) : t ∈ U, vrv(s) = g(t)}` is definable with parameters, then the absolute values of
+`g(U)` form a doubly bounded set. This is double boundedness in `Γ` by Terminology 2.30. -/
+theorem CanonicalQEModel.lemma_2_31_signed [T.IsUniversal]
+    (d : CanonicalQEModel T Tv F powerGraph K) (hd : d.satisfiesTCVF)
+    (hQE : EliminatesQuantifiers T) (hQEv : EliminatesQuantifiers Tv)
+    (hOM : IsOMinimalFieldTheory.{u,u,u} T)
+    {G : ℕ → Type u} (presentation : ContinuousFieldPresentation.{u,u,u,u} T F G)
+    (pair : ∀ (N : Type u) (V : (convexLanguage L).Structure N),
+      letI := V; N ⊨ Tv → Nonempty (ProperTConvexPair T F N V))
+    (residueModel : ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N]
+      [L.Structure N] (O : ValuationSubring N),
+      letI := Preorder.topology N
+      ∀ hO : IsTConvex L O, InterpretsOrderedFieldTerms (A := N) F → N ⊨ T →
+        O.valuation.IsNontrivial → Nonempty (TConvexResidueModel T F O hO.isOrderConvex))
+    (powers : ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N] [L.Structure N],
+      letI := Preorder.topology N
+      InterpretsOrderedFieldTerms (A := N) F → N ⊨ T → ∃ powers : NamedFieldPowers N powerGraph,
+        ∀ e, Continuous (fun x : PositiveField N => (powers.pow e x : N)))
+    (pullback : ResidueSectionsOnElementaryPullbacks.{u,u,u} T)
+    (wilkie : OneGeneratorWilkieBounds.{u,u,u,u} hQE F powerGraph)
+    (exchange : ∀ (N : Type u) [L.Structure N] [N ⊨ T], HasDefinableClosureExchange L N)
+    (lit : ValueGroupLiterature d) :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := d.residueStructure
+    ∀ {k : ℕ} (U : Set (Fin k → RV0 d.ring))
+      (g : (Fin k → RV0 d.ring) → WithZero (SignedValueGroup d.ring)),
+      IsDoublyBoundedRV d.ring U → (∀ t ∈ U, g t ≠ 0) →
+      SortedDefinableOver d.structureOn (fun _ => univ)
+        {x : ∀ s, RVVariables (Fin (k + 1)) s → CanonicalSort d.ring s |
+          Fin.init (x .rv) ∈ U ∧
+            signedValue d.ring d.convex (x .rv (Fin.last k)) = g (Fin.init (x .rv))} →
+      IsDoublyValueBounded ((fun t (_ : Unit) => signedToUnsignedWithZero d.ring (g t)) '' U) := by
+  letI := d.field
+  letI := d.order
+  letI := d.orderedRing
+  letI := d.languageStructure
+  letI := d.residueStructure
+  intro k U g hU hg hdef
+  let O := d.ring
+  refine CanonicalQEModel.lemma_2_31_value d hd hQE hQEv hOM presentation pair residueModel powers
+    pullback wilkie exchange lit U (fun t => signedToUnsignedWithZero O (g t)) hU
+    (fun t ht => (map_ne_zero (signedToUnsignedWithZero O)).mpr (hg t ht)) ?_
+  let Var := RVVariables (Fin (k + 1))
+  let W := AddSortedVar Var .rv
+  let rename : ∀ s, Var s → W s
+    | .vf => Sum.inl
+    | .rv => Fin.lastCases (.inr ⟨rfl⟩) (fun i => .inl i.castSucc)
+  have hvalue : SortedDefinableOver d.structureOn (fun _ => univ)
+      {x : ∀ s, W s → CanonicalSort O s |
+        unsignedValue O (x .rv (.inl (Fin.last k))) = unsignedValue O (x .rv (.inr ⟨rfl⟩))} := by
+    let V (s : TCsort) := ((univ : Set (CanonicalSort O s)) : Type u) ⊕ W s
+    let a : SortedTerm L E V .rv := .var (.inr (.inl (Fin.last k)))
+    let b : SortedTerm L E V .rv := .var (.inr (.inr ⟨rfl⟩))
+    exact ⟨rvSameUnsignedValueFormula a b,
+      fun x => (realize_rvSameUnsignedValueFormula O d.convex d.rvPowers.pow a b
+        (fun s => Sum.elim Subtype.val (x s))).symm⟩
+  have hproj := SortedDefinableOver.project_one .rv ((hdef.pullback_relabel rename).inter hvalue)
+  convert hproj using 1
+  ext x
+  have hrename (y : RV0 O) :
+      extendSortedAssignment x y .rv ∘ rename .rv = Fin.snoc (Fin.init (x .rv)) y := by
+    funext i
+    refine Fin.lastCases ?_ (fun j => ?_) i <;> simp [rename, extendSortedAssignment, Fin.init]
+  change (_ ∧ _) ↔ ∃ y : RV0 O,
+    (Fin.init (extendSortedAssignment x y .rv ∘ rename .rv) ∈ U ∧
+      signedValue O d.convex ((extendSortedAssignment x y .rv ∘ rename .rv) (Fin.last k)) =
+        g (Fin.init (extendSortedAssignment x y .rv ∘ rename .rv))) ∧
+      unsignedValue O (x .rv (Fin.last k)) = unsignedValue O y
+  simp only [hrename, Fin.init_snoc, Fin.snoc_last]
+  constructor
+  · rintro ⟨ht, hval⟩
+    obtain ⟨y, hy0, hlabel⟩ := signedLabel_rep O d.convex (WithZero.unzero (hg _ ht))
+    have hy : signedValue O d.convex y = g (Fin.init (x .rv)) := by
+      rw [← signedLabel_coe O d.convex hy0, hlabel, WithZero.coe_unzero]
+    exact ⟨y, ⟨ht, hy⟩, hval.trans (by rw [← hy, signedToUnsigned_signedValue])⟩
+  · rintro ⟨y, ⟨ht, hy⟩, hval⟩
+    exact ⟨ht, hval.trans (by rw [← signedToUnsigned_signedValue O d.convex y, hy])⟩
+
+set_option linter.style.haveILetI false in
+/-- **Lemma 2.31** for the codomain `RV` in a canonical model. If `U ⊆ RV^k` is doubly bounded
+and `f` takes nonzero RV values on `U` and has a graph definable with parameters, then `f(U)`
+is doubly bounded. The model hypotheses are those of `CanonicalQEModel.value_bound_of_fibers`. -/
 theorem CanonicalQEModel.lemma_2_31_rv [T.IsUniversal]
     (d : CanonicalQEModel T Tv F powerGraph K) (hd : d.satisfiesTCVF)
     (hQE : EliminatesQuantifiers T) (hQEv : EliminatesQuantifiers Tv)

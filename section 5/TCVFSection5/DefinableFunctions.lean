@@ -12,9 +12,9 @@ public import Section5.GeneratedParameterSchemes
 # Definable functions (Definition 5.30)
 
 A definable set `F ⊆ A × RV₀^m × RV^l` over a definable `A ⊆ VF^n`, with a definable
-`ω : F → RV`, represents the function `a ↦ [(F_a, ω_a)] / μI_sp` on `A`. The fiber `F_a`, with the
-projection to the first `m` coordinates as structural map (finite-to-one; the last `l` coordinates
-are nonzero tags), is split by the pattern of zero coordinates (Notation 3.7): its component of
+`ω : F → RV`, represents the function `a ↦ [(F_a, ω_a)] / μI_sp` on `A`. On each fiber `F_a`, the
+first `m` coordinates give a finite-to-one structural map and the last `l` coordinates serve as
+nonzero tags. The pattern of zero coordinates determines the splitting (Notation 3.7): the component of
 degree `i` is an object of `μRV[i]` over the base `S⟨a⟩` (the substructure generated
 by `S` and `a`, the first paper's `relativeBase`), and the value at `a` is the class of the sum of
 the components in `K₊ μRV[*] / μI_sp` over `S⟨a⟩`. Two representatives are equivalent when their

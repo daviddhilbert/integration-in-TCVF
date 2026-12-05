@@ -604,6 +604,41 @@ theorem pt_mul_oInt_eq₁ {α β : V} (hα : α ∈ Gm.toAddSubgroup) (hβ : β 
     abel
 
 omit [IsStrictOrderedRing F] [IsStrictOrderedModule F V] [LinearOrder F] in
+/-- Second case: `p_α o_β = -o_{α+β} + o_α - p_{α+β}` when `α` and `β` have opposite signs and
+`α + β` is between `0` and `α`. -/
+theorem pt_mul_oInt_eq₂ {α β : V} (hα : α ∈ Gm.toAddSubgroup) (hβ : β ∈ Gm.toAddSubgroup)
+    (h : (0 < β ∧ α < 0 ∧ α + β ≤ 0) ∨ (β < 0 ∧ 0 < α ∧ 0 ≤ α + β)) :
+    (pt α hα : EulerFn χ hV) * oInt β hβ =
+      -oInt (α + β) (Gm.toAddSubgroup.add_mem hα hβ) + oInt α hα -
+        pt (α + β) (Gm.toAddSubgroup.add_mem hα hβ) := by
+  rw [pt_mul_oInt, oInt_eq_lowRay, oInt_eq_lowRay]
+  rcases h with ⟨hb, ha, hab⟩ | ⟨hb, ha, hab⟩
+  · simp only [max_eq_left hb.le, min_eq_right hb.le, max_eq_right hab, min_eq_left hab,
+      max_eq_right ha.le, min_eq_left ha.le, add_zero]
+    abel
+  · simp only [max_eq_right hb.le, min_eq_left hb.le, max_eq_left hab, min_eq_right hab,
+      max_eq_left ha.le, min_eq_right ha.le, add_zero]
+    rw [pt_zero]
+    abel
+
+omit [IsStrictOrderedRing F] [IsStrictOrderedModule F V] [LinearOrder F] in
+/-- Third case: `p_α o_β = o_{α+β} + o_α + p₀` when `α` and `β` have opposite signs and `α + β`
+has the sign of `β`. -/
+theorem pt_mul_oInt_eq₃ {α β : V} (hα : α ∈ Gm.toAddSubgroup) (hβ : β ∈ Gm.toAddSubgroup)
+    (h : (0 < β ∧ α < 0 ∧ 0 < α + β) ∨ (β < 0 ∧ 0 < α ∧ α + β < 0)) :
+    (pt α hα : EulerFn χ hV) * oInt β hβ =
+      oInt (α + β) (Gm.toAddSubgroup.add_mem hα hβ) + oInt α hα +
+        pt 0 Gm.toAddSubgroup.zero_mem := by
+  rw [pt_mul_oInt, oInt_eq_lowRay, oInt_eq_lowRay]
+  rcases h with ⟨hb, ha, hab⟩ | ⟨hb, ha, hab⟩
+  · simp only [max_eq_left hb.le, min_eq_right hb.le, max_eq_left hab.le, min_eq_right hab.le,
+      max_eq_right ha.le, min_eq_left ha.le, add_zero]
+    abel
+  · simp only [max_eq_right hb.le, min_eq_left hb.le, max_eq_right hab.le, min_eq_left hab.le,
+      max_eq_left ha.le, min_eq_right ha.le, add_zero]
+    abel
+
+omit [IsStrictOrderedRing F] [IsStrictOrderedModule F V] [LinearOrder F] in
 /-- **The product formulas for `o_α o_β`**, same signs: `o_α o_β = -o_{α+β}`. -/
 theorem oInt_mul_oInt_same {α β : V} (hα : α ∈ Gm.toAddSubgroup) (hβ : β ∈ Gm.toAddSubgroup)
     (h : (0 < α ∧ 0 < β) ∨ (α < 0 ∧ β < 0)) :

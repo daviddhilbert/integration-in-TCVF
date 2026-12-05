@@ -7,17 +7,20 @@ import all Section4.SignedValueGeneration
 /-!
 # Notation 3.15 · The distinguished elements without volume forms
 
-In the first paper's Grothendieck semirings of `RES[*]` and `Γ[*]` (`ResidueSemiring`,
-`SemiringOfSets`), and in `K RV[*]` (`rvScissors`):
+In the first paper's total Grothendieck semirings `K₊ RES[*]` and `K₊ Γ[*]` (`ResidueSemiring`,
+`SemiringOfSets`), and in the ring `K RV[*]` (`rvScissors`), all elements below being classes, or
+combinations of classes, of one degree:
 
-* `1_K = [{1}] ∈ K₊ RES[0]`: the class of a one-point object of degree `0`, which is `1`
-  (`oneKClass`, `oneKClass_eq_one`); `[1] = [{1}]`, `[T] = [K⁺]`, `[-T] = [K⁻]` and
-  `[A] = [T] + [-T] + [1]` in `K₊ RES[1]` (`resOneClass`, `resTClass`, `resNegTClass`, `resAClass`);
-* `1_Γ = [Γ⁰] ∈ K₊ Γ[0]`, which is `1` (`oneGammaClass`, `oneGammaClass_eq_one`); `[e] = [{1}]`,
-  `[H] = [(0, 1)]` and `[H⁻¹] = [(1, ∞)]` in `K₊ Γ[1]`, the intervals of the signed value group,
-  whose order is inverse to that of `|Γ|` (`eClass`, `HClass`, `HinvClass`);
-* `P = [1] - [RV°°] ∈ K RV[1]` (`PclassRV`), and in `K μRV[1]` with the `RV`-volume form `1`
-  (`PclassMuRV`), which goes to `P` of `K μΓRV[1]` (`muRVToGammaRV_PclassMuRV`).
+* `1_K = [{1}]`, the class of a one-point object of degree `0`, which is `1` (`oneKClass`,
+  `oneKClass_eq_one`); the degree-one elements `[1] = [{1}]`, `[T] = [K⁺]`, `[-T] = [K⁻]` and
+  `[A] = [T] + [-T] + [1]` of `K₊ RES[*]` (`resOneClass`, `resTClass`, `resNegTClass`, `resAClass`);
+* `1_Γ = [Γ⁰]`, of degree `0`, which is `1` (`oneGammaClass`, `oneGammaClass_eq_one`); the
+  degree-one elements `[e] = [{1}]`, `[H] = [(0, 1)]` and `[H⁻¹] = [(1, ∞)]` of `K₊ Γ[*]`, the
+  intervals of the signed value group, whose order is inverse to that of `|Γ|` (`eClass`,
+  `HClass`, `HinvClass`);
+* `P = [1] - [RV°°]`, a difference of degree-one classes in `K RV[*]` (`PclassRV`), and in
+  `K μRV[*]` with the `RV`-volume form `1` (`PclassMuRV`), which goes to `P` of `K μΓRV[*]`
+  (`muRVToGammaRV_PclassMuRV`).
 
 The elements with the constant volume form `1` in `K μΓRV[*]` are those of `Remark324` and
 `Remark324Forcing` (`oneObj`, `Tobj`, `RVooObj`, `Hobj`, `Pclass`); their underlying objects of `RV`
@@ -69,7 +72,7 @@ theorem pointRVObject_isResidue : (pointRVObject (S := S)).IsResidue M₀ S lab 
       rintro _ ⟨x, rfl⟩
       exact funext fun i => i.elim0))
 
-/-- **`1_K = [{1}] ∈ K₊ RES[0]`**, the class of the one-point object of degree `0`. -/
+/-- **`1_K = [{1}]`** in `K₊ RES[*]`, the class of the one-point object of degree `0`. -/
 @[expose]
 def oneKClass : ResidueSemiring M₀ S lab :=
   residueClass (pointRVObject (S := S)) pointRVObject_isResidue
@@ -78,14 +81,15 @@ theorem oneKClass_eq_one : oneKClass (S := S) = 1 :=
   residue_class_one _ _ ⟨Fin.elim0, Set.eq_singleton_iff_unique_mem.mpr
     ⟨Set.mem_univ _, fun _ _ => funext fun i => i.elim0⟩⟩
 
-/-- **`[1] = [{1}] ∈ K₊ RES[1]`.** -/
+/-- **`[1] = [{1}]`**, a degree-one element of `K₊ RES[*]`. -/
 @[expose]
 def resOneClass : ResidueSemiring M₀ S lab :=
   residueClass (setRVObject (Oneset O) (isRVSet_Oneset (S := S)) Oneset_ne_zero)
     (setRVObject_isResidue _ _ fun x hx i => by
       rw [Fin.fin_one_eq_zero i, show x 0 = 1 from hx, map_one])
 
-/-- **`[T] = [K⁺] ∈ K₊ RES[1]`**: the positive leading terms of unsigned value `1`. -/
+/-- **`[T] = [K⁺]`**, a degree-one element of `K₊ RES[*]`: the class of the positive leading terms
+of unsigned value `1`. -/
 @[expose]
 def resTClass : ResidueSemiring M₀ S lab :=
   residueClass (setRVObject (Tset O) (isRVSet_Tset (S := S)) Tset_ne_zero)
@@ -106,24 +110,25 @@ theorem TnegSet_ne_zero : ∀ x ∈ TnegSet O, ∀ i, x i ≠ 0 := fun x hx i =>
   rw [Fin.fin_one_eq_zero i]
   exact hx.1
 
-/-- **`[-T] = [K⁻] ∈ K₊ RES[1]`.** -/
+/-- **`[-T] = [K⁻]`**, a degree-one element of `K₊ RES[*]`. -/
 @[expose]
 def resNegTClass : ResidueSemiring M₀ S lab :=
   residueClass (setRVObject (TnegSet O) (isRVSet_TnegSet (S := S)) TnegSet_ne_zero)
     (setRVObject_isResidue _ _ fun x hx i => by rw [Fin.fin_one_eq_zero i]; exact hx.2.2)
 
-/-- **`[A] = [T] + [-T] + [1] ∈ K₊ RES[1]`.** -/
+/-- **`[A] = [T] + [-T] + [1]`**, a degree-one element of `K₊ RES[*]`. -/
 @[expose]
 def resAClass : ResidueSemiring M₀ S lab :=
   resTClass (S := S) + resNegTClass (S := S) + resOneClass (S := S)
 
-/-- **`P = [1] - [RV°°] ∈ K RV[1]`.** -/
+/-- **`P = [1] - [RV°°]`**, a degree-one element of the ring `K RV[*]`. -/
 @[expose]
 def PclassRV (neg : rv O (-1) ∈ S.carrier .rv) : (rvScissors M₀ S).Ring :=
   (rvScissors M₀ S).rcls (setRVObject (Oneset O) (isRVSet_Oneset (S := S)) Oneset_ne_zero) -
     (rvScissors M₀ S).rcls (setRVObject (RVoo O) (isRVSet_RVoo (S := S) neg) RVoo_ne_zero)
 
-/-- **`P = [1] - [RV°°] ∈ K μRV[1]`**, with the constant `RV`-volume form `1`. -/
+/-- **`P = [1] - [RV°°]`**, a degree-one element of the ring `K μRV[*]`, with the constant
+`RV`-volume form `1`. -/
 @[expose]
 def PclassMuRV (neg : rv O (-1) ∈ S.carrier .rv) : (muRV M₀ S).Ring :=
   (muRV M₀ S).rcls (RVObject.withUnitForm (oneObj (S := S)).toRVObject) -
@@ -153,7 +158,7 @@ variable (hV : OrderedValueData JG Gm.toAddSubgroup)
   (interpret : SignedInterpretation (J := JG) (H := JS) (Gm : Set (Additive O.ValueGroupˣ)) A)
   (hmul : A.Definable JS {v : Fin 3 → SignedValueGroup O | v 2 = v 0 * v 1})
 
-/-- **`1_Γ = [Γ⁰] ∈ K₊ Γ[0]`.** -/
+/-- **`1_Γ = [Γ⁰]`** in `K₊ Γ[*]`, the class of the point of degree `0`. -/
 @[expose]
 def oneGammaClass : SemiringOfSets (J := JS) A :=
   pieceClass ({Fin.elim0} : Set (Fin 0 → SignedValueGroup O)) definable_singleton_elim0
@@ -162,7 +167,7 @@ omit [LinearOrder K] [IsStrictOrderedRing K] hO in
 theorem oneGammaClass_eq_one : oneGammaClass (JS := JS) (A := A) = 1 :=
   pieceClass_degree_zero _ _
 
-/-- **`[e] = [{1}] ∈ K₊ Γ[1]`.** -/
+/-- **`[e] = [{1}]`**, a degree-one element of `K₊ Γ[*]`. -/
 @[expose]
 def eClass : SemiringOfSets (J := JS) A :=
   pieceClass {v : Fin 1 → SignedValueGroup O | v 0 = 1} (gdef_one hmul)
@@ -212,11 +217,11 @@ theorem HinvSet_definable : A.Definable JS (HinvSet O) := by
   ext x
   exact Iff.rfl
 
-/-- **`[H] = [(0, 1)] ∈ K₊ Γ[1]`.** -/
+/-- **`[H] = [(0, 1)]`**, a degree-one element of `K₊ Γ[*]`. -/
 @[expose]
 def HClass : SemiringOfSets (J := JS) A := pieceClass (HvalSet O) (HvalSet_definable hV interpret)
 
-/-- **`[H⁻¹] = [(1, ∞)] ∈ K₊ Γ[1]`.** -/
+/-- **`[H⁻¹] = [(1, ∞)]`**, a degree-one element of `K₊ Γ[*]`. -/
 @[expose]
 def HinvClass : SemiringOfSets (J := JS) A :=
   pieceClass (HinvSet O) (HinvSet_definable hV interpret)

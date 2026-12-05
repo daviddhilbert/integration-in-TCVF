@@ -6,17 +6,16 @@ public import Section2.ValuativeDisc
 /-!
 # Definition 2.34 · `𝔬`-partitions
 
-A function `p : A → |Γ|` is an `𝔬`-partition of `A` if it is constant on `𝔬(a, p(a)) ∩ A` for
-every `a ∈ A`, where `𝔬(a, γ)` is the open polydisc around `a` all of whose radii are `γ`
-(Definition 2.14). For a set with `RV`-coordinates, the polydisc around `(a, t)` keeps `t`
-fixed. In the paper `p` is definable; here definability is a separate hypothesis of the lemmas
-that need it, so `IsOPartition` records only the condition on discs.
+Definition 2.34 uses a definable radius function `p : A → |Γ|`. The radius assigned to `a`
+must also be assigned to each point of `A` in its open polydisc `𝔬(a, p(a))`.
+The polydisc uses one radius for all field coordinates and keeps the `RV` coordinates fixed.
+`IsOPartition` records the geometric condition. Theorems requiring definability also use a
+definable graph.
 
-The traces of the discs `𝔬(a, p(a))` on `A` partition `A` (`IsOPartitionVF.disc_eq_or_disjoint`),
-which explains the name. `exists_isOPartitionVF_of_local` is the step "it is enough to show
-that each `a ∈ A` is contained in an open disc with the property" used in the proof of
-Lemma 2.41: a property of open polydiscs that passes to open subpolydiscs and holds near every
-point of `A` holds on the discs of some `𝔬`-partition of `A`.
+The traces of the discs `𝔬(a, p(a))` on `A` partition `A` (`IsOPartitionVF.disc_eq_or_disjoint`).
+`exists_isOPartitionVF_of_local` gives the local-to-global step of Lemma 2.41. If a property
+holds on some open polydisc about every point of `A` and is inherited by open subpolydiscs,
+it holds on every polydisc of the resulting partition.
 -/
 
 public section

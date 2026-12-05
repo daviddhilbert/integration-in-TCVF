@@ -12,7 +12,7 @@ import Section5.UnaryFactorizationInduction
 import Section5.MixedFiberFiniteness
 
 /-!
-# Lemma 4.22 · Every morphism is a composite of relatively unary morphisms
+# Definition 4.21 and Lemma 4.22 · Relatively unary chains
 
 Definition 4.21 for objects in `RV`: a map of points is relatively unary in the `i`-th coordinate of
 the labels if it fixes the other label coordinates (`IsRelativelyUnaryLabels`); a map fixing all
@@ -20,9 +20,13 @@ label coordinates is allowed as a step as well (so that `k = 0` is covered). For
 the essential bijection fixes the other field coordinates (`EssentialBijection.IsRelativelyUnary`).
 
 `MuRVObject.UnaryChain Q U V Φ`: `Φ` is a composite of relatively unary morphisms of `μRV[k]`
-through objects satisfying `Q` (`Q := MuRVObject.IsDoublyBounded` for `μRV^db[k]`); likewise
-`RVObject.UnaryChain` for `RV[k]` (definable bijections), `MuVFObject.UnaryChain` for `μVF[k]` and
-`EssentialBijection.UnaryChain` for `VF[k]` (up to the congruence of Remark 3.5).
+through objects satisfying `Q` (`Q := MuRVObject.IsDoublyBounded` for `μRV^db[k]`).
+`RVObject.UnaryChain` does the same for `RV[k]` and `MuVFObject.UnaryChain` for `μVF[k]`.
+`EssentialBijection.UnaryChain` is the version for essential bijections between sets with
+`k` field coordinates, compared by agreement off definable sets of `VF`-dimension less
+than `k` (Remark 3.5). The unmeasured category `VF[k]` uses actual definable bijections.
+Its factorization theorems are `lemma_4_22_vf_unmeasured` and `lemma_4_22_vf_unmeasured_padded`
+in `UnmeasuredFactorization`.
 
 **Lemma 4.22**: `lemma_4_22_muRV`, `lemma_4_22_muRVdb`, `lemma_4_22_rv`, `lemma_4_22_rvdb`,
 `lemma_4_22_muVF`, `lemma_4_22_vf`.
@@ -101,8 +105,8 @@ inductive MuVFObject.UnaryChain {S : SortedSubstructure M₀} (I : MuVFInputs S)
       MuVFObject.UnaryChain I 𝒜 ℬ F → F.toEssential.Congruent G.toEssential →
         MuVFObject.UnaryChain I 𝒜 ℬ G
 
-/-- Composites of relatively unary essential bijections (morphisms of `VF[k]`), up to the
-congruence of Remark 3.5. -/
+/-- Composites of relatively unary essential bijections between sets with `k` field
+coordinates, up to agreement off definable sets of `VF`-dimension less than `k` (Remark 3.5). -/
 inductive EssentialBijection.UnaryChain {S : SortedSubstructure M₀} (I : VFDimensionInputs S)
     {k : ℕ} : {r r' : ℕ} →
       (D : Set (SortedAssignment (CanonicalSort O) (MixedVariables k (Fin r)))) →
@@ -1114,7 +1118,9 @@ theorem lemma_4_22_muVF {S : SortedSubstructure M₀} (Idim : MuVFInputs S)
     (mixedGraphIso_vfGraphChain hF Idim Pin (essentialMixedGraphIso f.toEssential)
       f.toEssential.domain_definable)
 
-/-- **Lemma 4.22 for `VF[k]`** (essential bijections). -/
+/-- **Lemma 4.22 for essential bijections.** An essential bijection between definable sets
+with `k` field coordinates is a composite of relatively unary essential bijections up to
+agreement off definable sets of `VF`-dimension less than `k` (Remark 3.5). -/
 theorem lemma_4_22_vf {S : SortedSubstructure M₀} (Idim : MuVFInputs S)
     (Pin : PreparationInputs (L := L) (P := P) S) {k r r' : ℕ}
     {D : Set (SortedAssignment (CanonicalSort O) (MixedVariables k (Fin r)))}

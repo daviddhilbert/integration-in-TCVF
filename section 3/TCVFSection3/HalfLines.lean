@@ -19,10 +19,12 @@ by `invForm_definable`).
   at `0` is the whole of `±H`. Hence `λ_g([±H_*]) = -p₀ X` for `χ(0, ∞) = -1`
   (`lambdaHom_halfInvVal_geometric`) and `λ_b([±H_*]) = 0` for `χ(0, ∞) = 0`
   (`lambdaHom_halfInvVal_bounded`).
-* These are consistent with the values of `λ` on the objects with both signs used in Proposition
-  3.23: `[(RV°°, 1)] = [H] + [-H]` and `[(RV°°, γ ↦ γ⁻¹)] = [H_*] + [-H_*]` in `K₊ μΓ[1]`
-  (`cls_rvooVal_eq`, `cls_ghVal_eq`), and the values on `±H` and `±H_*` give again
-  `λ(RV°°, 1) = 2 q₀ X` and `λ(RV°°, γ ↦ γ⁻¹) = 2 χ(0, ∞) p₀ X` (`lambdaHom_rvooVal`,
+* These are consistent with the values of `λ` on the value objects with both signs used in
+  Proposition 3.23: `rvooVal` and `ghVal` are the set `{α ∈ Γ : |α| < 1}` (in Lean's order;
+  its lift to `RV` has carrier `RV°°`) with the volume forms `1` and `γ ↦ γ⁻¹`. On these
+  degree-one classes, `[rvooVal] = [H] + [-H]` and `[ghVal] = [H_*] + [-H_*]` in the total
+  semiring `K₊ μΓ[*]` (`cls_rvooVal_eq`, `cls_ghVal_eq`), and the values on `±H` and `±H_*`
+  give again `λ([rvooVal]) = 2 q₀ X` and `λ([ghVal]) = 2 χ(0, ∞) p₀ X` (`lambdaHom_rvooVal`,
   `lambdaHom_ghVal`), as `lamE_rvooVal` and `lamE_ghVal`.
 -/
 
@@ -57,7 +59,7 @@ theorem halfSet_one : halfSet O 1 = HvalSet O :=
   rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] hO in
-/-- The signed values of `RV°°` are `H ∪ -H`. -/
+/-- `rvooSet`, the signed values of unsigned value `< 1` (those of `RV°°`), is `H ∪ -H`. -/
 theorem rvooSet_eq_union : rvooSet O = halfSet O 1 ∪ halfSet O (-1) := by
   ext x
   have hs : ∀ c : SignTypeˣ, c = 1 ∨ c = -1 := by decide
@@ -231,7 +233,8 @@ variable (defSharp : ∀ {k} {D : Set (Fin k → SignedValueGroup O)}, A.Definab
   (hV : OrderedValueData JG Gm.toAddSubgroup)
 
 omit [LinearOrder K] [IsStrictOrderedRing K] hO in
-/-- `[(RV°°, 1)] = [H] + [-H]` in `K₊ μΓ[1]`. -/
+/-- `[rvooVal] = [H] + [-H]` in the total semiring `K₊ μΓ[*]`, for the degree-one value object
+`rvooVal` on `{α : |α| < 1}` (whose lift has carrier `RV°°`) with the volume form `1`. -/
 theorem cls_rvooVal_eq :
     (muGamma (J := JS) A F).cls (rvooVal hV interpret hmul) =
       (muGamma (J := JS) A F).cls (halfVal hV interpret hmul 1) +
@@ -243,7 +246,8 @@ theorem cls_rvooVal_eq :
     MuValueObject.isomorphic_refl F _⟩
 
 omit [LinearOrder K] [IsStrictOrderedRing K] hO in
-/-- `[(RV°°, γ ↦ γ⁻¹)] = [H_*] + [-H_*]` in `K₊ μΓ[1]`. -/
+/-- `[ghVal] = [H_*] + [-H_*]` in the total semiring `K₊ μΓ[*]`, for the degree-one value object
+`ghVal` on `{α : |α| < 1}` (whose lift has carrier `RV°°`) with the volume form `γ ↦ γ⁻¹`. -/
 theorem cls_ghVal_eq :
     (muGamma (J := JS) A F).cls (ghVal hV interpret hmul) =
       (muGamma (J := JS) A F).cls (halfInvVal hV interpret hmul 1) +
@@ -291,14 +295,14 @@ theorem lambdaHom_halfInvVal_bounded (hb : χ.rayValue = 0) (s : SignTypeˣ) :
         ((muGamma (J := JS) A F).cls (halfInvVal hV interpret hmul s)) = 0 := by
   rw [lambdaHom_halfInvVal, hb, zero_zsmul, homogElt_zero]
 
-/-- `λ(RV°°, 1) = λ([H]) + λ([-H]) = 2 q₀ X`, as `lamE_rvooVal`. -/
+/-- `λ([rvooVal]) = λ([H]) + λ([-H]) = 2 q₀ X`, as `lamE_rvooVal`. -/
 theorem lambdaHom_rvooVal :
     lambdaHom defSharp witness base hmul χ interpret hV
         ((muGamma (J := JS) A F).cls (rvooVal hV interpret hmul)) =
       homogElt 1 one_ne_zero ((2 : ℤ) • EulerFn.lowRay 0 Gm.toAddSubgroup.zero_mem) := by
   rw [cls_rvooVal_eq, map_add, lambdaHom_halfVal, lambdaHom_halfVal, ← homogElt_add, two_zsmul]
 
-/-- `λ(RV°°, γ ↦ γ⁻¹) = λ([H_*]) + λ([-H_*]) = 2 χ(0, ∞) p₀ X`, as `lamE_ghVal`. -/
+/-- `λ([ghVal]) = λ([H_*]) + λ([-H_*]) = 2 χ(0, ∞) p₀ X`, as `lamE_ghVal`. -/
 theorem lambdaHom_ghVal :
     lambdaHom defSharp witness base hmul χ interpret hV
         ((muGamma (J := JS) A F).cls (ghVal hV interpret hmul)) =

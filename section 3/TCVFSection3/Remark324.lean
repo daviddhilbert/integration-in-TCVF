@@ -3,18 +3,24 @@ module
 public import TCVFSection3.SetObjects
 
 /-!
-# Remark 3.24 · The vanishing in degrees at least two is forced
+# Remark 3.24 · The relation `[H^♯]² + [H^♯][e^♯] = 0` in degree `2` of `K μΓRV[*]`
 
-In `μΓ[2]` let `E = {(t, x) : t ∈ H, x > t}` and `E' = {(t, x) : t ∈ H, x > 1}`, both with the volume
-form `(t, x) ↦ x⁻¹`. The bijection `(t, x) ↦ (t, x/t)` is a morphism `E → E'`, and
-`(a, b) ↦ (ab, b)` is a morphism from `H²` with the volume form `1` onto `{t < x < 1}`. The rest
-of `E` is `E' ⊎ (H × e)`, so `[H]² + [H][e] = 0`, and the same holds for the lifts to `RV`.
+The relation in degree `2` on which Remark 3.24 rests is `relation_H_sq`. It is proved directly
+for the `RV`-lifts, with volume form `vrv(y)⁻¹` on `Eset`, `E'set`, `Midset`, `Lineset` (built
+with `pairObj`), and volume form `1` on `Hobj`, `Tobj` and their products:
 
-This module proves the lifted relation in `K μΓRV[2]` directly, with the lifts of the two maps,
-`(s, y) ↦ (s, y/s)` and `(r, w) ↦ (rw, w)`: here `H^♯` is the set of positive leading terms of
-unsigned value less than `1` (`Hset`), `e^♯ = K^+` is the set of positive leading terms of value
-`1` (`Tset`), and `E^♯`, `E'^♯`, `{t < x < 1}^♯`, `(H × e)^♯` are `Eset`, `E'set`, `Midset`, `Lineset`
-with the volume form `vrv(y)⁻¹`.
+* `Hset` (`H^♯`) and `Tset` (`e^♯ = K^+`) are the positive leading terms of unsigned value `< 1`
+  and `= 1`; `Hobj`, `Tobj` are the corresponding objects;
+* in the pairs `(s, y)` of positive leading terms below, the conditions `y > s`, `y > 1` and
+  `s < y < 1` compare unsigned values (`unsignedValue`, in Lean's order), not elements of `RV`:
+  `Eset` (`s ∈ H^♯`, `|s| < |y|`) is cut into `Midset` (`|s| < |y| < 1`), `Lineset` (`|y| = 1`)
+  and `E'set` (`|y| > 1`) (`cls_Eobj_cut`), and `quotMap : (s, y) ↦ (s, y/s)` identifies `Eset`
+  with `E'set` (`Eobj_isomorphic`);
+* `prodMap : (r, w) ↦ (rw, w)` identifies `H^♯ × H^♯` with `Midset` (`HH_isomorphic`), and
+  `H^♯ × e^♯` is identified with `Lineset` (`HT_isomorphic`).
+
+The consequence for ring maps that kill `P` (`remark_3_24`: the images of `[H^♯]` and `[1]` square
+to `0`) is in `TCVFSection3.Remark324Forcing`.
 -/
 
 public section
@@ -150,25 +156,28 @@ def Hset : Set (Fin 1 → RV0 O) := {x | IsPositiveRV O (x 0) ∧ unsignedValue 
 @[expose]
 def Tset : Set (Fin 1 → RV0 O) := {x | IsPositiveRV O (x 0) ∧ unsignedValue O (x 0) = 1}
 
-/-- `E^♯ = {(s, y) : s ∈ H^♯, y > s}` in signed values. -/
+/-- `E^♯`: the pairs `(s, y)` with `s ∈ H^♯`, `y` positive and `y > s` as values, that is
+`unsignedValue s < unsignedValue y`. -/
 @[expose]
 def Eset : Set (Fin 2 → RV0 O) :=
   {x | (IsPositiveRV O (x 0) ∧ unsignedValue O (x 0) < 1) ∧ IsPositiveRV O (x 1) ∧
     unsignedValue O (x 0) < unsignedValue O (x 1)}
 
-/-- `E'^♯ = {(s, y) : s ∈ H^♯, y > 1}`. -/
+/-- `E'^♯`: the pairs `(s, y)` with `s ∈ H^♯`, `y` positive and `y > 1` as values, that is
+`1 < unsignedValue y`. -/
 @[expose]
 def E'set : Set (Fin 2 → RV0 O) :=
   {x | (IsPositiveRV O (x 0) ∧ unsignedValue O (x 0) < 1) ∧ IsPositiveRV O (x 1) ∧
     1 < unsignedValue O (x 1)}
 
-/-- `{(s, y) : s ∈ H^♯, s < y < 1}`. -/
+/-- `{s < y < 1}^♯`: the pairs `(s, y)` with `s ∈ H^♯`, `y` positive and
+`unsignedValue s < unsignedValue y < 1` (a comparison of values). -/
 @[expose]
 def Midset : Set (Fin 2 → RV0 O) :=
   {x | (IsPositiveRV O (x 0) ∧ unsignedValue O (x 0) < 1) ∧ IsPositiveRV O (x 1) ∧
     unsignedValue O (x 0) < unsignedValue O (x 1) ∧ unsignedValue O (x 1) < 1}
 
-/-- `(H × e)^♯`. -/
+/-- `(H × e)^♯`: the pairs `(s, y)` with `s ∈ H^♯`, `y` positive and `unsignedValue y = 1`. -/
 @[expose]
 def Lineset : Set (Fin 2 → RV0 O) :=
   {x | (IsPositiveRV O (x 0) ∧ unsignedValue O (x 0) < 1) ∧ IsPositiveRV O (x 1) ∧
@@ -737,7 +746,8 @@ theorem LineE'_pos : ∀ x ∈ Lineset O ∪ E'set O, IsPositiveRV O (x 0) ∧ I
   · exact Lineset_pos x hx
   · exact E'set_pos x hx
 
-/-- In `K₊ μΓRV[2]`: `[E^♯] = [{s < y < 1}^♯] + ([(H × e)^♯] + [E'^♯])`. -/
+/-- In the total semiring `K₊ μΓRV[*]`, on classes of degree `2`:
+`[E^♯] = [{s < y < 1}^♯] + ([(H × e)^♯] + [E'^♯])`. -/
 theorem cls_Eobj_cut (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
     (neg : rv O (-1) ∈ S.carrier .rv) :
     (muGammaRV M₀ S).cls (pairObj (S := S) (Eset O) (isRVSet_Eset neg) Eset_pos) =
@@ -760,7 +770,8 @@ theorem cls_Eobj_cut (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSa
     (isRVSet_invForm (isRVSet_E'set neg) fun x hx => pair_ne_zero E'set_pos x hx 1)
   exact h1.trans (congrArg _ h2)
 
-/-- **Remark 3.24**, the relation `[H^♯]² + [H^♯][e^♯] = 0` in `K μΓRV[2]`, where `e^♯ = K^+`. -/
+/-- **Remark 3.24**, the relation `[H^♯]² + [H^♯][e^♯] = 0` in the ring `K μΓRV[*]`, between
+products of degree-one classes, where `e^♯ = K^+`. -/
 theorem relation_H_sq (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
     (neg : rv O (-1) ∈ S.carrier .rv) :
     (muGammaRV M₀ S).rcls (Hobj neg) * (muGammaRV M₀ S).rcls (Hobj neg) +

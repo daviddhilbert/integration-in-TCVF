@@ -12,9 +12,11 @@ With `λ^ι = λ` composed with `X ↦ -X` (`lambdaIotaHom`), the maps `φ : K�
 `λ^ι : K₊ μΓ[*] → B` agree on `K₊ μΓ^c[*]` (`phi_comp_finite`): a finite object is a sum of single
 points, the image in `K₊ μΓRES[*]` of a single point `({α}, ω)` of degree `k` is the atom
 `({α}^♯, ω)`, a translate of `(K⁺)^k`, whose image under `φ` is `χ(K⁺)^k p_{|ω Π α|} X^k`, and
-`λ([{α}, ω]) = p_{|ω Π α|} X^k` (`lamE_singlePoint`). This uses the first paper's hypothesis that
-the Euler characteristic of the residue field has the value `-1` on the unit line `K⁺`
-(`unitLine`, as in its Corollary 4.22). In degree `0` both sides are the point `p_ω` of `ℤΓ`.
+`λ([{α}, ω]) = p_{|ω Π α|} X^k` (`lamFun_singlePoint` computes the function `p_{|ω Π α|}`); the
+two sides are compared on a single point in `phi_lambda_singlePoint`. This uses the first paper's
+hypothesis that the Euler characteristic of the residue field has the value `-1` on the unit line
+`K⁺` (the hypothesis `unitLine`, as in its Lemma 4.22). In degree `0` both sides are the point
+`p_ω` of `ℤΓ`.
 
 So `φ ⊗ λ^ι` is defined on the tensor product over `K₊ μΓ^c[*]` (`phiLambda`), with
 `phiLambda (a ⊗ b) = φ(a) λ^ι(b)`.

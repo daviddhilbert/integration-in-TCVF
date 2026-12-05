@@ -210,20 +210,21 @@ end IntegrationTCVF.Section3
 /-!
 # The exchange rule `[A][B] = [-1]^{kl}[B][A]` in `K₊ μΓRV[*]`
 
-The paragraph after Definition 3.14: the product of the Grothendieck semiring is induced by
-cartesian product, and the exchange of the factors of a product of objects `A`, `B` of degrees
-`k`, `l` has Jacobian `(-1)^{kl}`, so `[A][B] = [-1]^{kl}[B][A]`, where `[-1]` is the class of a
-point of degree `0` with the volume form `-1`.
+Commutation rule stated after Definition 3.14. Multiplication of classes comes from the cartesian
+product of objects. Swapping the factors of a product of objects of degrees `k` and `l` reorders
+the label coordinates by a block permutation of sign `(-1)^{kl}`, which yields
+`[A][B] = [-1]^{kl}[B][A]` with `[-1]` the class of `minusOnePoint`.
 
 In Lean, for the canonical structure over a base `S` that contains `rv(-1)`:
 
 * `cls_prod`: the class of the product object is the product of the classes;
 * `cls_point_mul_comm`: the classes of points commute with every class;
-* `cls_minusOne_mul_self`: `[-1]^2 = 1`;
+* `cls_minusOnePoint_sq`: `[-1]^2 = 1` (and `cls_minusOnePoint_pow` for `[-1]^n`);
 * `exchange`: `[A][B] = [-1]^{kl}[B][A]`.
 
-The isomorphisms are those of `Relabel`: they permute the coordinates of the sets and of the
-labels; the block exchange of the labels has sign `(-1)^{kl}` (`sign_blockSwap`). The hypotheses
+The isomorphisms are relabellings (`MuGammaRVObject.relabel`, `exchange_isomorphic`): they permute
+the coordinates of the sets and of the labels; the block exchange of the labels has sign
+`(-1)^{kl}` (`sign_blockSwap`). The hypotheses
 are the weakly o-minimal dimension laws (`OrdinaryRVProjectionLaws`) and the saturation of `RV`
 over the base (`RVCountableSaturation`), as in the first paper.
 -/

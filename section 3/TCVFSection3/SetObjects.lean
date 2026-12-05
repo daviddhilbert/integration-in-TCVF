@@ -9,8 +9,9 @@ public import TCVFSection3.OrderDerivatives
 Many objects of this section are definable sets `A ⊆ (RV^×)^n` with the identity label and a
 definable volume form; `MuGammaRVObject.ofSet` builds them. A definable partition of the set
 cuts the class (`cls_ofSet_union`), the product of two such objects has the identity label
-(`prod_ofSet_label`), and the normalized partial derivatives of a map can be computed from a
-function of the residue field that agrees with it near `1` (`hasNormalizedPartials_of_eventually`).
+(`prod_setRVObject_label`, proved in `TCVFSection3.Remark324`), and the normalized partial
+derivatives of a map can be computed from a function of the residue field that agrees with it
+near `1` (`hasNormalizedPartials_of_eventually`).
 -/
 
 public section

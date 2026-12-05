@@ -33,8 +33,9 @@ Lean conventions, as in the first paper's formalization:
   is its partial inverse (zero off the residue field).
 * The signed value group `Γ` is `SignedValueGroup O = SignTypeˣ × O.ValueGroupˣ` and
   `vrv` is `signedValue`, with values in `Γ` with zero (the zero of `RV` goes to zero).
-* The unsigned value group `|Γ|` is Mathlib's multiplicative `O.ValueGroup`; the paper's sum
-  `Σ |vrv(u_i)|` is a product here.
+* The unsigned value group `|Γ|` is the group of units `O.ValueGroupˣ` of Mathlib's
+  multiplicative `O.ValueGroup`, which adds an absorbing `0` playing the role of `∞` (the value
+  of the zero of `RV`); the paper's sum `Σ |vrv(u_i)|` is a product here.
 * The order of the residue field and the order topology of `RV` are those of the first paper
   (`residueLinearOrder`, `rvOrderTopology`), made scoped instances below from a `Fact` that the
   valuation ring is order-convex.
@@ -117,12 +118,36 @@ variable [Fact (IsOrderConvex O)]
 
 /-- §2.3: the correspondence `C ⊆ RV^n × RV^m` is a local function at `(u, v)` with local
 function `φ`: there are open `U ∋ u`, `V ∋ v` with `φ(U) ⊆ V` and `C ∩ (U × V)` the graph of
-`φ` on `U`. -/
+`φ` on `U`.
+
+The predicate does not itself require `(u, v) ∈ C`. Section 2.3 uses it at pairs of the
+correspondence, and so does this package: the Jacobian conditions of the morphisms are stated at
+`(f(u), g(F(u)))`, which lies in `F†` by definition. At such a pair `φ(u) = v`
+(`IsLocalFunctionAt.apply_eq`), and the predicate is `IsLocalFunctionAtPair`. -/
 @[expose]
 def IsLocalFunctionAt {n m : ℕ} (C : Set ((Fin n → RV0 O) × (Fin m → RV0 O)))
     (u : Fin n → RV0 O) (v : Fin m → RV0 O) (φ : (Fin n → RV0 O) → Fin m → RV0 O) : Prop :=
   ∃ U V : Set _, IsOpen U ∧ IsOpen V ∧ u ∈ U ∧ v ∈ V ∧ Set.MapsTo φ U V ∧
     ∀ x ∈ U, ∀ y ∈ V, (x, y) ∈ C ↔ y = φ x
+
+/-- §2.3: locality at a pair of the correspondence: `(u, v) ∈ C` and `C` is a local function at
+`(u, v)` with local function `φ`. -/
+@[expose]
+def IsLocalFunctionAtPair {n m : ℕ} (C : Set ((Fin n → RV0 O) × (Fin m → RV0 O)))
+    (u : Fin n → RV0 O) (v : Fin m → RV0 O) (φ : (Fin n → RV0 O) → Fin m → RV0 O) : Prop :=
+  (u, v) ∈ C ∧ IsLocalFunctionAt O C u v φ
+
+/-- At a pair of the correspondence, the local function takes the value `v` at `u`. -/
+theorem IsLocalFunctionAt.apply_eq {n m : ℕ} {C : Set ((Fin n → RV0 O) × (Fin m → RV0 O))}
+    {u : Fin n → RV0 O} {v : Fin m → RV0 O} {φ : (Fin n → RV0 O) → Fin m → RV0 O}
+    (h : IsLocalFunctionAt O C u v φ) (hmem : (u, v) ∈ C) : φ u = v := by
+  obtain ⟨U, V, -, -, hu, hv, -, hC⟩ := h
+  exact ((hC u hu v hv).mp hmem).symm
+
+theorem IsLocalFunctionAtPair.apply_eq {n m : ℕ} {C : Set ((Fin n → RV0 O) × (Fin m → RV0 O))}
+    {u : Fin n → RV0 O} {v : Fin m → RV0 O} {φ : (Fin n → RV0 O) → Fin m → RV0 O}
+    (h : IsLocalFunctionAtPair O C u v φ) : φ u = v :=
+  h.2.apply_eq O h.1
 
 /-- §2.3: the normalized partial derivatives of `φ` at `u` are the entries of `D`:
 `D i j = ∂_j φ*_i(1)`, where `φ*(x) = φ(u x)/φ(u)` is read in the residue field. -/
@@ -158,8 +183,8 @@ def gammaJacobian (hO : IsOrderConvex O) {k : ℕ} (u v : Fin k → RV0 O) :
     WithZero (SignedValueGroup O) :=
   (∏ i, signedValue O hO (u i))⁻¹ * ∏ i, signedValue O hO (v i)
 
-/-- §2.3: the `|Γ|`-Jacobian `-Σ |vrv(u)| + Σ |vrv(v)|` of a correspondence at `(u, v)`, in the
-multiplicative notation of the unsigned value group. -/
+/-- §2.3: the `|Γ|`-Jacobian `-Σ |vrv(u)| + Σ |vrv(v)|` of a correspondence at `(u, v)`, written
+multiplicatively in `O.ValueGroup` (the unsigned value group with `0` for `∞`). -/
 @[expose]
 def absGammaJacobian {k : ℕ} (u v : Fin k → RV0 O) : O.ValueGroup :=
   (∏ i, unsignedValue O (u i))⁻¹ * ∏ i, unsignedValue O (v i)
@@ -190,7 +215,12 @@ theorem signedValue_rvJacobian (hO : IsOrderConvex O) {k : ℕ} (u v : Fin k →
 section VF
 
 /-- §2.3: the Jacobian of a map on an open subset of `VF^k` at `a` is `J`: the partial
-derivatives of `g` at `a`, in the order topology of `K`, exist and have determinant `J`. -/
+derivatives of `g` at `a`, in the order topology of `K`, exist and have determinant `J`.
+
+At a single point this asks only for the coordinate partial derivatives, not for total
+differentiability. The volume-form conditions use it outside a set of smaller dimension, and on
+that locus the essential bijections have strict partial derivatives (`VFRegularity`,
+`vfRegularity`), which is the regularity of §2.3. -/
 @[expose]
 def HasVFJacobianAt {k : ℕ} (g : (Fin k → K) → Fin k → K) (a : Fin k → K) (J : K) : Prop :=
   ∃ D : Matrix (Fin k) (Fin k) K, (∀ i j, HasOrderDerivativeAt

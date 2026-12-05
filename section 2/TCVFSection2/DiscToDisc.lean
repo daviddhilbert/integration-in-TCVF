@@ -7,26 +7,19 @@ public import Mathlib.Topology.Order.Basic
 /-!
 # Lemma 2.41 · Disc-to-disc on the discs of an `𝔬`-partition
 
-Lemma 2.41: let `f : A → B` be a continuous definable bijection between two open subsets of `VF`
-such that every `a ∈ A` lies in an open interval `B_a ⊆ A` on which `val ∘ f'` is constant away
-from `a`. Then `A` admits an `𝔬`-partition such that `f` has dtdp on each of its discs.
+This module gives the geometric estimate used in Lemma 2.41. On an open interval `B_a`, the
+paper uses monotonicity (Corollary 2.18) and bounds on the derivative in a single signed value
+fiber. For positive bounds, a difference quotient lying in the closed interval between two
+positive elements of the same value has that common value (`valuation_eq_of_mem_Icc` and
+`valuation_sub_eq_of_quotients`).
 
-The proof in the paper first shrinks `B_a` so that `f` is a monotone `L_T`-definable function on
-it (monotonicity, Corollary 2.18), and finds `b, b' ∈ α^♯♯` with `b < f' < b'` on `B_a ∖ a`,
-where `α` is the signed value of `f'`. By the mean value theorem on each side of `a`, every
-difference quotient of `f` on `B_a` then lies in `(b, b')`, hence has signed value `α`
-(`valuation_eq_of_mem_Icc`). The "simple estimate argument" is then
-`image_openDisc_eq_of_quotients`: if all difference quotients on `B_a` have value `|α|`, `f` is
-strictly monotone on `B_a` and has the intermediate value property there, then
-`f(𝔞) = 𝔬(f(c), rad(𝔞) + |α|)` for every open disc `𝔞 = 𝔬(c, rad(𝔞)) ⊆ B_a`, and `f` has dtdp
-on `𝔞` (`discToDiscOn_of_quotients`). Finally `exists_isOPartition₁_discToDisc` gives the
-`𝔬`-partition of Lemma 2.41.
-
-Lean takes as hypotheses on each `B_a` the conclusions of the first, o-minimal, steps: strict
-monotonicity, the intermediate value property, and the value of the difference quotients.
-The value group is assumed densely ordered, as it is in `TCVF` (it is a vector space over the
-field of exponents). The `𝔬`-partition is obtained by a choice of the set theory; its
-definability is not addressed.
+`image_openDisc_eq_of_quotients` takes strict monotonicity, the intermediate value property
+and a common unsigned value `α` for the difference quotients on `B_a`. It gives
+`f(𝔬(c, ρ)) = 𝔬(f(c), ρ · α)` for each open disc in `B_a`.
+`discToDiscOn_of_quotients` then gives the disc-to-disc property.
+`exists_isOPartition₁_discToDisc` uses choice to obtain an `IsOPartition₁` from these local data.
+The value group is assumed densely ordered, as in `TCVF`. `DiscToDiscDerived` supplies the local
+data and constructs a partition with a definable graph.
 -/
 
 public section
@@ -46,8 +39,8 @@ theorem abs_lt_abs_of_valuation_lt (hO : IsOrderConvex O) {x y : K}
   by_contra! hle
   exact (valuation_le_of_abs_le_abs O hO hle).not_gt h
 
-/-- The positive part of a signed value fiber is order-convex: a quotient between two positive
-elements of the same value has that value. -/
+/-- An element lying in the closed interval between two positive elements of the same value
+has that common value. In Lemma 2.41 this applies to a difference quotient in that interval. -/
 theorem valuation_eq_of_mem_Icc (hO : IsOrderConvex O) {b b' q : K} (hb : 0 < b)
     (hq : q ∈ Icc b b') (hbb' : O.valuation b = O.valuation b') :
     O.valuation q = O.valuation b := by
@@ -59,8 +52,9 @@ theorem valuation_eq_of_mem_Icc (hO : IsOrderConvex O) {b b' q : K} (hb : 0 < b)
   · exact valuation_le_of_abs_le_abs O hO
       (by rw [abs_of_pos hb, abs_of_pos (hb.trans_le hq.1)]; exact hq.1)
 
-/-- If all difference quotients of `f` on `B` lie in a positive interval `[b, b']` whose
-endpoints have the same value `α`, then `val(f(y) - f(x)) = val(y - x) · α` on `B`. -/
+/-- Each difference quotient of `f` that lies in the closed interval `[b, b']` between
+positive elements of common value `α` has value `α`. If this holds for all difference
+quotients on `B`, then `val(f(y) - f(x)) = val(y - x) · α` on `B`. -/
 theorem valuation_sub_eq_of_quotients (hO : IsOrderConvex O) {B : Set K} {f : K → K} {b b' : K}
     (hb : 0 < b) (hbb' : O.valuation b = O.valuation b')
     (hq : ∀ x ∈ B, ∀ y ∈ B, x ≠ y → (f y - f x) / (y - x) ∈ Icc b b') :

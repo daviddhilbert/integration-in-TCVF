@@ -7,15 +7,12 @@ public import Mathlib.Topology.Order.LeftRightNhds
 /-!
 # Definition 2.39 · Differentiability through the valuation
 
-Definition 2.39: `f : VF^n → VF^m` is differentiable at `a` if there is a linear map
-`λ : VF^n → VF^m` such that, for every `ε ∈ |Γ|`, if `val(b)` is sufficiently large then
-`val(f(a + b) - f(a) - λ(b)) - val(b) > ε`. The paper adds that `λ` is unique if it exists, and
-that this notion agrees with the one defined through o-minimality.
-
-In the multiplicative notation the value of a tuple is the largest value of a coordinate
-(`tupleValue`), "`val(b)` sufficiently large" reads `tupleValue b < δ` for some nonzero `δ`, and
-the inequality reads `tupleValue (f(a + b) - f(a) - λ(b)) < ε · tupleValue b`; the condition is
-asked for `b ≠ 0`, where `val(b)` is finite. Lean proves the uniqueness of `λ`
+In Definition 2.39, a linear map `λ` approximates the increment of `f` at `a` if the
+value of the remainder, relative to the value of the increment variable `b`,
+tends to zero in the multiplicative value order. The value of a tuple is the largest
+value of a coordinate (`tupleValue`). For each nonzero `ε`, the definition requires
+`tupleValue (f(a + b) - f(a) - λ(b)) < ε · tupleValue b` for nonzero `b` with
+`tupleValue b < δ` for some nonzero `δ`. Lean proves the uniqueness of `λ`
 (`HasValDerivAt.unique`) when the valuation is nontrivial, and, in one variable, that the
 condition with `λ(b) = d · b` is the convergence of the difference quotients to `d` in the order
 topology (`hasValDerivAt₁_iff_tendsto`), which is the usual derivative of o-minimal calculus.

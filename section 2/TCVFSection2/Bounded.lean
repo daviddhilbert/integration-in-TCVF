@@ -15,7 +15,8 @@ does not contain `∞`, that is, `0`.
 
 The definitions on value tuples are stated for any linearly ordered commutative group with
 zero. For a set `A ⊆ VF^n × RV_0^m × Γ_0^l` the paper applies them to
-`|A|_Γ = {(|val(a)|, |vrv(t)|, |γ|) : (a, t, γ) ∈ A}`, which is `absGamma`.
+`|A|_Γ = {(|val(a)|, |vrv(t)|, |γ|) : (a, t, γ) ∈ A}`. This set is `absGammaImage O A`, and
+`absGamma O` maps a single mixed tuple to its unsigned values.
 -/
 
 public section
@@ -30,14 +31,16 @@ section ValueBoxes
 
 variable {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀] {ι : Type*}
 
-/-- Terminology 2.30: `I` is `γ`-bounded, that is, contained in the box `[γ, ∞]^n` of the
-paper. In the multiplicative order every coordinate is at most `γ`. -/
+/-- Every coordinate of `I` is at most `γ` in the multiplicative order, the box `[γ, ∞]^n`
+of Terminology 2.30. This predicate allows `γ = 0`. The paper takes `γ ∈ |Γ|`, and
+`IsValueBounded` requires a nonzero witness `γ`. -/
 @[expose]
 def IsBoundedBy (γ : Γ₀) (I : Set (ι → Γ₀)) : Prop :=
   ∀ x ∈ I, ∀ i, x i ≤ γ
 
-/-- Terminology 2.30: `I` is doubly `γ`-bounded, that is, contained in the box `[-γ, γ]^n` of
-the paper. In the multiplicative order every coordinate lies between `γ` and `γ⁻¹`. -/
+/-- Every coordinate of `I` lies between `γ` and `γ⁻¹` in the multiplicative order, the box
+`[-γ, γ]^n` of Terminology 2.30. This predicate allows `γ = 0`. The paper takes `γ ∈ |Γ|`,
+and `IsDoublyValueBounded` requires a nonzero witness `γ`. -/
 @[expose]
 def IsDoublyBoundedBy (γ : Γ₀) (I : Set (ι → Γ₀)) : Prop :=
   ∀ x ∈ I, ∀ i, γ ≤ x i ∧ x i ≤ γ⁻¹

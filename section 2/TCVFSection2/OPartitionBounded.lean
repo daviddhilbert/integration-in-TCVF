@@ -6,8 +6,8 @@ public import TCVFSection2.OPartition
 /-!
 # Lemma 2.35 · The values of an `𝔬`-partition of a closed bounded set
 
-Lemma 2.35: if `p` is an `𝔬`-partition of `A`, every `VF`-fiber `A_t` is closed and bounded and
-`A_RV` is doubly bounded, then `p(A)` is doubly bounded.
+Lemma 2.35 bounds the radii of a definable `𝔬`-partition on both sides. Its domain has
+closed bounded field fibers over a doubly bounded set of `RV` parameters.
 
 This module proves the case without `RV`-coordinates, which carries the argument of the paper:
 

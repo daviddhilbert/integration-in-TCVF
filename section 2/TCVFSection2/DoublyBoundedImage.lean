@@ -6,9 +6,10 @@ public import Mathlib.Algebra.Order.Module.Basic
 /-!
 # Lemma 2.31 · Doubly bounded sets of values
 
-Lemma 2.31: if `U ⊆ RV^k` is doubly bounded and `f : U → RV` or `f : U → Γ` is definable, then
-`f(U)` is doubly bounded. It is proved in a canonical model of the first paper in
-`TCVFSection2.DoublyBoundedImageDerived`.
+Lemma 2.31 preserves double boundedness under definable maps from an `RV` set into `RV`
+or the signed value group. The signed conclusion concerns the double boundedness of the
+absolute values of the image (Terminology 2.30). `TCVFSection2.DoublyBoundedImageDerived`
+proves the result in a canonical model.
 
 The proof bounds values written additively, in the unsigned value group `V`, an ordered vector
 space over the field of exponents `E` (for a canonical model, `Additive O.ValueGroupˣ`; the first

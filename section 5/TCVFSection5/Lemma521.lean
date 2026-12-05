@@ -406,11 +406,13 @@ theorem lemma_5_21 {F : OrderedFieldTerms L} (Icov : CovarianceInputs (L := L) O
   exact ⟨order12,C,StandardContraction.isTwoCell_planeFiber_ofTwoHeadCellFibers
     A.graphFamily_headStart noProper (.pseudo H) (.pseudo J) cells⟩
 
-/-- **Lemma 5.21**, proper version, for a proper invariant pair whose field coordinates are bounded
-away from `0` (doubly bounded); the general proper case reduces to this one by the preparation of
-Remark 4.9, a diamond morphism (without it the statement fails: for the open unit polydisc the
-preparation puts points with leading terms `0` and `≠ 0` into one fiber,
-`StandardContraction.not_all_planeFibers_twoCell_of_zero`). -/
+/-- **Lemma 5.21**, proper version. A proper invariant pair with doubly bounded field coordinates
+admits a proper standard contraction whose terminal plane fibers are 2-cells. For a general
+proper pair, the conclusion applies to the pair obtained by the preparation of Section 4
+(Remark 4.9), which changes the source by a diamond morphism. On the original coordinates,
+`StandardContraction.not_all_planeFibers_twoCell_of_zero` shows that a plane fiber can extend
+beyond a single `RV`-polydisc. For the open unit polydisc, a single prepared fiber can come from
+points whose original leading terms in one coordinate include both `0` and a nonzero term. -/
 theorem lemma_5_21_proper (Pin : PreparationInputs S)
     {F : OrderedFieldTerms L} (Icov : CovarianceInputs (L := L) O P F)
     (charts : PositioningChartHypotheses S) (head : HeadPreparationHypotheses (L := L) O hO.out P S)

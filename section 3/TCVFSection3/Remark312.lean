@@ -11,13 +11,17 @@ Let `k > 0` and let `(U, ω)` be an object of `μΓRES[k]` whose volume form is 
 `vrv(t)` for a nonzero `t` over the base. Let `tU` be `U` with the first coordinate of its label
 multiplied by `t`. Then `(U, ω)` is isomorphic to `(tU, 1)` (`remark_3_12_isomorphic`): the
 identity of `U` has normalized Jacobian `1` and `RV`-Jacobian `t`. The carrier does not change,
-so `tU` is still an object of `RES`, now with the volume form `1`, and the class of `(U, ω)` in
-`K₊ μΓRES[k]` comes from `K₊ vΓRES[k]` (`remark_3_12_cls`).
+so `tU` is still an object of `RES`, now with the volume form `1`. In the total semiring
+`K₊ μΓRES[*]`, the class of `(U, ω)`, of degree `k`, is the image of the class of `(tU, 1)`, also
+of degree `k`, under the map `K₊ vΓRES[*] → K₊ μΓRES[*]` induced by the inclusion
+(`remark_3_12_cls`).
 
-The remark goes on to state `K₊ μΓRES[k] ≅ K₊ vΓRES[k]`. Surjectivity needs every object of
-`μΓRES[k]` to be a finite disjoint union of objects with constant volume forms whose values are
-attained over the base (`remark_3_12_surjective`, below); injectivity, and the isomorphism of the
-Grothendieck semigroups and groups, are in module `Remark312Injective`.
+The remark goes on to state `K₊ μΓRES[k] ≅ K₊ vΓRES[k]`. Every class of an object of `μΓRES[k]`
+lies in the image of `K₊ vΓRES[*]`, since such an object is a finite disjoint union of objects
+with constant volume forms whose values are attained over the base (`remark_3_12_surjective`,
+below). The bijectivity of the map of the Grothendieck semigroups of one degree `k`
+(`remark_3_12_semigroup`), and of the Grothendieck groups (`remark_3_12`), are in module
+`Remark312Injective`.
 -/
 
 public section
@@ -206,9 +210,10 @@ def volGammaRESToMuGammaRES : (volGammaRES M₀ S).Semiring →+* (muGammaRES M�
   GradedScissors.semiringMap (volGammaRES M₀ S) (muGammaRES M₀ S) (fun U => ⟨U.1, U.2.1⟩)
     id id id id id
 
-/-- **Remark 3.12**, in `K₊ μΓRES[k + 1]`: the class of an object of `RES` with the constant volume
-form `vrv(t)`, for a nonzero `t` over the base, is the image of the class of its translate in
-`K₊ vΓRES[k + 1]`. -/
+/-- **Remark 3.12**, in the total semiring `K₊ μΓRES[*]`: the class of an object of `μΓRES[k + 1]`
+with the constant volume form `vrv(t)`, for a nonzero `t` over the base, is the image of the class
+of its translate (also of degree `k + 1`) under `K₊ vΓRES[*] → K₊ μΓRES[*]`. The bijection of the
+semigroups of one degree is `remark_3_12_semigroup`. -/
 theorem remark_3_12_cls (laws : OrdinaryRVProjectionLaws M₀) (sat : RVCountableSaturation S)
     {k : ℕ} (U : MuGammaRVObject M₀ S (k + 1)) (hU : U.IsResidue) {t : RV0 O}
     (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) (hform : ∀ x, U.form x = signedLabel O hO.out t) :
@@ -394,8 +399,8 @@ theorem exists_constant_form_partition {k : ℕ} (U : MuGammaRVObject M₀ S k)
     exact hy'
 
 include separate witness in
-/-- **Remark 3.12**, surjectivity: the class of every object of `μΓRES[k + 1]` lies in the image
-of `K₊ vΓRES[*] → K₊ μΓRES[*]`. -/
+/-- **Remark 3.12**, surjectivity on classes: the class of every object of `μΓRES[k + 1]` lies in
+the image of `K₊ vΓRES[*] → K₊ μΓRES[*]`. -/
 theorem remark_3_12_surjective (laws : OrdinaryRVProjectionLaws M₀)
     (sat : RVCountableSaturation S) {k : ℕ} (U : MuGammaRVObject M₀ S (k + 1))
     (hU : U.IsResidue) :

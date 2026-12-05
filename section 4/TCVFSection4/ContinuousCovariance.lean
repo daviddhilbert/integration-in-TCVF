@@ -4,27 +4,22 @@ public import TCVFSection4.ProperCovariance
 public import TCVFSection4.Radii
 
 /-!
-# Lemma 4.5 · Continuous maps between proper invariant sets are proper covariant
+# Lemma 4.5 · Criteria for proper covariance
 
-Lemma 4.5: let `f : A → B` be a definable
-continuous surjection between proper invariant sets. If the domain of every `VF`-fiber of `f` is
-open and its range is clopen, then `f` is proper covariant (`isProperCovariant_of_continuous`).
-If `f` is a bijection, it suffices that the ranges are open (`isProperCovariant_of_bijective`).
+Both criteria use `CovarianceInputs` and require proper invariant sets `A` and `B` with
+`f '' A = B`. The source `A` and the graph of the total ambient map `f` are definable
+with ambient parameters, with `MapDefinable f` expressing the graph condition.
+Every field fiber map is continuous on its open domain.
 
-The proof follows the paper's two `𝔬`-partitions, each turned into one radius by Lemma 2.35
-(`exists_uniform_radius`):
+`isProperCovariant_of_continuous` obtains proper covariance on `A` when the fiber ranges
+are clopen. It uses `exists_uniform_radius` first to make the ranges invariant at a
+common radius, then to find a common radius for polydiscs contained in the fiber domains
+whose images each lie in one target class. The domains are closed because the open domains
+over a fixed source `RV` tuple partition its closed field fiber.
 
-* the ranges: the largest radius `β` with `𝔬(b, β) ⊆ ran(f_t)`, on the set of pairs `(b, t)` with
-  `b ∈ ran(f_t)`; its fibers are the clopen ranges, so one `β₀` makes every range
-  `β₀`-invariant (the paper bounds the radii first over `t` by Lemma 2.31 and then over `b`;
-  here both are bounded at once, since `t` is an `RV`-coordinate of this set);
-* the domains: by continuity, the largest radius `α` with `𝔬(a, α) ⊆ dom(f_t)` mapped into one
-  class of `π_{β₀}`, on the set of pairs `(a, t)` with `a ∈ dom(f_t)`; its fibers are the domains,
-  which are closed since `A_s` is closed and is the disjoint union of the open domains
-  `dom(f_{(s, s')})`. One `α₀` serves for all of them.
-
-For a bijection the ranges `ran(f_{(s, s')})`, `s` varying, partition the closed set `B_{s'}`
-into open pieces, so they are closed as well.
+`isProperCovariant_of_bijective` uses injectivity on `A` and openness of the fiber ranges.
+For a fixed target `RV` tuple, those ranges partition the corresponding closed field
+fiber of `B` into open sets, so each range is closed as well.
 -/
 
 public section
@@ -114,12 +109,15 @@ theorem mixedPred_polydisc_subset (I : CovarianceInputs (L := L) O P F)
   refine h1.forall_vf.congr fun v t => ?_
   exact ⟨fun h x hx => h x fun i => hx i, fun h x hx => h fun i => hx i⟩
 
-/-- **One radius for all fibers.** Let `C ⊆ VF^k × RV^l` be definable with closed fibers, `C_VF`
-bounded and `C_RV` doubly bounded, and let `Φ_t` be definable properties of open polydiscs of
-`VF^k` that pass to subpolydiscs and to unions of good polydiscs around a point. If around every
-point `(a, t)` of `C` some open polydisc inside `C_t` has `Φ_t`, then one radius `γ ∈ |Γ|` works
-for all points of `C`: the largest good radius is a definable `𝔬`-partition of `C`
-(`exists_definable_oPartition`), whose values Lemma 2.35 bounds away from `∞`. -/
+/-- **One radius for all fibers.** Let `C ⊆ VF^k × RV^l` have positive field arity, be definable
+with ambient parameters, and have closed field fibers, bounded `C_VF`, and doubly bounded
+`C_RV`. For each `t`, the test `Φ t` on all subsets of `VF^k` is closed under arbitrary subsets
+of good sets and under unions of good open polydiscs with a common center. On open polydiscs
+the test is definable with ambient parameters in the center, a field representative of the
+radius, and `t`. Each `(a, t) ∈ C` has a good open polydisc of nonzero radius centered at `a`,
+and every good set `D` containing `a` is contained in `C_t`. Then one nonzero radius `γ` gives
+`Φ t (𝔬(a, γ))` at every `(a, t) ∈ C`. Lemma 2.35 bounds the maximal radii supplied by
+`exists_definable_oPartition` away from `∞`. -/
 theorem exists_uniform_radius (I : CovarianceInputs (L := L) O P F)
     {k l : ℕ} [NeZero k]
     {C : Set ((Fin k → K) × (Fin l → RV0 O))} (hC : MixedPred ⊤ₛ (fun v t => (v, t) ∈ C))
@@ -318,8 +316,9 @@ theorem valueGraphDefinable_const {A : Set ((Fin n → K) × (Fin m → RV0 O))}
       exact ht
   exact (hidx.and hval).congr fun _ _ => Iff.rfl
 
-/-- **Lemma 4.5.** Let `f : A → B` be a definable surjection between proper invariant sets whose
-`VF`-fibers are continuous, with open domains and clopen ranges. Then `f` is proper covariant. -/
+/-- **Lemma 4.5.** Let `A` and `B` be proper invariant sets with `f '' A = B`. Assume `A` and
+the total ambient graph of `f` are definable with ambient parameters. If each field fiber map
+is continuous on its open domain and has clopen range, then `f` is proper covariant on `A`. -/
 theorem isProperCovariant_of_continuous (I : CovarianceInputs (L := L) O P F)
     {A : Set ((Fin n → K) × (Fin m → RV0 O))} {B : Set ((Fin n' → K) × (Fin m' → RV0 O))}
     {f : (Fin n → K) × (Fin m → RV0 O) → (Fin n' → K) × (Fin m' → RV0 O)}
@@ -461,10 +460,11 @@ theorem isProperCovariant_of_continuous (I : CovarianceInputs (L := L) O P F)
       ((forall_sameClass_iff hα₀).mp hab) j
   · exact (isInvariant_const_iff hα₀).mpr fun a ha => (hα _ _ a ha).1
 
-/-- **Lemma 4.5**, bijective case: for a definable bijection between proper invariant sets
-whose `VF`-fibers are continuous with open domains, open ranges suffice. The ranges
-`ran(f_{(s, s')})`, `s` varying, are disjoint open sets covering the closed set `B_{s'}`, so they
-are closed. -/
+/-- **Lemma 4.5**, bijective case. Let `A` and `B` be proper invariant sets with `f '' A = B`
+and `f` injective on `A`. Assume `A` and the total ambient graph of `f` are definable with
+ambient parameters. If each field fiber map is continuous on its open domain and has open
+range, then `f` is proper covariant on `A`. For fixed `s'`, the ranges `ran(f_{(s, s')})`
+partition the closed fiber `B_{s'}` into open sets and hence are closed. -/
 theorem isProperCovariant_of_bijective (I : CovarianceInputs (L := L) O P F)
     {A : Set ((Fin n → K) × (Fin m → RV0 O))} {B : Set ((Fin n' → K) × (Fin m' → RV0 O))}
     {f : (Fin n → K) × (Fin m → RV0 O) → (Fin n' → K) × (Fin m' → RV0 O)}

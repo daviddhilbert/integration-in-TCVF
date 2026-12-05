@@ -17,9 +17,11 @@ the given Euler characteristic `χ` of `|Γ|`: `𝔼_g` for the geometric one (`
 for the bounded one (`χ(0, ∞) = 0`).
 
 * `𝔼` agrees with `φ` on `K₊ μΓRES[*]` (`prop_3_23_residue`), since `μΓD⁻¹([U]) = [U] ⊗ 1`.
-* `𝔼(P) = 0` (`prop_3_23_P`): `μΓD⁻¹` sends the lift of an object of `μΓ` to `1 ⊗` its class, the
-  lifts of `K⁺ = e` and `RV°° = H ⊔ -H` are those of the point `1` and of `(0, ∞)` with both signs,
-  and `[1] = -[K⁺]` (`rcls_Tobj_add_one`); so `𝔼(P) = (p₀ + 2q₀) X`.
+* `𝔼(P) = 0` in `B / I` (`prop_3_23_P`): `μΓD⁻¹` sends the lift of an object of `μΓ` to `1 ⊗` its
+  class (`eulerRetractionSemiring_sharp`); `K⁺` and `RV°°` are the lifts of the point `1` and of
+  the value object `rvooVal` on `{α ∈ Γ : |α| < 1}`, and `[1] = -[K⁺]` (`rcls_Tobj_add_one`).
+  So before the quotient `[K⁺]`, `[1]` and `[RV°°]` go to `-p₀ X`, `p₀ X` and `-2 q₀ X`, and `P`
+  goes to `(p₀ + 2q₀) X`, the generator of `I`; its image `𝔼(P)` in `B / I` is `0`.
 * `𝔼_g(gh) = 2 p₀ X ≠ 0` and `𝔼_b(gh) = 0` for `gh = [(RV°°, 1/vrv)]`
   (`prop_3_23_gh_geometric`, `prop_3_23_gh_bounded`): `λ(gh)` is `χ(RV°°) p₀ = 2 χ(0, ∞) p₀`.
 * `𝔼` is graded (`prop_3_23_graded`): by Lemma 3.17 the class of an object of `μΓRV[k]` is a sum
@@ -90,7 +92,7 @@ variable [Field F] [LinearOrder F] [Module F (Additive O.ValueGroupˣ)]
 attribute [local instance] lambdaRingAdditiveStructure lambdaHomSignedStructure
 
 variable (O) in
-/-- The signed values of `RV°°`: unsigned value `< 1`, either sign. -/
+/-- `{α ∈ Γ : |α| < 1}`, either sign: the set of signed values of the points of `RV°°`. -/
 @[expose]
 def rvooSet : Set (Fin 1 → SignedValueGroup O) := {x | (x 0).2 < 1}
 
@@ -145,13 +147,15 @@ theorem rvooForm_inv_definable :
     change w (Fin.last 1) = (w 0)⁻¹
     exact eq_inv_of_mul_eq_one_right h2
 
-/-- The value object `(RV°°, 1)` of `μΓ[1]`: `(0, ∞)` with both signs. -/
+/-- The value object of `μΓ[1]` on `{α ∈ Γ : |α| < 1}` (in Lean's order; `(0, ∞)` with both signs
+in the paper's), with the volume form `1`. Its lift to `RV` has carrier `RV°°`. -/
 @[expose]
 def rvooVal : MuValueObject (J := JS) A 1 :=
   MuValueObject.single (rvooSet O) (rvooSet_definable hV interpret) (fun _ => 1)
     (rvooForm_one_definable hV interpret hmul)
 
-/-- The value object `(RV°°, γ ↦ γ⁻¹)` of `μΓ[1]`, whose lift is `gh`. -/
+/-- The value object of `μΓ[1]` on `{α ∈ Γ : |α| < 1}`, with the volume form `γ ↦ γ⁻¹`. Its lift
+to `RV`, with carrier `RV°°`, is `gh`. -/
 @[expose]
 def ghVal : MuValueObject (J := JS) A 1 :=
   MuValueObject.single (rvooSet O) (rvooSet_definable hV interpret) (fun x => (x.val 0)⁻¹)
@@ -162,7 +166,7 @@ theorem card_signPatterns_one : Fintype.card (Fin 1 → SignTypeˣ) = 2 := by
   rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] hO [LinearOrder F] in
-/-- `λ(RV°°, 1) = 2 q₀`. -/
+/-- `λ` of `rvooVal` is `2 q₀`. -/
 theorem lamE_rvooVal :
     (rvooVal hV interpret hmul).lamE hmul χ interpret hV = (2 : ℤ) • EulerFn.lowRay 0
         Gm.toAddSubgroup.zero_mem := by
@@ -205,7 +209,7 @@ theorem lamE_rvooVal :
     rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] hO [LinearOrder F] in
-/-- `λ(RV°°, γ ↦ γ⁻¹) = 2 χ(0, ∞) p₀`: the weight `γ⁻¹ γ` is `1`. -/
+/-- `λ` of `ghVal` is `2 χ(0, ∞) p₀`: the weight `γ⁻¹ γ` is `1`. -/
 theorem lamE_ghVal :
     (ghVal hV interpret hmul).lamE hmul χ interpret hV = (2 * χ.rayValue) • (1 : EulerFn χ hV) := by
   classical
@@ -557,7 +561,7 @@ theorem eulerRetraction_sharp {k : ℕ} {D : Set (Fin k → SignedValueGroup O)}
   unfold eulerRetraction
   rw [RingHom.comp_apply, GradedScissors.ringLift_rcls, hcls, eulerRetractionSemiring_value]
 
-/-- The lift `gh = (RV°°, 1/vrv)` of `(RV°°, γ ↦ γ⁻¹)`. -/
+/-- The lift `gh = (RV°°, 1/vrv)` of the value object `ghVal`. -/
 @[expose]
 def ghObj : MuGammaRVObject M₀ S 1 :=
   sharpObject defSharp (rvooSet_definable hV interpret) (fun x => (x.val 0)⁻¹)
@@ -589,7 +593,8 @@ include laws sat in
 omit [IsStrictOrderedModule F (Additive O.ValueGroupˣ)] [DenselyOrdered O.ValueGroupˣ]
   [Nontrivial O.ValueGroupˣ] [IsStrictOrderedRing F] [Module F (Additive (PositiveRV O))]
   [LinearOrder F] in
-/-- `RV°°` with the volume form `1` is the lift of `(RV°°, 1)`. -/
+/-- In `K μΓRV[*]`, the class of `RV°°` with the volume form `1` is that of the lift of the value
+object `rvooVal` (the two objects are isomorphic). -/
 theorem rcls_RVooObj_eq_sharp :
     (muGammaRV M₀ S).rcls (RVooObj (S := S) neg) =
       (muGammaRV M₀ S).rcls (sharpObject defSharp (rvooSet_definable hV interpret) (fun _ => 1)
@@ -638,7 +643,7 @@ theorem rcls_Tobj_eq_sharp :
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- `𝔼([K⁺]) = -p₀ X`. -/
+/-- `𝔼([K⁺])` is the image of `-p₀ X` in `B / I`. -/
 theorem eulerRetraction_Tobj :
     𝔼 ((muGammaRV M₀ S).rcls (Tobj (S := S))) =
       Ideal.Quotient.mk (retractionIdeal χ hV) (homogElt 1 one_ne_zero (-(1 : EulerFn χ hV))) := by
@@ -652,7 +657,7 @@ theorem eulerRetraction_Tobj :
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- `𝔼([RV°°]) = -2 q₀ X`. -/
+/-- `𝔼([RV°°])` is the image of `-2 q₀ X` in `B / I`. -/
 theorem eulerRetraction_RVoo :
     𝔼 ((muGammaRV M₀ S).rcls (RVooObj (S := S) neg)) =
       Ideal.Quotient.mk (retractionIdeal χ hV)
@@ -678,8 +683,8 @@ theorem eulerRetraction_one :
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- **Proposition 3.23, first property: `𝔼(P) = 0`**: `𝔼(P) = (p₀ + 2 q₀) X`, the generator of
-`I`. -/
+/-- **Proposition 3.23, first property: `𝔼(P) = 0`** in `B / I`: `𝔼(P)` is the image of
+`(p₀ + 2 q₀) X`, the generator of `I`. -/
 theorem prop_3_23_P : 𝔼 (Pclass (S := S) neg) = 0 := by
   have h1 := eulerRetraction_one hv hs powers reps interpret defSharp witness lang semi affine laws
       sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
@@ -703,7 +708,7 @@ theorem prop_3_23_P : 𝔼 (Pclass (S := S) neg) = 0 := by
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- `𝔼(gh) = -2 χ(0, ∞) p₀ X`. -/
+/-- `𝔼(gh)` is the image of `-2 χ(0, ∞) p₀ X` in `B / I`. -/
 theorem eulerRetraction_gh :
     𝔼 ((muGammaRV M₀ S).rcls (ghObj interpret defSharp hmul hV)) =
       Ideal.Quotient.mk (retractionIdeal χ hV)
@@ -718,7 +723,8 @@ theorem eulerRetraction_gh :
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
-/-- **Proposition 3.23, third property, geometric case: `𝔼_g(gh) = 2 p₀ X ≠ 0`.** -/
+/-- **Proposition 3.23, third property, geometric case: `𝔼_g(gh) = 2 p₀ X ≠ 0`** in `B / I`
+(the image of `2 p₀ X` is nonzero). -/
 theorem prop_3_23_gh_geometric (hg : χ.rayValue = -1) :
     𝔼 ((muGammaRV M₀ S).rcls (ghObj interpret defSharp hmul hV)) =
       Ideal.Quotient.mk (retractionIdeal χ hV) (homogElt 1 one_ne_zero (2 : EulerFn χ hV)) ∧

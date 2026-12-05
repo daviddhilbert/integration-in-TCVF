@@ -8,15 +8,17 @@ import TCVFSection4.LiftSemigroup
 /-!
 # Lemma 4.24 · Lifts of morphisms of `μRV[k]`
 
-For a morphism `F : U → V` of `μRV[k]` there is a lift `F♯ : μL U → μL V` of `F` (a
-morphism of `μVF[k]` whose `RV`-part is `F`) that is a composite of differentiable relatively
-unary morphisms of `μVF[k]` (`MuRVObject.lemma_4_24`; the composites are up to the congruence of
-Remark 3.5, under which a morphism defined piecewise is one morphism). If `U` and `V` have doubly
-bounded labels and coordinates, `F♯` is given on finitely many definable pieces by composites of
-differentiable diamond steps (continuous, proper covariant and relatively unary) between
-proper invariant objects
-(`MuRVObject.lemma_4_24_db`). The class versions are `MuRVObject.lpcls_lift_eq` and
-`MuRVObject.diamond_lpcls_lift_eq`.
+For a morphism `F : U → V` of `μRV[k]`, `MuRVObject.lemma_4_24` gives an essential
+`μVF[k]` morphism `Fs : μL U → μL V` and a total bijection `G` of the lifted carriers.
+The `RV`-part of `G` is `F`, and `G` agrees with `Fs` on its domain. The chain
+`MuVFObject.DiffUnaryChain` expresses `Fs` as a composite of differentiable relatively
+unary morphisms up to the congruence of Remark 3.5. For a total lift with graph definable
+over `S` on the whole source, see `MuRVObject.lemma_4_24_definable` in `LiftCompletion`.
+
+If `U` and `V` have doubly bounded labels and coordinates, `MuRVObject.lemma_4_24_db` gives
+a bijection with `RV`-part `F` that is a composite of differentiable diamond steps between
+proper invariant objects on each of finitely many definable pieces. The class versions are
+`MuRVObject.lpcls_lift_eq` and `MuRVObject.diamond_lpcls_lift_eq`.
 -/
 
 public section
@@ -208,10 +210,11 @@ private theorem diffUnaryChain_of_unaryChain {S : SortedSubstructure M₀}
   | comp _ _ hf hg => exact .comp hf hg
   | congr _ hfg hf => exact .congr hf hfg
 
-/-- **Lemma 4.24.** Every morphism `F : U → V` of `μRV[k]` has a lift `F♯ : μL U → μL V`: a
-bijection `G` between the lifted carriers whose `RV`-part is `F`, represented by a morphism of
-`μVF[k]` (equal to `G` on its domain) which is a composite of differentiable relatively unary
-morphisms of `μVF[k]`. -/
+/-- **Lemma 4.24.** For a morphism `F : U → V` of `μRV[k]` there is an essential morphism
+`Fs : μL U → μL V` whose `RV`-part agrees with `F` on its domain and which admits a
+differentiable relatively unary chain up to the congruence of Remark 3.5. There is also a
+total bijection `G` of the lifted carriers with `RV`-part `F` agreeing with `Fs` on its
+domain. The definable total lift is given by `MuRVObject.lemma_4_24_definable`. -/
 theorem MuRVObject.lemma_4_24 {S : SortedSubstructure M₀} (Idim : MuVFInputs S)
     (Pin : PreparationInputs (L := L) (P := P) S) (Lin : LiftInputs S)
     (laws : OrdinaryRVProjectionLaws M₀)

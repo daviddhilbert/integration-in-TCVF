@@ -6,24 +6,26 @@ import all Section4.ValuePullback
 import all Section4.Objects
 
 /-!
-# Notation 3.30 in `K RV^db[1]` and `K μRV^db[1]`
+# Notation 3.30 in `K RV^db[*]` and `K μRV^db[*]`, in degree one
 
 For a point `t = t_γ` of `RV` over the base with `|vrv(t)| < 1` (the paper's `|γ| > 0`, in Lean's
-orientation), `P_γ = [RV°° ∖ RV°°_{|γ|}] + [{t_γ}] - [1]`:
+orientation), `P_γ = [RV°° ∖ RV°°_{|γ|}] + [{t_γ}] - [1]`, a combination of degree-one classes:
 
-* in `K RV^db[1]` (`PgammaRV`); there `[{t}] = [1]` for every nonzero point `t` over the base,
-  since `x ↦ x / t` is a definable bijection (`rvdb_point_eq_one`), so `P_γ` is the class of the
-  annulus (`PgammaRV_eq_annulus`);
-* in `K μRV^db[1]`, with the constant `RV`-volume form `1` (`PgammaMuRV`); composing the volume
-  forms with `vrv` sends it to `P_γ` in `K μΓRV^db[1]` (`muRVdbToGamma_PgammaMuRV`).
+* in the ring `K RV^db[*]` (`PgammaRV`); there `[{t}] = [1]` for every nonzero point `t` over the
+  base, since `x ↦ x / t` is a definable bijection (`rvdb_point_eq_one`), so `P_γ` is the class
+  of the annulus (`PgammaRV_eq_annulus`);
+* in the ring `K μRV^db[*]`, with the constant `RV`-volume form `1` (`PgammaMuRV`); composing the
+  volume forms with `vrv` sends it to `P_γ` in `K μΓRV^db[*]` (`muRVdbToGamma_PgammaMuRV`).
 
-In `K μRV^db[1]` and in `K μΓRV^db[1]`, `[{t}] = [1]` exactly when `|vrv(t)| = 1`, the paper's
-`|γ| = 0` (`muRV_point_eq_one_iff`, `tpoint_eq_one_iff`). If `|γ| ≠ 0` the classes differ, by
-`tpoint_ne_one` (through `K μRV^db[*] → K μΓRV^db[*]`). If `|γ| = 0` the map `x ↦ x / t` is an
-isomorphism: a point of `RV` has `RV`-dimension `0`, as the order of `RV` is dense
-(`rvDimLT_singleton`), so the Jacobian identity is required nowhere, and the identity of total
-weights holds. This includes the points `t` of signed value `-1`, so the paper's "unless `γ = 1`"
-is "unless `|γ| = 0`".
+For every nonzero point `t` over the base, the degree-one classes `[{t}]` and `[1]` agree, in
+`K μRV^db[*]` and in `K μΓRV^db[*]`, exactly when the unsigned value `|vrv(t)|` is the identity
+`1` of `O.ValueGroupˣ`, the paper's `|γ| = 0` (`muRV_point_eq_one_iff`, `tpoint_eq_one_iff`).
+If `|γ| ≠ 0` the classes differ, by `tpoint_ne_one` (through `K μRV^db[*] → K μΓRV^db[*]`). If
+`|γ| = 0` the map `x ↦ x / t` is an isomorphism: a point of `RV` has `RV`-dimension `0`, as the
+order of `RV` is dense (`rvDimLT_singleton`), so the Jacobian identity is required nowhere, and
+the identity of total weights holds. The criterion depends only on the unsigned value, so it
+covers the points of signed value `1` and `-1` alike. On the domain `|γ| > 0` of `P_γ` the case
+`|γ| = 0` does not occur.
 -/
 
 public section
@@ -175,19 +177,21 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
 local notation "M₀" => canonicalStructure (L := J) O hO.out P
 local notation "lab" => signedLabel O hO.out
 
-/-! #### In `K RV^db[1]` -/
+/-! #### In `K RV^db[*]` -/
 
 omit [IsStrictOrderedModule F (Additive O.ValueGroupˣ)] [DenselyOrdered O.ValueGroupˣ]
   [Nontrivial O.ValueGroupˣ] [IsStrictOrderedRing F] [Module F (Additive (PositiveRV O))]
   [Field F] [LinearOrder F] [Module F (Additive O.ValueGroupˣ)] in
-/-- **`[{t}] = [1]` in `K RV^db[1]`** for every nonzero point `t` over the base. -/
+/-- **`[{t}] = [1]`** for the degree-one classes in `K RV^db[*]`, for every nonzero point `t` over
+the base. -/
 theorem rvdb_point_eq_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) :
     (rvdb M₀ S).rcls ⟨(tpointObj ht ht0).toRVObject, tpointObj_isDoublyBounded ht ht0⟩ =
       (rvdb M₀ S).rcls ⟨(oneObj (S := S)).toRVObject, oneObj_isDoublyBounded⟩ := by
   obtain ⟨e, he⟩ := exists_point_equiv ht ht0 (one_mem_base (S := S)) rv_one_ne_zero
   exact GradedScissors.rcls_eq_of_iso (C := rvdb M₀ S) (show RVDefinablyEquivalent _ _ _ _ from ⟨e, he⟩)
 
-/-- **Notation 3.30: `P_γ = [RV°° ∖ RV°°_{|γ|}] + [{t_γ}] - [1]` in `K RV^db[1]`.** -/
+/-- **Notation 3.30: `P_γ = [RV°° ∖ RV°°_{|γ|}] + [{t_γ}] - [1]`**, a degree-one element of the
+ring `K RV^db[*]`. -/
 @[expose]
 def PgammaRV {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
     (hG : Additive.ofMul (lab t).2 ∈ G) (hsmall : (lab t).2 < 1) : (rvdb M₀ S).Ring :=
@@ -199,7 +203,7 @@ def PgammaRV {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
 omit [IsStrictOrderedModule F (Additive O.ValueGroupˣ)] [DenselyOrdered O.ValueGroupˣ]
   [Nontrivial O.ValueGroupˣ] [IsStrictOrderedRing F] [Module F (Additive (PositiveRV O))]
   [LinearOrder F] in
-/-- In `K RV^db[1]`, `P_γ` is the class of the annulus `RV°° ∖ RV°°_{|γ|}`. -/
+/-- In `K RV^db[*]`, `P_γ` is the class of the annulus `RV°° ∖ RV°°_{|γ|}`. -/
 theorem PgammaRV_eq_annulus {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
     (hG : Additive.ofMul (lab t).2 ∈ G) (hsmall : (lab t).2 < 1) :
     PgammaRV interpret defSharp hmul hV ht ht0 hG hsmall =
@@ -207,7 +211,7 @@ theorem PgammaRV_eq_annulus {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 
         annulusObj_isDoublyBounded interpret defSharp hmul hV hG hsmall⟩ := by
   rw [PgammaRV, rvdb_point_eq_one ht ht0, add_sub_cancel_right]
 
-/-! #### In `K μRV^db[1]` -/
+/-! #### In `K μRV^db[*]` -/
 
 omit [IsStrictOrderedModule F (Additive O.ValueGroupˣ)] [DenselyOrdered O.ValueGroupˣ]
   [Nontrivial O.ValueGroupˣ] [IsStrictOrderedRing F] [Module F (Additive (PositiveRV O))]
@@ -221,7 +225,8 @@ theorem rcls_withUnitForm_toGamma {k : ℕ} (U : MuGammaRVObject M₀ S k) (hU :
   rw [muRVdbToGamma_rcls]
   exact congrArg (muGammaRVdb M₀ S).rcls (Subtype.ext (withUnitForm_toGamma U h))
 
-/-- **Notation 3.30: `P_γ` in `K μRV^db[1]`**, with the constant `RV`-volume form `1`. -/
+/-- **Notation 3.30: `P_γ`**, a degree-one element of the ring `K μRV^db[*]`, with the constant
+`RV`-volume form `1`. -/
 @[expose]
 def PgammaMuRV {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
     (hG : Additive.ofMul (lab t).2 ∈ G) (hsmall : (lab t).2 < 1) : (muRVdb M₀ S).Ring :=
@@ -234,7 +239,7 @@ def PgammaMuRV {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
 omit [IsStrictOrderedModule F (Additive O.ValueGroupˣ)] [DenselyOrdered O.ValueGroupˣ]
   [Nontrivial O.ValueGroupˣ] [IsStrictOrderedRing F] [Module F (Additive (PositiveRV O))]
   [LinearOrder F] in
-/-- **`K μRV^db[1] → K μΓRV^db[1]` sends `P_γ` to `P_γ`.** -/
+/-- **`K μRV^db[*] → K μΓRV^db[*]` sends `P_γ` to `P_γ`.** -/
 theorem muRVdbToGamma_PgammaMuRV {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
     (hG : Additive.ofMul (lab t).2 ∈ G) (hsmall : (lab t).2 < 1) :
     muRVdbToGamma S (PgammaMuRV interpret defSharp hmul hV ht ht0 hG hsmall) =
@@ -247,8 +252,8 @@ theorem muRVdbToGamma_PgammaMuRV {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient χ hV
       ordinary unitLine in
-/-- **`[{t_γ}] ≠ [1]` in `K μRV^db[1]` when `|γ| ≠ 0`**: their images in `K μΓRV^db[1]` differ
-(`tpoint_ne_one`). -/
+/-- **`[{t_γ}] ≠ [1]` in `K μRV^db[*]` when `|γ| ≠ 0`** (classes of degree one): their images in
+`K μΓRV^db[*]` differ (`tpoint_ne_one`). -/
 theorem muRV_point_ne_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) (h1 : (lab t).2 ≠ 1) :
     (muRVdb M₀ S).rcls ⟨RVObject.withUnitForm (tpointObj ht ht0).toRVObject,
       tpointObj_isDoublyBounded ht ht0⟩ ≠
@@ -280,8 +285,8 @@ theorem rvDimLT_point (t : RV0 O) : RVDimLT O {x : Fin 1 → RV0 O | x 0 = t} 1 
 omit [IsStrictOrderedModule F (Additive O.ValueGroupˣ)] [DenselyOrdered O.ValueGroupˣ]
   [Nontrivial O.ValueGroupˣ] [IsStrictOrderedRing F] [Module F (Additive (PositiveRV O))]
   [Field F] [LinearOrder F] [Module F (Additive O.ValueGroupˣ)] in
-/-- **`[{t}] = [1]` in `K μRV^db[1]` when `|γ| = 0`**: `x ↦ x / t` is an isomorphism, since a
-point has `RV`-dimension `0` and the total weights agree. -/
+/-- **`[{t}] = [1]` in `K μRV^db[*]` when `|γ| = 0`** (classes of degree one): `x ↦ x / t` is an
+isomorphism, since a point has `RV`-dimension `0` and the total weights agree. -/
 theorem muRV_point_eq_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) (h1 : (lab t).2 = 1) :
     (muRVdb M₀ S).rcls ⟨RVObject.withUnitForm (tpointObj ht ht0).toRVObject,
       tpointObj_isDoublyBounded ht ht0⟩ =
@@ -296,7 +301,8 @@ theorem muRV_point_eq_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient χ hV
       ordinary unitLine in
-/-- **Notation 3.30: `[{t_γ}] = [1]` in `K μRV^db[1]` exactly when `|γ| = 0`.** -/
+/-- **Notation 3.30: for the degree-one classes in `K μRV^db[*]`, `[{t_γ}] = [1]` exactly when
+`|γ| = 0`.** -/
 theorem muRV_point_eq_one_iff {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) :
     (muRVdb M₀ S).rcls ⟨RVObject.withUnitForm (tpointObj ht ht0).toRVObject,
       tpointObj_isDoublyBounded ht ht0⟩ =
@@ -307,12 +313,13 @@ theorem muRV_point_eq_one_iff {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t �
       cells smooth T separate hmul omin orient χ hV ordinary unitLine ht ht0 h1 h,
     muRV_point_eq_one ht ht0⟩
 
-/-! #### In `K μΓRV^db[1]` -/
+/-! #### In `K μΓRV^db[*]` -/
 
 omit [IsStrictOrderedModule F (Additive O.ValueGroupˣ)] [DenselyOrdered O.ValueGroupˣ]
   [Nontrivial O.ValueGroupˣ] [IsStrictOrderedRing F] [Module F (Additive (PositiveRV O))]
   [Field F] [LinearOrder F] [Module F (Additive O.ValueGroupˣ)] in
-/-- **`[{t}] = [1]` in `K μΓRV^db[1]` when `|γ| = 0`**, also for `t` of signed value `-1`. -/
+/-- **`[{t}] = [1]` in `K μΓRV^db[*]` when `|γ| = 0`** (classes of degree one), for `t` of either
+sign. -/
 theorem tpoint_eq_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) (h1 : (lab t).2 = 1) :
     (muGammaRVdb M₀ S).rcls ⟨tpointObj ht ht0, tpointObj_isDoublyBounded ht ht0⟩ =
       (muGammaRVdb M₀ S).rcls ⟨oneObj (S := S), oneObj_isDoublyBounded⟩ := by
@@ -322,7 +329,8 @@ theorem tpoint_eq_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) (h1
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient χ hV
       ordinary unitLine in
-/-- **Notation 3.30: `[{t_γ}] = [1]` in `K μΓRV^db[1]` exactly when `|γ| = 0`.** -/
+/-- **Notation 3.30: for the degree-one classes in `K μΓRV^db[*]`, `[{t_γ}] = [1]` exactly when
+`|γ| = 0`.** -/
 theorem tpoint_eq_one_iff {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) :
     (muGammaRVdb M₀ S).rcls ⟨tpointObj ht ht0, tpointObj_isDoublyBounded ht ht0⟩ =
       (muGammaRVdb M₀ S).rcls ⟨oneObj (S := S), oneObj_isDoublyBounded⟩ ↔ (lab t).2 = 1 :=

@@ -7,28 +7,29 @@ public import Section5.DefinableRelations
 /-!
 # Definitions 3.1–3.4 and Remark 3.5 · The `VF`-categories with volume forms
 
-Definition 3.1 (`RV`-fibers and `RV`-fiber dimension) and Lemma 3.2 are those of the first paper
-(`mixedRVFiberDimension`; Lemma 4.2 there, see `TCVFSection3.Cited`). The objects of `VF[k]`
-(Definition 3.3) are the first paper's `FieldObject`s: definable sets of `VF`-dimension at most
-`k` with finite `RV`-fibers; its morphisms are the definable bijections.
+`RV`-fiber dimension (Definition 3.1) and its invariance (Lemma 3.2) come from the first paper:
+`mixedRVFiberDimension`, with Lemma 3.2 recorded in `TCVFSection3.Cited`. The objects of `VF[k]`
+(Definition 3.3) are the first paper's `FieldObject`s (definable, `VF`-dimension `≤ k`, finite
+`RV`-fibers), with definable bijections as morphisms.
 
-Definition 3.4: an object of `μVF[k]` is a pair `(A, ω)` with `A ∈ VF[k]`, `A_VF ⊆ VF^k` and
-`ω : A → RV` definable. A morphism `(A, ω) → (B, σ)` is a definable *essential bijection*
-`F : A → B`: a bijection between `A` and `B` outside definable subsets of `VF`-dimension less
-than `k`, such that `ω(x) = σ(F(x)) · rv(jcb_VF F(x))` for every `x ∈ dom(F)` outside a
-definable subset of `VF`-dimension less than `k`. The category
-`μΓVF[k]` has `Γ`-volume forms `ω : A → Γ` and the condition
-`ω(x) = σ(F(x)) · vv(jcb_VF F(x))`, with `vv = vrv ∘ rv` the signed valuation.
+Definition 3.4 attaches a definable volume form to such an object, with values in `RV` for
+`μVF[k]` (`MuVFObject`) and in `Γ` for `μΓVF[k]` (`MuGammaVFObject`); the `VF`-coordinates of the
+carrier lie in `VF^k`. Morphisms (`MuVFObject.Hom`, `MuGammaVFObject.Hom`) are definable
+essential bijections (`EssentialBijection`: bijections off sets of `VF`-dimension `< k`, see
+`VFDimLT`) that transport the volume form up to the Jacobian, generically: the form at `x` equals
+the form at `F x` times `rv(jcb_VF F(x))`, respectively times its signed valuation
+(`signedValuation`, that is `vrv ∘ rv`).
 
-The Jacobian `jcb_VF F` at `x = (a, t)` is that of the `VF`-part of `F` in the variables `a`, on
-an open neighbourhood of `a` on which `F(·, t)` is defined and has constant `RV`-part (§2.3:
-the derivatives of maps between definable sets ignore the `RV`-coordinates).
+`jcb_VF F` at `(a, t)` is the Jacobian in `a` of the `VF`-part of `F(·, t)` near `a`, on a
+neighbourhood where the `RV`-part of `F` is constant (`EssentialBijection.HasVFJacobian`; as in
+§2.3, the `RV`-coordinates do not enter the derivative).
 
-Remark 3.5: two morphisms are congruent (`∼`) when they agree outside a definable subset of
-`VF`-dimension less than `k`; the classes of isomorphic objects are the same for the quotient
-category, which is all the Grothendieck semigroup uses.
+For Remark 3.5, `EssentialBijection.Congruent` relates essential bijections that agree off a set of
+`VF`-dimension `< k`; it is an equivalence relation (`TCVFSection3.Remark35`), and the quotient
+categories are groupoids with the same isomorphism classes of objects
+(`TCVFSection3.Remark35Groupoid`, under the inputs `MuVFInputs`), so the Grothendieck semigroups are unaffected.
 
-The topology of `K` is its order topology, made a local instance here.
+`K` carries its order topology, as a local instance.
 -/
 
 public section
