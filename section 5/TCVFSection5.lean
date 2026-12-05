@@ -1,6 +1,46 @@
+module
+
+public import TCVFSection5.Realization
+public import TCVFSection5.RVMorphisms
+public import TCVFSection5.Blowups
+public import TCVFSection5.RVProducts
+public import TCVFSection5.RVMorphismAlgebra
+public import TCVFSection5.BlowupCongruence
+public import TCVFSection5.JvarDefs
+public import TCVFSection5.EulerJvar
+public import TCVFSection5.JvarStrict
+public import TCVFSection5.DefinableFunctions
+public import TCVFSection5.GammaIsp
+public import TCVFSection5.SpecialBlowups
+public import TCVFSection5.LiftBlowups
+public import TCVFSection5.KernelIf
+public import TCVFSection5.KernelGenerators
+public import TCVFSection5.StandardContractions
+public import TCVFSection5.TwoCells
+public import TCVFSection5.Lemma514
+public import TCVFSection5.ContractionComparison
+public import TCVFSection5.Lemma515
+public import TCVFSection5.Lemma516
+public import TCVFSection5.TwoCellComparison
+public import TCVFSection5.Lemma521
+public import TCVFSection5.Lemma522
+public import TCVFSection5.Lemma523
+public import TCVFSection5.Corollary517
+public import TCVFSection5.Corollary517Diamond
+public import TCVFSection5.PaperContractions
+public import TCVFSection5.Lemma524
+public import TCVFSection5.Prop525Ends
+public import TCVFSection5.Prop525Converse
+public import TCVFSection5.GeneratedBaseClosure
+public import TCVFSection5.MainTheoremsAux
+public import TCVFSection5.MainTheorems
+public import TCVFSection5.IntegralsRightProduct
+public import TCVFSection5.Integrals
+public import TCVFSection5.IntegralsGamma
+
 /-!
 # Section 5 · Integration
 
 Lean formalization of Section 5 of the paper
-*Integration in power-bounded T-convex valued fields*. Nothing is formalized yet.
+*Integration in power-bounded T-convex valued fields*. See `README.md` for the coverage table.
 -/

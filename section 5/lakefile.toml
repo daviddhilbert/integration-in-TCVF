@@ -8,3 +8,6 @@ path = "../section 4"
 
 [[lean_lib]]
 name = "TCVFSection5"
+
+[leanOptions]
+autoImplicit = false
