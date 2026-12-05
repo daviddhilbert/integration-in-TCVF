@@ -49,6 +49,12 @@ first paper (with the canonical models in which its formalization derives them),
 sections, and results from the literature that the paper cites. Where a Lean statement differs
 from the paper's, the README says how.
 
+## Blueprint
+
+The blueprint follows the paper's numbering, shows the dependencies between items, and links
+the Lean declarations to their source lines. [Published blueprint](https://daviddhilbert.github.io/integration-in-TCVF/) ·
+[Build and verification instructions](blueprint/README.md)
+
 ## Licence
 
 Everything in this repository is licensed under the [Apache License 2.0](LICENSE).

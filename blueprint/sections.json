@@ -1,0 +1,30 @@
+[
+  {
+    "number": 1,
+    "title": "Introduction",
+    "label": "section:intro",
+    "intro": "The paper extends the generalized Euler characteristic of power-bounded $T$-convex valued fields to motivic integration. Definable sets carry volume forms valued in the leading-term sort $\\RV$ or the signed value group $\\Gamma$. The lift from leading-term data to valued-field data becomes invertible after a blowup quotient. The doubly bounded and proper invariant constructions give an integral that can be evaluated in $\\Z[X]$."
+  },
+  {
+    "number": 2,
+    "title": "Definability in $T$-convex valued fields",
+    "intro": "This section develops the definability tools for integration in $T$-convex valued fields. It reviews the valued-field, leading-term and value sorts and their dimensions, then studies valuative discs, fiberwise contractions, bounded images and disc partitions. The final results address continuity, differentiability and the compatibility of reduction with differential operations."
+  },
+  {
+    "number": 3,
+    "title": "Grothendieck semirings",
+    "label": "section:groth",
+    "intro": "Over a $\\VF$-generated base with nontrivial value group, this section introduces categories of definable sets carrying $\\RV$- or $\\Gamma$-valued volume forms and their Grothendieck semirings. The tensor decomposition into residue and value factors gives Euler retractions, including a doubly bounded version with values in $\\Z[X]$."
+  },
+  {
+    "number": 4,
+    "title": "Special covariant bijections",
+    "intro": "This section develops proper invariance and covariance, then uses centripetal transformations to prepare definable sets as $\\RV$-pullbacks. Lifting and Jacobian comparison yield surjective homomorphisms of Grothendieck semirings, including from doubly bounded leading-term objects to proper invariant objects and for signed-value volume forms."
+  },
+  {
+    "number": 5,
+    "title": "Integration",
+    "label": "section:int",
+    "intro": "Blowups of measured $\\RV$-objects and standard contractions of measured $\\VF$-objects identify the kernel of the lift. After quotienting by this kernel, the inverse of the lift gives the motivic integral, with ordinary, proper and signed-volume versions. The section constructs integration on definable functions, proves Fubini with the sign of the coordinate shuffle, and proves change of variables with the Jacobian weight."
+  }
+]

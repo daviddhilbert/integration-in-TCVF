@@ -3,4 +3,6 @@
 *.ilean
 .scratch/
 __pycache__/
+/blueprint/web/
+/blueprint/print/
 .DS_Store
