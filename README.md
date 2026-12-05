@@ -5,6 +5,13 @@ builds Hrushovski–Kazhdan style motivic integration with volume forms over the
 characteristic of the first paper, whose formalization is
 [generalized-Euler](https://github.com/daviddhilbert/generalized-Euler).
 
+## Paper
+
+The paper in its final form is in [`paper/`](paper): the source
+[`integration-tcvf.tex`](paper/integration-tcvf.tex) and the PDF
+[`integration-tcvf.pdf`](paper/integration-tcvf.pdf). Its numbering is the one used by the section
+READMEs and the Lean names.
+
 ## Layout
 
 There is one Lake package for each section of the paper, in Lean 4.35.0 with Mathlib.
