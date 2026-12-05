@@ -192,7 +192,6 @@ following sources. The theorems take `IntegrationBaseInputs` at the base and at 
 Run the following commands from this directory.
 
 ```sh
-. ~/Documents/math/.elan/env
 lake exe cache get
 lake build
 ```
