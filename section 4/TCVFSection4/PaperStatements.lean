@@ -821,6 +821,37 @@ theorem remark_4_12 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     (M.preparationInputs hS hSmall) dim (vfRegularity dim M.d.orderedTerms (M.smooth lit))
     A label hG
 
+/-- Remark 4.12 in field arity zero. The identity is a special covariant bijection on the
+RV-hull. The set is already an RV-pullback, and the labels are constant on its singleton
+RV-polydiscs. -/
+theorem remark_4_12_zero :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure M₀} {r : ℕ} {R : Type} [Finite R]
+      (A : Set Pts[0, r]) (label : Pts[0, r] → R → RV0 𝒪),
+      PointTestsDefinable M₀ S {q | q.1 ∈ A ∧ q.2 = label q.1} →
+      let T : Pts[0, r] → Pts[0, r] := _root_.id
+      IsPaperSpecialCovariantZero (S := S) (rvHull 𝒪 A) T ∧
+      rvHull 𝒪 (T '' A) = T '' A ∧
+      ∀ x ∈ A, ∀ y ∈ A, preparationLabel (T x) = preparationLabel (T y) →
+        label x = label y := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  intro S r R _ A label _
+  dsimp only
+  rw [image_id]
+  have hlabel : Function.Injective (preparationLabel (O := 𝒪) (F := Fin 0) (R := Fin r)) := by
+    intro x y h
+    have ht := congrArg Prod.snd h
+    exact Prod.ext (Subsingleton.elim x.1 y.1) ht
+  refine ⟨fun _ _ => rfl, le_antisymm ?_ (subset_rvHull 𝒪 A), ?_⟩
+  · rintro x ⟨y, hy, h⟩
+    exact (hlabel h) ▸ hy
+  · intro x _ y _ h
+    exact congrArg label (hlabel h)
+
 /-- Remark 4.12 in one field coordinate. A finite definable proper invariant cover
 of an RV-pullback has a common proper special covariant preparation. On the centripetal loci
 the collapse radius and resulting RV point come from the same base element. Every prepared
@@ -1293,6 +1324,44 @@ theorem lemma_4_18 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   rw [hgraph] at hp
   exact hp
 
+/-- Lemma 4.18, the ordinary part in degree zero. The identity on the form-graph hull is
+a definable special chain of length zero and is unimodular. The morphisms from the pieces
+to measured RV lifts read their output coordinates from the unchanged form-graph labels. -/
+theorem lemma_4_18_zero_ordinary (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∀ (𝒜 : MuVFObject M₀ S 0) {ι : Type} [Finite ι]
+        (D : ι → Set (SortedAssignment (CanonicalSort 𝒪) (MixedVariables 0 (Fin 𝒜.rvArity))))
+        (hD : ∀ i, SortedDefinableOver M₀ S.carrier (D i)) (hDA : ∀ i, D i ⊆ 𝒜.carrier),
+      let H := rvHull 𝒪
+        (fromSorted (IntegrationTCVF.Section4.MuVFObject.formGraphObject 𝒜).carrier)
+      let T : Pts[0, 𝒜.rvArity + 1] → Pts[0, 𝒜.rvArity + 1] := _root_.id
+      let graph := formGraph (IntegrationTCVF.Section4.MuVFObject.formExt 𝒜)
+      IsPaperSpecialCovariantZero (S := S) H T ∧
+      SpecialChain 𝒪 (Fin 0) H T ∧
+      DefinableSpecialChainOfLength 𝒪 M.d.convex 𝒫 S 0 0 H T ∧
+      IntegrationTCVF.Section4.PrepUnimodularOn S univ T ∧
+      ∀ i, ∃ (U : MuRVObject M₀ S 0)
+        (Φ : (IntegrationTCVF.Section3.MuVFObject.restrict 𝒜 (D i) (hD i) (hDA i)).Hom
+          (IntegrationTCVF.Section4.MuRVObject.lift U))
+        (g : (Fin 0 → RV0 𝒪) × (Fin (𝒜.rvArity + 1) → RV0 𝒪) → Fin U.arity → RV0 𝒪),
+        ∀ x (hx : x ∈ Φ.toEssential.domain),
+          let y := T (graph (x .vf, x .rv))
+          (Φ.toEssential.equiv ⟨x, hx⟩).val .vf = y.1 ∧
+          (Φ.toEssential.equiv ⟨x, hx⟩).val .rv = g (preparationLabel y) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall 𝒜 ι _ D hD hDA
+  exact ⟨fun _ _ => rfl, IntegrationTCVF.Section4.MuVFObject.exists_lift_pieces_hull_zero
+    M.d.orderedTerms (M.muVFInputs_of_standing lit hS hSmall)
+    (M.preparationInputs hS hSmall) 𝒜 D hD hDA⟩
+
 /-- Lemma 4.18, the proper part in degree zero. The identity on the form-graph hull
 gives doubly bounded RV-pullback images for the pieces. The induced morphisms to doubly bounded
 lifts read the RV-coordinates from the form-graph labels and preserve the diamond classes. -/
@@ -1537,9 +1606,11 @@ theorem definition_4_21 :
     exact Section4.IsPaperSpecialCovariant.exists_relativelyPaperPseudoSpecialChain
       M.d.orderedTerms hf hA
 
-/-- Lemma 4.22 for RV, measured RV and measured VF. Each morphism is a composite of
-relatively unary morphisms. The measured VF composite agrees with the given morphism
-up to the congruence of Remark 3.5, which also applies to the essential-bijection version. -/
+/-- Lemma 4.22 for RV, measured RV and measured VF. Each morphism factors into relatively
+unary morphisms. In `μVF[k]` a morphism is an essential bijection (Definition 3.4), defined
+outside definable sets of `VF`-dimension less than `k`. Composites are defined only off such
+sets. The factorization holds up to agreement off a definable set of smaller `VF`-dimension
+(`UnaryChain.congr`), which expresses equality of these morphisms as in Remark 3.5. -/
 theorem lemma_4_22 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
@@ -2408,7 +2479,7 @@ theorem remark_4_25 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
 
 /-- Remark 4.27 for `μVF^◇[k]`. Diamond morphisms are continuous proper covariant
 bijections of the carriers and have inverse diamond morphisms. The carrier maps satisfy
-the groupoid laws, and in every positive degree there is a nonidentity endomorphism. -/
+the groupoid laws, and in every degree there is a nonidentity endomorphism. -/
 theorem remark_4_27 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
@@ -2451,7 +2522,7 @@ theorem remark_4_27 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
           IntegrationTCVF.Section4.DiamondMor.comp f idB = f ∧
           IntegrationTCVF.Section4.DiamondMor.comp f g = idA ∧
           IntegrationTCVF.Section4.DiamondMor.comp g f = idB) ∧
-      (1 ≤ k → ∃ (A : MuVFObject M₀ S k)
+      (∃ (A : MuVFObject M₀ S k)
         (hA : IsProperInvariantPairOver S (fromSorted A.carrier)
           (IntegrationTCVF.Section4.MuVFObject.formExt A))
         (f : DiamondMor A A), f ≠ IntegrationTCVF.Section4.DiamondMor.id A (proper.mpr hA)) := by
@@ -2496,10 +2567,14 @@ theorem remark_4_27 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
       IntegrationTCVF.Section4.DiamondMor.comp_id hB f,
       IntegrationTCVF.Section4.DiamondMor.comp_symm I Idim hA hB f,
       IntegrationTCVF.Section4.DiamondMor.symm_comp I Idim hB f⟩
-  · intro hk
-    obtain ⟨c, hcS, hc0, hc⟩ := exists_small_base_element hS
-    obtain ⟨A, hA, f, x, hx, hne⟩ :=
-      IntegrationTCVF.Section4.exists_nontrivial_diamondHom I hk hcS hc0 hc
+  · obtain ⟨A, hA, f, x, hx, hne⟩ :
+        ∃ (A : MuVFObject M₀ S k) (_ : MuVFObject.IsProperInvariantObject A)
+          (f : DiamondHom A A), ∃ x ∈ fromSorted A.carrier, f.map x ≠ x := by
+      cases k with
+      | zero => exact IntegrationTCVF.Section4.exists_nontrivial_diamondHom_zero I
+      | succ k =>
+        obtain ⟨c, hcS, hc0, hc⟩ := exists_small_base_element hS
+        exact IntegrationTCVF.Section4.exists_nontrivial_diamondHom I (Nat.succ_pos k) hcS hc0 hc
     refine ⟨A, proper.mp hA, IntegrationTCVF.Section4.DiamondMor.mk f, fun h => ?_⟩
     have he : (IntegrationTCVF.Section4.DiamondHom.setoid A A).r f
         (IntegrationTCVF.Section4.DiamondHom.id A hA) := Quotient.exact h
@@ -2507,7 +2582,7 @@ theorem remark_4_27 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
 
 /-- Remark 4.27 for `μΓVF^◇[k]`. Diamond morphisms are continuous proper covariant
 bijections of the carriers and have inverse diamond morphisms. The carrier maps satisfy
-the groupoid laws, and in every positive degree there is a nonidentity endomorphism. -/
+the groupoid laws, and in every degree there is a nonidentity endomorphism. -/
 theorem remark_4_27_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
@@ -2550,7 +2625,7 @@ theorem remark_4_27_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
           IntegrationTCVF.Section4.GammaDiamondMor.comp f idB = f ∧
           IntegrationTCVF.Section4.GammaDiamondMor.comp f g = idA ∧
           IntegrationTCVF.Section4.GammaDiamondMor.comp g f = idB) ∧
-      (1 ≤ k → ∃ (A : MuGammaVFObject M₀ S k)
+      (∃ (A : MuGammaVFObject M₀ S k)
         (hA : IsProperInvariantGammaPairOver S (fromSorted A.carrier)
           (IntegrationTCVF.Section4.MuGammaVFObject.formExt A))
         (f : GammaDiamondMor A A),
@@ -2596,10 +2671,15 @@ theorem remark_4_27_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
       IntegrationTCVF.Section4.GammaDiamondMor.comp_id hB f,
       IntegrationTCVF.Section4.GammaDiamondMor.comp_symm I Idim hA hB f,
       IntegrationTCVF.Section4.GammaDiamondMor.symm_comp I Idim hB f⟩
-  · intro hk
-    obtain ⟨c, hcS, hc0, hc⟩ := exists_small_base_element hS
-    obtain ⟨A, hA, f, x, hx, hne⟩ :=
-      IntegrationTCVF.Section4.exists_nontrivial_gammaDiamondHom I hk hcS hc0 hc
+  · obtain ⟨A, hA, f, x, hx, hne⟩ :
+        ∃ (A : MuGammaVFObject M₀ S k) (_ : MuGammaVFObject.IsProperInvariantObject A)
+          (f : GammaDiamondHom A A), ∃ x ∈ fromSorted A.carrier, f.map x ≠ x := by
+      cases k with
+      | zero => exact IntegrationTCVF.Section4.exists_nontrivial_gammaDiamondHom_zero I
+      | succ k =>
+        obtain ⟨c, hcS, hc0, hc⟩ := exists_small_base_element hS
+        exact IntegrationTCVF.Section4.exists_nontrivial_gammaDiamondHom I
+          (Nat.succ_pos k) hcS hc0 hc
     refine ⟨A, proper.mp hA, IntegrationTCVF.Section4.GammaDiamondMor.mk f, fun h => ?_⟩
     have he : (IntegrationTCVF.Section4.GammaDiamondHom.setoid A A).r f
         (IntegrationTCVF.Section4.GammaDiamondHom.id A hA) := Quotient.exact h

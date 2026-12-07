@@ -202,4 +202,122 @@ theorem exists_nontrivial_gammaDiamondHom {F : OrderedFieldTerms L}
     ⟨t.map, GammaDiamondChain.cons hB t (GammaDiamondChain.refl B hB)⟩
   exact ⟨B, hB, f, x, hx, hne⟩
 
+private theorem exists_tag_swap_step {F : OrderedFieldTerms L}
+    (I : CovarianceInputs (L := L) O P F) {S : SortedSubstructure M₀} :
+    ∃ (A : MuVFObject M₀ S 0) (_ : MuVFObject.IsProperInvariantObject A)
+      (s : DiamondStep A A), ∃ x ∈ fromSorted A.carrier, s.map x ≠ x := by
+  classical
+  let d := rv O (-1 : K)
+  have hdS : d ∈ S.carrier .rv := by
+    let B := vfReductOfSortedSubstructure O hO.out P S
+    have h : (-1 : K) ∈ S.carrier .vf :=
+      (mem_subfieldOfFieldSubstructure F I.section2.terms B _).mp (neg_mem (one_mem _))
+    change rv O (-1 : K) ∈ S.carrier .rv
+    rw [← canonicalStructure_rvMap (L := L) O hO.out P]
+    exact S.rvMap_mem h
+  have hd : d ≠ 1 := by
+    have hn : ¬ IsPositiveRV O d := by
+      change ¬ IsPositiveRV O (rv O (-1 : K))
+      rw [isPositiveRV_rv_iff O hO.out]
+      exact not_lt.mpr (neg_nonpos.mpr zero_le_one)
+    exact fun h => hn (h.symm ▸ isPositiveRV_one O)
+  let A : Set ((Fin 0 → K) × (Fin 2 → RV0 O)) :=
+    {x | x.2 0 = 1 ∧ (x.2 1 = 1 ∨ x.2 1 = d)}
+  let tag (r : RV0 O) : Fin 2 → RV0 O := ![1, r]
+  have eqTag (t : Fin 2 → RV0 O) (r : RV0 O) : t = tag r ↔ t 0 = 1 ∧ t 1 = r := by
+    simp [funext_iff, Fin.forall_fin_two, tag]
+  let f (x : (Fin 0 → K) × (Fin 2 → RV0 O)) :=
+    (x.1, tag (if x.2 1 = 1 then d else 1))
+  have hf : LeftInvOn f f A := by
+    rintro ⟨v, t⟩ ⟨h0, h1 | h1⟩
+    · have ht := (eqTag t 1).mpr ⟨h0, h1⟩
+      subst t
+      simp [f, tag, hd]
+    · have ht := (eqTag t d).mpr ⟨h0, h1⟩
+      subst t
+      simp [f, tag, hd]
+  have hmaps : MapsTo f A A := by
+    intro x hx
+    by_cases h : x.2 1 = 1 <;> simp [A, f, tag, h]
+  have himage : f '' A = A := by
+    refine Subset.antisymm hmaps.image_subset ?_
+    exact fun x hx => ⟨f x, hmaps hx, hf hx⟩
+  have hdef : MixedPred (J := L) S (fun v t => (v, t) ∈ A) :=
+    (IntegrationTCVF.Section4.mixedPred_rv_eq_param 0 1 one_mem_base).and
+      ((IntegrationTCVF.Section4.mixedPred_rv_eq_param 1 1 one_mem_base).or
+        (IntegrationTCVF.Section4.mixedPred_rv_eq_param 1 d hdS))
+  have hgraph : MixedPred (J := L) S (I := Fin 0 ⊕ Fin 0) (R := Fin 2 ⊕ Fin 2)
+      (fun v t => f (v ∘ Sum.inl, t ∘ Sum.inl) = (v ∘ Sum.inr, t ∘ Sum.inr)) := by
+    have h₁ := IntegrationTCVF.Section4.mixedPred_rv_eq_param (S := S) (I := Fin 0 ⊕ Fin 0)
+      (.inl 1 : Fin 2 ⊕ Fin 2) 1 one_mem_base
+    have h₀ := IntegrationTCVF.Section4.mixedPred_rv_eq_param (S := S) (I := Fin 0 ⊕ Fin 0)
+      (.inr 0 : Fin 2 ⊕ Fin 2) 1 one_mem_base
+    have hneg := IntegrationTCVF.Section4.mixedPred_rv_eq_param (I := Fin 0 ⊕ Fin 0)
+      (.inr 1 : Fin 2 ⊕ Fin 2) d hdS
+    have hone := IntegrationTCVF.Section4.mixedPred_rv_eq_param (S := S) (I := Fin 0 ⊕ Fin 0)
+      (.inr 1 : Fin 2 ⊕ Fin 2) 1 one_mem_base
+    refine (h₀.and ((h₁.and hneg).or (h₁.not.and hone))).congr fun v t => ?_
+    have hv : v ∘ Sum.inl = v ∘ Sum.inr := Subsingleton.elim _ _
+    by_cases h : t (.inl 1) = 1 <;>
+      simp [h, f, Prod.ext_iff, hv, eq_comm (a := tag _), eqTag]
+  have hinv (D : Set (Fin 0 → K)) : IsInvariant O (fun _ => 1) D :=
+    IntegrationTCVF.Section4.isInvariant_iff.mpr fun a b _ => (Subsingleton.elim a b) ▸ Iff.rfl
+  have hproper : IsProperInvariant O A := by
+    refine ⟨(isBoundedVF_iff _).mpr ⟨1, one_ne_zero, fun _ _ j => j.elim0⟩,
+      (isDoublyBoundedRV_iff _).mpr ⟨1, one_ne_zero, ?_⟩, 1, one_ne_zero, fun _ => hinv _⟩
+    rintro _ ⟨x, hx, rfl⟩ j
+    have hval : unsignedValue O (x.2 j) = 1 := by
+      rcases hx with ⟨h0, h1 | h1⟩ <;> fin_cases j <;> simp [h0, h1, d, unsignedValue_rv]
+    simp [hval]
+  have hfinite (v : Fin 0 → K) : {t | (v, t) ∈ A}.Finite := by
+    apply ((Set.finite_singleton (tag d)).insert (tag 1)).subset
+    rintro t ⟨h0, h1 | h1⟩
+    · exact Or.inl ((eqTag t 1).mpr ⟨h0, h1⟩)
+    · exact Or.inr ((eqTag t d).mpr ⟨h0, h1⟩)
+  have hnz : ∀ x ∈ A, x.2 0 ≠ 0 := fun _ hx => hx.1.trans_ne rv_one_ne_zero
+  let B := IntegrationTCVF.Section4.prepFormedObject hdef hfinite 0 hnz
+  have hB := IntegrationTCVF.Section4.prepFormedObject_proper I hdef hfinite 0 hnz hproper
+  have hcov : IsProperCovariant (L := L) O P A f := by
+    have hval := IntegrationTCVF.Section4.valueGraphDefinable_const
+      (IntegrationTCVF.Section4.MixedPred.toTop hdef)
+      (IntegrationTCVF.Section4.MixedPred.toTop hgraph) 1
+    exact ⟨hproper.bounded, himage.symm ▸ hproper.bounded, hproper.doublyBounded,
+      himage.symm ▸ hproper.doublyBounded, 1, 1, hval, hval,
+      fun _ _ => ⟨one_ne_zero, one_ne_zero, fun _ _ _ _ _ j => j.elim0, hinv _, hinv _⟩⟩
+  let s : DiamondStep B B := IntegrationTCVF.Section4.diamondStepOfFieldFixed
+    (f := f) (fun _ => rfl) hf.injOn himage ((hdef.comap Sum.inl Sum.inl).and hgraph)
+    hcov (fun x hx => by
+      rw [IntegrationTCVF.Section4.prepFormedObject_formExt hdef hfinite 0 hnz hx,
+        IntegrationTCVF.Section4.prepFormedObject_formExt hdef hfinite 0 hnz (hmaps hx)]
+      exact hx.1)
+  refine ⟨B, hB, s, (0, tag 1), ?_, ?_⟩
+  · change (0, tag 1) ∈ A
+    simp [A, tag]
+  · change f (0, tag 1) ≠ (0, tag 1)
+    intro h
+    exact hd (by simpa [f, tag] using congrArg (fun x => x.2 1) h)
+
+/-- Remark 4.27 in degree zero. Swapping the nonzero tags `rv(1)` and `rv(-1)` gives a
+nonidentity endomorphism of a proper invariant object with constant RV-volume form. -/
+theorem exists_nontrivial_diamondHom_zero {F : OrderedFieldTerms L}
+    (I : CovarianceInputs (L := L) O P F) {S : SortedSubstructure M₀} :
+    ∃ (A : MuVFObject M₀ S 0) (_ : MuVFObject.IsProperInvariantObject A)
+      (f : DiamondHom A A), ∃ x ∈ fromSorted A.carrier, f.map x ≠ x := by
+  obtain ⟨A, hA, s, x, hx, hne⟩ := exists_tag_swap_step I (S := S)
+  let f : DiamondHom A A := ⟨s.map, DiamondChain.cons hA s (DiamondChain.refl A hA)⟩
+  exact ⟨A, hA, f, x, hx, hne⟩
+
+/-- Remark 4.27 in degree zero. Swapping the nonzero tags `rv(1)` and `rv(-1)` gives a
+nonidentity endomorphism of a proper invariant object with constant signed value form. -/
+theorem exists_nontrivial_gammaDiamondHom_zero {F : OrderedFieldTerms L}
+    (I : CovarianceInputs (L := L) O P F) {S : SortedSubstructure M₀} :
+    ∃ (A : MuGammaVFObject M₀ S 0) (_ : MuGammaVFObject.IsProperInvariantObject A)
+      (f : GammaDiamondHom A A), ∃ x ∈ fromSorted A.carrier, f.map x ≠ x := by
+  obtain ⟨A, hA, s, x, hx, hne⟩ := exists_tag_swap_step I (S := S)
+  let B := IntegrationTCVF.Section4.MuVFObject.toGamma A
+  have hB := IntegrationTCVF.Section4.MuVFObject.IsProperInvariantObject.toGamma I hA
+  let t : GammaDiamondStep B B := IntegrationTCVF.Section4.DiamondStep.toGamma s
+  let f : GammaDiamondHom B B := ⟨t.map, GammaDiamondChain.cons hB t (GammaDiamondChain.refl B hB)⟩
+  exact ⟨B, hB, f, x, hx, hne⟩
+
 end IntegrationTCVF.Section4
