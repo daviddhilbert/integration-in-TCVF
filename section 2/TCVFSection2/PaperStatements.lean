@@ -7,6 +7,8 @@ public import TCVFSection2.DefinableOPartition
 public import TCVFSection2.Cited
 public import TCVFSection2.FiberContinuityFixedBase
 public import TCVFSection2.SignedValueQuotient
+public import TCVFSection2.PaperStatementsCited
+public import TCVFSection2.PaperStatementsAnalysis
 
 /-!
 # The numbered statements of Section 2
@@ -26,6 +28,8 @@ open FirstOrder FirstOrder.Language Set
 open GeneralizedEuler.Section2 GeneralizedEuler.Section3 GeneralizedEuler.Section5
 
 namespace Paper
+
+set_option linter.unusedSectionVars false
 
 universe u
 

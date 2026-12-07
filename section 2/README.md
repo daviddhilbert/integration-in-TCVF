@@ -33,9 +33,54 @@ den Dries's Theorem B as `ValueGroupLiterature`. The auxiliary base supplied by
 value. It is used to derive the proof bundles via `Section2Standing.section2Inputs` and
 `Section2Standing.curveInputs`.
 
-`PaperStatements` states the numbered items in the paper's form under `Section2Standing`, in the
-namespace `IntegrationTCVF.Section2.Paper`. It covers Remark 2.16, Lemmas 2.21, 2.32, 2.33, 2.35,
-and 2.36, Corollary 2.37, and Lemma 2.38.
+`PaperStatements` (with `PaperStatementsCited` and `PaperStatementsAnalysis`, which it imports)
+states the numbered items in the paper's form under `Section2Standing`, in the namespace
+`IntegrationTCVF.Section2.Paper`. "Definable" means definable over a base of named field and `RV`
+elements, and `Γ` of the base is assumed nontrivial where the paper assumes it (from Remark 2.16
+on). The paper statements are:
+
+| Item | Paper statement |
+|---|---|
+| Notation 2.1 | `Paper.coordinateFiberEquiv` |
+| Remark 2.2 | `signedValuation`, `signedValueSignQuotientEquiv`, `nonnegSignedValueOrderIso`, `tupleSign` (module `SignedValueQuotient`) |
+| Theorem 2.3 | `Paper.theorem_2_3` |
+| Convention 2.4 | `Paper.convention_2_4` |
+| Lemma 2.6 | `Paper.lemma_2_6` |
+| Terminology 2.7 | `Paper.SortDefinable` |
+| Remark 2.8 | `Paper.remark_2_8` |
+| Lemma 2.10 | `Paper.lemma_2_10` |
+| Notation 2.13 | `Paper.signedSharp` |
+| Definition 2.14 | `Paper.IsThinAnnulus` The paper's thin annulus, with the center in the closed disc and a nonzero radius, is `Paper.IsThinAnnulus`. |
+| Remark 2.16 | `Paper.remark_2_16` |
+| Lemma 2.17 | `Paper.lemma_2_17` |
+| Corollary 2.18 | `Paper.corollary_2_18` |
+| Lemma 2.19 | `Paper.lemma_2_19` |
+| Lemma 2.20 | `Paper.lemma_2_20` |
+| Lemma 2.21 | `Paper.lemma_2_21` |
+| Terminology 2.22 | `Paper.IsFiberwiseOpen`, `Paper.IsFiberwiseContinuous` |
+| Definition 2.23 | `Paper.IsDiscToDiscOnFibers` |
+| Lemma 2.24 | `Paper.lemma_2_24` |
+| Definition 2.25 | `Paper.definition_2_25` For a definable `A`, `Paper.definition_2_25` gives the definability of `∂_RV A` and of `rv(A) ∖ ∂_RV A` over the base of `A`; for an arbitrary `A` these sets need not be definable. |
+| Lemma 2.26 | `Paper.lemma_2_26` |
+| Definition 2.27 | `Paper.definition_2_27` |
+| Lemma 2.28 | `Paper.lemma_2_28` |
+| Terminology 2.30 | `Paper.IsGammaBounded`, `Paper.IsDoublyGammaBounded`, `Paper.IsMixedGammaBounded`, `Paper.IsMixedDoublyGammaBounded` The paper's fixed-bound notions, with `γ ≠ 0`, are `Paper.IsGammaBounded`, `Paper.IsDoublyGammaBounded` and their mixed forms. |
+| Lemma 2.31 | `Paper.lemma_2_31_rv`, `Paper.lemma_2_31_signed` |
+| Lemma 2.32 | `Paper.lemma_2_32` |
+| Lemma 2.33 | `Paper.lemma_2_33` |
+| Definition 2.34 | `IsDefinableOPartition` (module `DefinableOPartition`) |
+| Lemma 2.35 | `Paper.lemma_2_35` |
+| Lemma 2.36 | `Paper.lemma_2_36` |
+| Corollary 2.37 | `Paper.corollary_2_37` |
+| Lemma 2.38 | `Paper.lemma_2_38` |
+| Lemma 2.41 | `DiscToDisc`, `OMinimalFacts`, `DiscToDiscDerived`, `DiscToDiscFixedBase`, `PaperStatementsAnalysis` | `Paper.lemma_2_41`, from `exists_fixedDef_isOPartition₁_discToDisc_of_derivative`: for a continuous injection `f` on an open set `A` whose graph is definable over a base `B` with nontrivial `Γ`, an `𝔬`-partition `p` of `A` whose graph is definable over `B` (`FixedDef`), with `f` disc-to-disc on its discs. The radius at `a` is the largest good radius, or the supremum of the good radii times the value `min(\|vrv(t₀)\|, \|vrv(t₀)\|⁻¹)` of a named `RV` element `t₀` when the supremum is not attained (`exists_fixedDef_radius_of_cut`); the good radii form a downward closed set definable over `B` (`fixedDef_goodQuotientDisc`), and `goodRadii₁_eq` gives constancy on the discs. The forms with all parameters are `exists_definable_isOPartition₁_discToDisc_of_derivative` and `exists_isOPartition₁_discToDisc_of_derivative`. The Lean hypothesis on the derivative is that every derivative that exists on `B_a ∖ {a}` has one unsigned value; constancy of the signed value of `f'` there implies it. Monotonicity and the calculus input give the mean value theorem and the intermediate value property on each side of `a` (`side_data`); continuity at `a` gives the estimates across `a` (`glue_at_point`); a difference quotient lying in the closed interval between two positive elements of the same value has that value (`valuation_eq_of_mem_Icc`, `valuation_sub_eq_of_quotients`); and `f(𝔬(c, ρ)) = 𝔬(f(c), ρ · α)` on the local discs (`image_openDisc_eq_of_quotients`). |
+| Lemma 2.42 | `AdjustC1`, `AdjustC1Derived`, `AdjustC1FixedBase`, `PaperStatementsAnalysis` | `Paper.lemma_2_42`, from `adjust_C1_of_derivative_fixedBase`: under the hypotheses of Lemma 2.41 over a base `B` with nontrivial `Γ`, finitely many pairwise disjoint open discs in `A`, each definable over `B`, and a bijection `f*` from `A` onto `f(A)` with graph definable over `B` and a continuous derivative on `A`, equal to `f` off the discs, with constant derivative on each disc, and with the signed value of `(f*)'` equal to that of `f'` wherever `f'` exists. As in the paper, the exceptional points are where `f` is not `C¹` (a finite set definable over `B`, `fixedDef_nonC1`), and the slope on the disc around `aᵢ` is the right limit of `f'` at `aᵢ` (`exists_rightDerivativeLimit_of_disc`, definable over `B` by `fixedDef_rightLimit`); its signed value is that of `f'` near `aᵢ` because the set of elements of one signed value is closed (`isClosed_signedValuation_fiber`). The forms with all parameters are `adjust_C1_of_derivative_signed` and `adjust_C1_of_derivative`; the construction is `adjust_C1` and `adjust_C1_deriv`. |
+| Lemma 2.43 | `Darboux`, `DarbouxOMinimal`, `PaperStatementsAnalysis` | `Paper.lemma_2_43` and `Paper.lemma_2_43_deriv` (`OMinimalFieldLiterature.lemma_2_43`, `OMinimalFieldLiterature.lemma_2_43_deriv`): in an o-minimal field `R`, a definable function with the Darboux property on the closed intervals of an open set `A` is continuous on `A`, and the derivative of a definable function differentiable on `A` is continuous on `A`. The structure `OMinimalFieldLiterature` holds o-minimality, definability of the order and the field operations, and two theorems of van den Dries, *Tame topology and o-minimal structures*: the monotonicity theorem (Chapter 3, (1.2)) at each end of an interval, and the extreme value theorem for definable continuous functions on closed bounded intervals (Chapter 6, §1). From them Lean derives the one-sided limits in `R ∪ {±∞}` of definable functions (`hasLimitInExtended_right`, `hasLimitInExtended_left`, with suprema from o-minimality), the extrema of `x ↦ f x - y * x` (`hasExtremeValuesOnIntervals`), and definability of the graph of `f'` (`def_deriv`). Over any ordered field, `continuousOn_of_darboux` and `continuousOn_deriv_of_darboux` (with Darboux's theorem `isDarbouxOn_orderDerivative`) give the conclusions from these properties. They concern the o-minimal field of the lemma: in the valued field language, the function equal to `x` on a proper convex valuation ring and `0` elsewhere is definable and differentiable with a derivative that skips intermediate values. |
+
+The module documentation of `PaperStatementsCited` names the declarations that encode the
+definitions and notations without a separate statement (Remark 2.5, Definition 2.15,
+Definition 2.39). Remark 2.9, Remark 2.11, Theorem 2.12, Lemma 2.29 and Lemma 2.44 have no paper
+statement yet; their rows below describe the present Lean forms.
 
 `FixedDef` (module `FixedBase`) expresses definability of a set of field tuples in the canonical
 two-sorted structure over a base of named field and RV elements. Its API covers enlargement of
@@ -137,7 +182,7 @@ declaration in any module of the package's library depends on an axiom outside
 | Lemma 2.19 | first paper `Section3.DefinablePoints`, `Section3.ImmediateDiscs`, `Section3.CanonicalDiscParameters`, `Section5.CanonicalRVValuePoints` | First paper, Lemma 3.6. For VF points over RV parameters, `vf_definable_point_mem` (`Cited.lemma_2_19_vf`) takes a mover for every point outside the base. `immediate_move_outside_small_base` supplies the movers under saturation, homogeneity and the adjunction and translate-detection hypotheses. `HasDiscParameterFieldClosure` also allows arbitrary RV names. For RV points over signed values, `canonical_elementary_extension_rv_points_over_signed_values` (`Cited.lemma_2_19`) gives two formulations using representatives in a constructed elementary extension. `canonical_rv_point_over_signed_values_of_saturation` and `canonical_rv_point_over_signed_value_parameters_of_saturation` give the respective conclusions in the supplied saturated model. |
 | Lemma 2.20 | first paper `Section3.ClosedDiscPoints`, `Section3.DefinablePoints` | First paper, Lemma 3.20. `definable_closed_disc_has_base_point` (`Cited.lemma_2_20`) gives a point of the fixed base in a closed disc definable over it, with saturation, adjunction and translate detection as inputs. `closedDisc_meets_base` is the geometric step. |
 | Lemma 2.21 | first paper `Section5.CanonicalClosedDiscPoints`, `Section3.CutDiscPoints`; `Cited`, `PaperStatements` | First paper, Corollary 3.21. `canonical_elementary_extension_disc_cut_points` (`Cited.lemma_2_21`) gives the property in a constructed elementary extension. `canonical_disc_cut_points_of_homogeneity` works in the supplied model with small immediate automorphisms and translate detection. `Cited.lemma_2_21_model` and its form under `Section2Standing`, `Paper.lemma_2_21`, give the result in the given saturated model. If a set definable over a small two-sorted base meets an open or closed disc in a nonempty proper subset, the disc contains a point of the base field. `cut_disc_meets_base` gives a geometric criterion in terms of the end-discs. |
-| Terminology 2.22, Definition 2.23 | first paper `Section3.DiscMaps`, `Section5.UnaryNormalization` | First paper, Definition 3.23. `ConcentricOn` and `DiscToDiscOn` are unary field predicates. `UnaryChartPartition.exactCharts` applies `DiscToDiscOn` to each field fiber of a piece after fixing both the source and target RV tags. |
+| Terminology 2.22, Definition 2.23 | first paper `Section3.DiscMaps`, `Section5.UnaryNormalization` | First paper, Definition 3.23. `ConcentricOn` and `DiscToDiscOn` are unary field predicates. `UnaryChartPartition.exactCharts` applies `DiscToDiscOn` to each field fiber of a piece after fixing both the source and target RV tags. The fibrewise notions of Terminology 2.22 are `Paper.IsFiberwiseOpen` and `Paper.IsFiberwiseContinuous`, and dtdp on the graph fibers of a mixed map is `Paper.IsDiscToDiscOnFibers`. |
 | Lemma 2.24 | first paper `Section3.MixedPartitions`, `Section5.CanonicalNamedDiscComparison`, `Section5.CanonicalSaturatedIntegration`, `Section5.CanonicalHollyGeometry` | First paper, Lemma 3.24. `definable_mixed_discToDisc_partition` (`Cited.lemma_2_24`) uses finite definable indices and forward and backward disc-image hypotheses to produce fixed-base pieces. `canonical_named_disc_results_of_saturation` constructs exact unary chart partitions for small bases of nontrivial value in a supplied saturated and homogeneous model. It uses `CanonicalIntegrationGeometry`, among other inputs. `canonicalIntegrationGeometry_of_holly` supplies that bundle's Holly conjunct from Proposition 7.6 and takes the other conjuncts as inputs. `canonical_elementary_extension_named_disc_results` gives the chart partitions in a constructed elementary extension. |
 | Definition 2.25 | first paper `Section3.Contraction`, `Section3.DefinableContraction` | First paper, Definition 3.25. `rvBoundary` consists of labels whose fibers meet both the set and its complement. `rvInterior` consists of labels whose fibers meet the set and lie entirely in it. `rvBoundary_eq_empty_iff` characterizes saturation by the fibers, including zero coordinates when the map takes values in `RV₀`. `blockDefinable_boundary` preserves the parameter base. |
 | Lemma 2.26 | first paper `Section3.CanonicalBoundary`, `Section2.ImmediateTranslateLift` | First paper, Lemma 3.26. `canonical_rv_boundary_dimension_lt` (`Cited.lemma_2_26`) takes induced residue definability, residue nowhere-density, and a provider of `CanonicalBoundaryExtension` for models of the sorted theory. `canonical_boundary_extension_of_interpreted_model` builds this data by recovering a canonical model. It derives the elementary comparison and adjunction data and takes quantifier elimination and translate detection as inputs. See `exists_qf_equivalent_of_proper_tconvex_inputs` and `detects_new_RV_of_tyne` for those inputs. |

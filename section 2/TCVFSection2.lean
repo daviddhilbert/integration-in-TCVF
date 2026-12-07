@@ -15,8 +15,10 @@ public import TCVFSection2.ValuativeDerivative
 public import TCVFSection2.DiscToDisc
 public import TCVFSection2.OMinimalFacts
 public import TCVFSection2.DiscToDiscDerived
+public import TCVFSection2.DiscToDiscFixedBase
 public import TCVFSection2.AdjustC1
 public import TCVFSection2.AdjustC1Derived
+public import TCVFSection2.AdjustC1FixedBase
 public import TCVFSection2.DoublyBoundedImageDerived
 public import TCVFSection2.OPartitionBoundedDerived
 public import TCVFSection2.FiberwiseBounds
