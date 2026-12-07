@@ -181,6 +181,31 @@ parameter of `|Γ|` and uses the projection formula for arbitrary fibers. The va
 assumed to define the addition, the negation and the order of `|Γ|` over the base
 (`OrderedValueData`).
 
+## Standing assumptions and literature inputs
+
+The paper works in a sufficiently saturated model of `TCVF` over a fixed small base `S`. In Lean
+the model is a canonical model `d` of the first paper with the standing hypotheses of Section 2
+(`Section2Standing d`), and the base satisfies `IsStandingBase S` (`VF`-generated with nontrivial
+`Γ(S)`) and `IsSmallBase std S` (at most `μ` elements; module `Standing`). The literature results
+used in this section that `Section2Standing` does not contain are the fields of
+`PaperLiterature d` (module `Standing`), each with its source in its docstring:
+
+- `mms44`, `mms47`, `mms412`: Macpherson–Marker–Steinhorn, Corollary 4.4, Theorems 4.7 and 4.12;
+- `omCalculus`: o-minimal generic smoothness and constant-rank fibres in models of `T`
+  (van den Dries, *Tame Topology*, Ch. 7);
+- `pureCalculus`: the one-variable calculus of definable functions in models of `T` (ibid.,
+  Ch. 3 and 7);
+- `geometry`: the first paper's `CanonicalIntegrationGeometryWithoutHolly` (the induced residue
+  structure, van den Dries 1997, Theorem A; nowhere density; `RV`-cell decomposition; smooth
+  partitions);
+- `euler`: the first paper's `CanonicalEulerGeometryLiterature` (the o-minimal Euler
+  characteristics, *Tame Topology*, Ch. 4, and van den Dries, Theorem B);
+- `hmono`: positive powers are strictly increasing;
+- `semilinear`: the value-group sets definable over a parameter subgroup `G` are semilinear over
+  `G` (van den Dries, Theorem B, with quantifier elimination for ordered vector spaces);
+- `residueCells`: o-minimal cell decomposition in models of `T` (*Tame Topology*, Ch. 3, (2.11));
+- `powerBounded`: `T` is power-bounded, a standing assumption of the paper.
+
 ## Coverage
 
 The module `PaperStatements` states every numbered item of the section, in order, in the

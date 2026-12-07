@@ -128,6 +128,7 @@ public import TCVFSection3.ResidueRingIdentities
 public import TCVFSection3.VFFilteredUnion
 public import TCVFSection3.ValueGroupoids
 public import TCVFSection3.PaperStatements
+public import TCVFSection3.Standing
 
 /-!
 # Section 3 · Grothendieck semirings
