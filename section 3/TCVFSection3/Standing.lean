@@ -67,8 +67,10 @@ set_option linter.style.haveILetI false in
 /-- **The literature used in Section 3** for a canonical model `d`, beyond the standing
 hypotheses of Section 2:
 
-* Corollary 4.4, Theorem 4.7 and Theorem 4.12 of Macpherson, Marker and Steinhorn
-  (`mms44`, `mms47`, `mms412`);
+* the literature premises of Section 2 (`lit2 : Section2Literature d`), among them Corollary 4.4
+  and Theorem 4.7 of Macpherson, Marker and Steinhorn (`PaperLiterature.mms44`,
+  `PaperLiterature.mms47`);
+* Theorem 4.12 of Macpherson, Marker and Steinhorn (`mms412`);
 * o-minimal generic smoothness and constant rank fibres, and the one-variable calculus of
   definable functions, in models of `T` (`omCalculus`, `pureCalculus`);
 * the remaining hypotheses of the first paper's main theorem: the induced residue structure,
@@ -80,11 +82,10 @@ hypotheses of Section 2:
 * cell decomposition over parameters in models of `T` (`residueCells`);
 * power-boundedness of `T` (`powerBounded`). -/
 structure PaperLiterature [T.IsUniversal] (d : CanonicalQEModel T Tv F powerGraph K) : Prop where
-  /-- Macpherson–Marker–Steinhorn, Corollary 4.4: a finite union of definable sets has the
-  largest of their dimensions. -/
-  mms44 : MMSFiniteUnionDimension.{u}
-  /-- Macpherson–Marker–Steinhorn, Theorem 4.7: definable bijections preserve dimension. -/
-  mms47 : MMSBijectionDimension.{u}
+  /-- The literature premises of Section 2 (`Section2Literature`), among them
+  Macpherson–Marker–Steinhorn, Corollary 4.4 and Theorem 4.7 (`PaperLiterature.mms44`,
+  `PaperLiterature.mms47`). -/
+  lit2 : IntegrationTCVF.Section2.Section2Literature d
   /-- Macpherson–Marker–Steinhorn, Theorem 4.12: dimension is the rank of the projections. -/
   mms412 : MMSRankDimension.{u}
   /-- O-minimal generic smoothness and constant rank fibres in models of `T` (van den Dries,
@@ -180,5 +181,19 @@ structure PaperLiterature [T.IsUniversal] (d : CanonicalQEModel T Tv F powerGrap
       d.powers.one d.powers.add d.powers.mul d.rvPowers.units
     ∃ χ : EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E),
       χ.rayValue = 0
+
+namespace PaperLiterature
+
+variable [T.IsUniversal] {d : CanonicalQEModel T Tv F powerGraph K}
+
+/-- Macpherson–Marker–Steinhorn, Corollary 4.4: a finite union of definable sets has the largest
+of their dimensions (the field of `Section2Literature`). -/
+theorem mms44 (lit : PaperLiterature d) : MMSFiniteUnionDimension.{u} := lit.lit2.mms44
+
+/-- Macpherson–Marker–Steinhorn, Theorem 4.7: definable bijections preserve dimension (the field
+of `Section2Literature`). -/
+theorem mms47 (lit : PaperLiterature d) : MMSBijectionDimension.{u} := lit.lit2.mms47
+
+end PaperLiterature
 
 end IntegrationTCVF.Section3

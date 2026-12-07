@@ -196,7 +196,10 @@ the model is a canonical model `d` of the first paper with the standing hypothes
 used in this section that `Section2Standing` does not contain are the fields of
 `PaperLiterature d` (module `Standing`), each with its source in its docstring:
 
-- `mms44`, `mms47`, `mms412`: Macpherson–Marker–Steinhorn, Corollary 4.4, Theorems 4.7 and 4.12;
+- `lit2`: the literature premises of Section 2 (`Section2Literature`), among them
+  Macpherson–Marker–Steinhorn, Corollary 4.4 and Theorem 4.7, which are available as
+  `PaperLiterature.mms44` and `PaperLiterature.mms47`;
+- `mms412`: Macpherson–Marker–Steinhorn, Theorem 4.12;
 - `omCalculus`: o-minimal generic smoothness and constant-rank fibres in models of `T`
   (van den Dries, *Tame Topology*, Ch. 7); in the residue field these are `Standing.smooth` and
   `Standing.constRank`;
