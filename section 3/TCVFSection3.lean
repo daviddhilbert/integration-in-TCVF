@@ -125,6 +125,9 @@ public import TCVFSection3.ForgetfulEuler
 public import TCVFSection3.HalfLines
 public import TCVFSection3.ResidueDegreeZero
 public import TCVFSection3.ResidueRingIdentities
+public import TCVFSection3.VFFilteredUnion
+public import TCVFSection3.ValueGroupoids
+public import TCVFSection3.PaperStatements
 
 /-!
 # Section 3 · Grothendieck semirings
