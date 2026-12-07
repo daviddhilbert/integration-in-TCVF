@@ -13,7 +13,7 @@ public import TCVFSection4.MeasuredLift
 public import TCVFSection4.PaperForms
 public import TCVFSection4.PaperProperObjects
 public import TCVFSection4.PrescribedDerivative
-public import TCVFSection4.RelativePaperSpecial
+public import TCVFSection4.RelativePaperRecoding
 public import TCVFSection4.Remark412Paper
 public import TCVFSection4.Remark49SingleRadius
 public import TCVFSection4.ValuativeComposition
@@ -1315,7 +1315,7 @@ theorem lemma_4_20 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
 /-- Definition 4.21. Descending proper special covariant lifts decompose into definable
 relatively proper special steps. In one field coordinate the decomposition also applies to
 proper special covariant maps with initial preparation and to pseudo special covariant maps. -/
-theorem definition_4_21 :
+theorem definition_4_21_exact :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
@@ -1352,6 +1352,39 @@ theorem definition_4_21 :
   · intro r r' A f hf hA
     exact Section4.IsPaperSpecialCovariant.exists_relativelyPaperPseudoSpecialChain_unary
       M.d.orderedTerms hf hA
+
+/-- Definition 4.21. Proper and pseudo special covariant bijections decompose into
+relative chains up to RV recoding. The pseudo chain starts on the regularized domain. -/
+theorem definition_4_21 :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      (∀ {n r r' : ℕ} {good : ∀ {s}, Centripetal 𝒪 n s → Set Pts[n + 1, s] → Prop}
+          {A : Set Pts[n + 1, r]} {f : Pts[n + 1, r] → Pts[n + 1, r']},
+        IsPaperProperSpecialCovariant S (@good) A f →
+        MixedPred (J := L) S (fun v t => (v, t) ∈ A) →
+        ∃ (q : ℕ) (g : Pts[n + 1, r] → Pts[n + 1, q])
+          (ρ : ((Fin (n + 1) → RV0 𝒪) × (Fin q → RV0 𝒪)) → Fin r' → RV0 𝒪),
+          IsRelativelyPaperProperSpecialChain (S := S) A g ∧
+          ∀ x ∈ A, f x = ((g x).1, ρ (polydiscRVMap 𝒪 (g x)))) ∧
+      (∀ {n r r' : ℕ} {A : Set Pts[n + 1, r]} {f : Pts[n + 1, r] → Pts[n + 1, r']},
+        IsPaperSpecialCovariant S .pseudo A f →
+        MixedPred (J := L) S (fun v t => (v, t) ∈ A) →
+        ∃ (q : ℕ) (g : Pts[n + 1, n + 1 + r] → Pts[n + 1, q])
+          (ρ : ((Fin (n + 1) → RV0 𝒪) × (Fin q → RV0 𝒪)) → Fin r' → RV0 𝒪),
+          IsRelativelyPaperPseudoSpecialChain (S := S) (Section4.regularize 𝒪 '' A) g ∧
+          ∀ x ∈ A, let y := g (Section4.regularize 𝒪 x)
+            f x = (y.1, ρ (polydiscRVMap 𝒪 y))) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  intro S _
+  exact ⟨fun hf hA =>
+    Section4.IsPaperProperSpecialCovariant.exists_relativelyPaperProperSpecialChain
+      M.d.orderedTerms hf hA, fun hf hA =>
+    Section4.IsPaperSpecialCovariant.exists_relativelyPaperPseudoSpecialChain
+      M.d.orderedTerms hf hA⟩
 
 /-- Remark 4.23. Two definable RV-discs admit a definable affine bijection whose derivative
 is the prescribed signed field element of the required value. -/

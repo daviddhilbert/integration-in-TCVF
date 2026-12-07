@@ -41,6 +41,7 @@ public import TCVFSection4.FrozenChains
 public import TCVFSection4.CenterPreparation
 public import TCVFSection4.Proposition413Core
 public import TCVFSection4.Proposition413
+public import TCVFSection4.Proposition413Paper
 public import TCVFSection4.DiamondCategories
 public import TCVFSection4.DiamondPreparation
 public import TCVFSection4.LiftRegularLocus
@@ -73,6 +74,7 @@ public import TCVFSection4.PaperSpecialPrepared
 public import TCVFSection4.PaperStatements
 public import TCVFSection4.RelativeProperSpecial
 public import TCVFSection4.RelativePaperSpecial
+public import TCVFSection4.RelativePaperRecoding
 public import TCVFSection4.Remark49SingleRadius
 public import TCVFSection4.Remark412Paper
 public import TCVFSection4.UnmeasuredFactorization
