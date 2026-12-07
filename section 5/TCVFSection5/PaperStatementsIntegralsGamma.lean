@@ -331,6 +331,87 @@ theorem theorem_5_32_gamma_diamond (M : TCVFModel T Tv F powerGraph K) :
     fun D hD hinit {_f} hf =>
       IntegrationTCVF.Section5.theorem_5_32_total_initial_gamma_diamond C.base C.fibers C.cov Γ Γfibers R D hD hinit hf⟩
 
+/-- **Theorem 5.32**. A proper finite-sum function on a projection represents the inner
+integral with sign `ε` when its chartwise class realizes the fiber contractions of a
+representative of the original function with form twisted by `ε`. -/
+@[expose] def IsFiberIntegralGammaPaperDiamond (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (hS : M.IsPaperBase S) {n : ℕ} {A : Set (Fin n → K)},
+      let C := M.context hS
+      let Γ := M.gammaLiftInputs hS
+      ∀ (_f : DefFnGammaPaperDiamond C.base C.fibers C.cov Γ A) (D : Finset (Fin n)) (_ε : ℤˣ)
+        (_g : DefFnGammaPaperDiamond C.base C.fibers C.cov Γ (projectedDomainGamma D A)),
+        Prop := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS n A C Γ f D ε g
+  let Γfibers {r : ℕ} (x : Fin r → K) := M.gammaLiftInputs (M.isPaperBase_baseAt hS x)
+  exact ∃ R : DefFnGammaDiamondRep S A,
+    Quotient.mk (gammaDiamondSetoid S A) R = DefFnGammaPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov Γ f ∧
+    IsFiberIntegralGammaDiamond C.base C.fibers C.cov Γfibers (R.signTwist ε) D
+      (DefFnGammaPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov Γ g)
+
+/-- **Theorem 5.32**. Fiber integrals of proper finite-sum functions with `Γ` forms are
+proper finite-sum functions on the projection. With the shuffle signs their iterated integrals
+equal the original integral and are independent of projection. An initial block uses sign one. -/
+theorem theorem_5_32_gamma_paper_diamond (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (hS : M.IsPaperBase S) {n : ℕ} {A : Set (Fin n → K)},
+      let C := M.context hS
+      let Γ := M.gammaLiftInputs hS
+      ∀ f : DefFnGammaPaperDiamond C.base C.fibers C.cov Γ A,
+        (∀ (D : Finset (Fin n)), D.Nonempty → MixedPred S (R := Empty) (fun v _ => v ∈ A) →
+          ∀ ε : ℤˣ, ∃ g, IsFiberIntegralGammaPaperDiamond M hS f D ε g) ∧
+        (∀ (D : Finset (Fin n)), D.Nonempty → ∀ {g},
+          IsFiberIntegralGammaPaperDiamond M hS f D (shuffleSignGamma D) g →
+          g.integral C.base C.fibers C.cov Γ = f.integral C.base C.fibers C.cov Γ) ∧
+        (∀ (D D' : Finset (Fin n)), D.Nonempty → D'.Nonempty → ∀ {g g'},
+          IsFiberIntegralGammaPaperDiamond M hS f D (shuffleSignGamma D) g →
+          IsFiberIntegralGammaPaperDiamond M hS f D' (shuffleSignGamma D') g' →
+          g.integral C.base C.fibers C.cov Γ = g'.integral C.base C.fibers C.cov Γ) ∧
+        (∀ (D : Finset (Fin n)), D.Nonempty → (∀ i ∈ D, ∀ j ∉ D, i < j) → ∀ {g},
+          IsFiberIntegralGammaPaperDiamond M hS f D 1 g → g.integral C.base C.fibers C.cov Γ = f.integral C.base C.fibers C.cov Γ) := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS n A C Γ f
+  let Γfibers {r : ℕ} (x : Fin r → K) := M.gammaLiftInputs (M.isPaperBase_baseAt hS x)
+  have total (D : Finset (Fin n)) (hD : D.Nonempty) {g}
+      (hg : IsFiberIntegralGammaPaperDiamond M hS f D (shuffleSignGamma D) g) :
+      g.integral C.base C.fibers C.cov Γ = f.integral C.base C.fibers C.cov Γ := by
+    obtain ⟨R, hR, hg⟩ := hg
+    change integralOnGammaDiamond C.base C.fibers C.cov Γ (DefFnGammaPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov Γ g) =
+      integralOnGammaDiamond C.base C.fibers C.cov Γ (DefFnGammaPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov Γ f)
+    rw [← hR]
+    exact IntegrationTCVF.Section5.theorem_5_32_total_gamma_diamond C.base C.fibers C.cov Γ Γfibers R D hD hg
+  refine ⟨?_, total, ?_, ?_⟩
+  · intro D hD hA ε
+    obtain ⟨R, hR⟩ := Quotient.exists_rep (DefFnGammaPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov Γ f)
+    obtain ⟨g, hg⟩ := IntegrationTCVF.Section5.theorem_5_32_inner_gamma_diamond C.base C.fibers C.cov Γfibers
+      hA (R.signTwist ε) D hD
+    let B := projectedDomainGamma D A
+    letI instScalarSemiring := RingCon.instSemiringQuotient (gammaIspDbRingCon S)
+    let DB := diamondGammaFunctionModule C.base C.fibers C.cov Γ B
+    letI instChartAddition := DB.addition
+    letI instChartScalars := DB.scalars
+    letI instPaperAddition := DefFnGammaPaperDiamond.addition C.base C.fibers C.cov Γ (A := B)
+    letI instPaperScalars := DefFnGammaPaperDiamond.scalars C.base C.fibers C.cov Γ (A := B)
+    let e := DefFnGammaPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov Γ (A := B)
+    refine ⟨e.symm g, R, hR, ?_⟩
+    change IsFiberIntegralGammaDiamond C.base C.fibers C.cov Γfibers (R.signTwist ε) D (e (e.symm g))
+    rwa [e.apply_symm_apply]
+  · intro D D' hD hD' g g' hg hg'
+    exact (total D hD hg).trans (total D' hD' hg').symm
+  · intro D hD hinit g hg
+    exact total D hD (by rwa [shuffleSignGamma_eq_one_of_initial hinit])
+
 /-! ### Reindexing -/
 
 /-- **Definition 5.33**. Reindexing definable functions with `Γ`-valued forms
@@ -569,5 +650,56 @@ theorem theorem_5_34_gamma_diamond (M : TCVFModel T Tv F powerGraph K) :
   let Γ := M.gammaLiftInputs hS
   exact ⟨IntegrationTCVF.Section5.jacobianPushGammaDiamond_linearEquiv C.base C.fibers C.cov Γ φ σ hσ,
     fun f => IntegrationTCVF.Section5.theorem_5_34_gamma_diamond C.base C.fibers C.cov Γ φ σ hσ f⟩
+
+/-- **Theorem 5.34**. The Jacobian pushforward is a right-linear equivalence on proper
+finite-sum functions with `Γ` forms and preserves their integrals. -/
+theorem theorem_5_34_gamma_paper_diamond (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (hS : M.IsPaperBase S) {n : ℕ} {A B : Set (Fin n → K)}
+      (φ : DefFnGammaBijection S B A) (σ : DefFnGammaWeight S B) (hσ : IsDiamondChangeGamma φ σ),
+      let C := M.context hS
+      let Γ := M.gammaLiftInputs hS
+      letI _instScalarSemiring := RingCon.instSemiringQuotient (gammaIspDbRingCon S)
+      letI _instAdditionA := DefFnGammaPaperDiamond.addition C.base C.fibers C.cov Γ (A := A)
+      letI _instScalarsA := DefFnGammaPaperDiamond.scalars C.base C.fibers C.cov Γ (A := A)
+      letI _instAdditionB := DefFnGammaPaperDiamond.addition C.base C.fibers C.cov Γ (A := B)
+      letI _instScalarsB := DefFnGammaPaperDiamond.scalars C.base C.fibers C.cov Γ (A := B)
+      ∃ e : DefFnGammaPaperDiamond C.base C.fibers C.cov Γ A ≃ₗ[(gammaIspDbRingCon S).Quotientᵐᵒᵖ]
+          DefFnGammaPaperDiamond C.base C.fibers C.cov Γ B,
+        (∀ f, DefFnGammaPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov Γ (e f) =
+          jacobianPushGammaDiamond C.base C.fibers C.cov φ σ hσ (DefFnGammaPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov Γ f)) ∧
+        ∀ f, (e f).integral C.base C.fibers C.cov Γ = f.integral C.base C.fibers C.cov Γ := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS n A B φ σ hσ
+  let C := M.context hS
+  let Γ := M.gammaLiftInputs hS
+  letI instScalarSemiring := RingCon.instSemiringQuotient (gammaIspDbRingCon S)
+  let DA := diamondGammaFunctionModule C.base C.fibers C.cov Γ A
+  let DB := diamondGammaFunctionModule C.base C.fibers C.cov Γ B
+  letI instChartAdditionA := DA.addition
+  letI instChartScalarsA := DA.scalars
+  letI instChartAdditionB := DB.addition
+  letI instChartScalarsB := DB.scalars
+  letI instAdditionA := DefFnGammaPaperDiamond.addition C.base C.fibers C.cov Γ (A := A)
+  letI instScalarsA := DefFnGammaPaperDiamond.scalars C.base C.fibers C.cov Γ (A := A)
+  letI instAdditionB := DefFnGammaPaperDiamond.addition C.base C.fibers C.cov Γ (A := B)
+  letI instScalarsB := DefFnGammaPaperDiamond.scalars C.base C.fibers C.cov Γ (A := B)
+  let eA := DefFnGammaPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov Γ (A := A)
+  let eB := DefFnGammaPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov Γ (A := B)
+  obtain ⟨⟨J, hJ⟩, hIntegral⟩ := theorem_5_34_gamma_diamond M hS φ σ hσ
+  let e := (eA.trans J).trans eB.symm
+  have hpush (f : DefFnGammaPaperDiamond C.base C.fibers C.cov Γ A) :
+      eB (e f) = jacobianPushGammaDiamond C.base C.fibers C.cov φ σ hσ (eA f) :=
+    (eB.apply_symm_apply (J (eA f))).trans (hJ (eA f))
+  refine ⟨e, hpush, fun f => ?_⟩
+  change integralOnGammaDiamond C.base C.fibers C.cov Γ (eB (e f)) =
+    integralOnGammaDiamond C.base C.fibers C.cov Γ (eA f)
+  rw [hpush]
+  exact (hIntegral (eA f)).symm
 
 end IntegrationTCVF.Section5.Paper

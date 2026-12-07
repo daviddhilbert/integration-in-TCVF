@@ -2,7 +2,7 @@ module
 
 public import TCVFSection5.Lemma521
 public import TCVFSection5.PaperContractions
-public import TCVFSection5.PaperInputsPreparation
+public import TCVFSection5.PaperIntegration
 import all TCVFSection5.Lemma521Pseudo
 import all TCVFSection5.PaperContractionsExistence
 import all TCVFSection5.PaperContractionsPreparation
@@ -329,85 +329,13 @@ private theorem markPairTags_base {J₁ J₂ I : Type} (cs₁ : List J₁) (cs�
     rintro _ ⟨i, rfl⟩
     exact ⟨pairLeadIndex cs₁ cs₂ i, congrFun (markPairTags_leads cs₁ cs₂ t) i⟩
 
-/-- The histories and their clause markers define the graph of the tag extension. -/
-private theorem markPairTags_graph {J₁ J₂ I X : Type} [Finite I]
-    (cs₁ : List J₁) (cs₂ : List J₂) (h0 : (0 : RV0 O) ∈ S.carrier .rv)
-    (h1 : rv O 1 ∈ S.carrier .rv) (h2 : rv O 2 ∈ S.carrier .rv) :
-    MixedPred S (fun (_ : X → K) (t : PairTags cs₁.length cs₂.length I ⊕
-        PairTags (markedLength cs₁) (markedLength cs₂) I → RV0 O) =>
-      markPairTags cs₁ cs₂ (t ∘ Sum.inl) = t ∘ Sum.inr) := by
-  let A := PairTags cs₁.length cs₂.length I
-  let B := PairTags (markedLength cs₁) (markedLength cs₂) I
-  have hproj : MixedPred S (fun (_ : X → K) (t : A ⊕ B → RV0 O) =>
-      ∀ i : A, t (.inl i) = t (.inr (pairLeadIndex cs₁ cs₂ i))) :=
-    MixedPred.iInter fun i => MixedPred.eq_rv (Sum.inl i : A ⊕ B) (Sum.inr (pairLeadIndex cs₁ cs₂ i))
-  have hcl₂ := hasClauses_definable (S := S) (X := X) cs₂
-    (fun i => (Sum.inr (.inl i) : A ⊕ B)) h0 h1 h2
-  have hcl₁ := hasClauses_definable (S := S) (X := X) cs₁
-    (fun i => (Sum.inr (.inr (.inl i)) : A ⊕ B)) h0 h1 h2
-  refine (hproj.and (hcl₂.and hcl₁)).congr fun _ t => ?_
-  let p : A → RV0 O := t ∘ Sum.inl
-  let q : B → RV0 O := t ∘ Sum.inr
-  change ((∀ i, p i = q (pairLeadIndex cs₁ cs₂ i)) ∧
-    hasClauses cs₂ (q ∘ Sum.inl) ∧ hasClauses cs₁ (q ∘ Sum.inr ∘ Sum.inl)) ↔
-      markPairTags cs₁ cs₂ p = q
-  constructor
-  · rintro ⟨hp,hcl₂,hcl₁⟩
-    have e₂ := (hasClauses_iff cs₂ _).1 hcl₂
-    have e₁ := (hasClauses_iff cs₁ _).1 hcl₁
-    have hp' : p = q ∘ pairLeadIndex cs₁ cs₂ := funext hp
-    rw [hp']
-    funext i
-    rcases i with i | (i | i)
-    · exact congrFun e₂ i
-    · exact congrFun e₁ i
-    · rfl
-  · intro h
-    refine ⟨fun i => ?_, ?_, ?_⟩
-    · rw [← h]
-      exact (congrFun (markPairTags_leads cs₁ cs₂ p) i).symm
-    · rw [← h, hasClauses_iff]
-      change markHistory cs₂ (markHistory cs₂ (p ∘ Sum.inl) ∘ leadIndex cs₂) =
-        markHistory cs₂ (p ∘ Sum.inl)
-      rw [markHistory_leads]
-    · rw [← h, hasClauses_iff]
-      change markHistory cs₁ (markHistory cs₁ (p ∘ Sum.inr ∘ Sum.inl) ∘ leadIndex cs₁) =
-        markHistory cs₁ (p ∘ Sum.inr ∘ Sum.inl)
-      rw [markHistory_leads]
-
-private theorem transportPlaneCells {A : Fam 2 k} {σ : Equiv.Perm (Fin 2)}
-    (C₀ C₁ : StandardContraction .pseudo A σ)
-    (extend : (Fin C₀.arity → RV0 O) → Fin C₁.arity → RV0 O)
-    (injective : Function.Injective extend)
-    (hcontract : ∀ p ∈ A.carrier, C₁.contract p = extend (C₀.contract p))
-    (hbase : ∀ s, S.adjoinRV (range (extend s)) = S.adjoinRV (range s))
-    (cells : ∀ s ∈ C₀.terminalObject.carrier, IsTwoCell (S.adjoinRV (range s)) (C₀.planeFiber s)) :
-    ∀ s ∈ C₁.terminalObject.carrier, IsTwoCell (S.adjoinRV (range s)) (C₁.planeFiber s) := by
-  intro s hs
-  rw [← C₁.contract_image] at hs
-  obtain ⟨p, hp, rfl⟩ := hs
-  rw [hcontract p hp]
-  have hf : C₁.planeFiber (extend (C₀.contract p)) = C₀.planeFiber (C₀.contract p) := by
-    ext z
-    change (∃ t, (![z.1,z.2], t) ∈ A.carrier ∧
-      C₁.contract (![z.1,z.2], t) = extend (C₀.contract p)) ↔
-      ∃ t, (![z.1,z.2], t) ∈ A.carrier ∧ C₀.contract (![z.1,z.2], t) = C₀.contract p
-    refine exists_congr fun t => and_congr_right fun ht => ?_
-    rw [hcontract _ ht]
-    exact injective.eq_iff
-  have cell := cells _ (C₀.contract_image ▸ mem_image_of_mem C₀.contract hp)
-  exact hf.symm ▸ (hbase (C₀.contract p)).symm ▸ cell
-
-/-- Certify the two preparations used for positioning and retain their plane fibers. -/
-private theorem exists_certifiedPlaneCells (head : HeadPreparationHypotheses O hO.out P S)
-    (chart : ChartsAtMixedBases S 0) (basePoint : S.carrier .vf)
-    {eps : K} (he : eps ≠ 0) (small : O.valuation eps < 1) (A₀ : Fam 2 k)
-    (start : IsRVHeadStart A₀) :
-    ∃ C : PaperStandardContraction A₀ order12,
-      ∀ s ∈ C.val.terminalObject.carrier, IsTwoCell (S.adjoinRV (range s)) (C.val.planeFiber s) := by
+/-- **Lemma 5.21**. The positioned heads can be certified with two-cell fibers over the field tail. -/
+private theorem exists_certifiedTwoCellHeads (head : HeadPreparationHypotheses O hO.out P S)
+    (chart : ChartsAtMixedBases S n) (basePoint : S.carrier .vf)
+    {eps : K} (he : eps ≠ 0) (small : O.valuation eps < 1) (A : Fam (n + 2) k) :
+    ∃ (H : PseudoContractionHead A) (J : PseudoContractionHead H.toTagged.target),
+      TwoHeadCellFibers H.toTagged.liftPoint J.toTagged.liftPoint := by
   classical
-  let n := 0
-  let A : Fam (n + 2) k := A₀.permuteVF order12
   -- Record the original leading term before choosing the first list of centers.
   let initial (a : SortedAssignment Z (MixedVariables (n + 2) A.tags)) (_ : Fin 1) :=
     rv O (a .vf 0)
@@ -555,62 +483,62 @@ private theorem exists_certifiedPlaneCells (head : HeadPreparationHypotheses O h
     exact and_congr_left' (J.constant b x y (t ∘ projectH) eq)
   let Jm := markPrescribedHead head Hm.toTagged.target center₂ cs₂ graph₂ secondStable
     (fun _ => rfl) (centerValues_mem head terms₂)
-  let noProper : SpecialKind.pseudo = .proper → IsProperInvariant O A₀.carrier := fun e => by cases e
-  let C₀ : StandardContraction .pseudo A₀ order12 :=
-    StandardContraction.ofTwoHeads start noProper (.pseudo H.toTagged) (.pseudo J.toTagged)
-  let C₁ : PaperStandardContraction A₀ order12 :=
-    PaperStandardContraction.ofRun start (.next Hm (.next Jm (.done Jm.toTagged.target)))
-  let e₀ : Fin C₀.arity ≃ PairTags cs₁.length cs₂.length A.tags := C₀.tags
-  let e₁ : Fin C₁.val.arity ≃ PairTags (markedLength cs₁) (markedLength cs₂) A.tags := C₁.val.tags
-  let extend (s : Fin C₀.arity → RV0 O) := markPairTags cs₁ cs₂ (s ∘ e₀.symm) ∘ e₁
-  let read (s : Fin C₁.val.arity → RV0 O) := s ∘ e₁.symm ∘ pairLeadIndex cs₁ cs₂ ∘ e₀
-  have left : Function.LeftInverse read extend := by
-    intro s
-    funext i
-    change markPairTags cs₁ cs₂ (s ∘ e₀.symm)
-      (e₁ (e₁.symm (pairLeadIndex cs₁ cs₂ (e₀ i)))) = s i
-    rw [e₁.apply_symm_apply]
-    exact (congrFun (markPairTags_leads cs₁ cs₂ (s ∘ e₀.symm)) (e₀ i)).trans
-      (congrArg s (e₀.symm_apply_apply i))
-  obtain ⟨_, h0, h1, h2⟩ := simultaneous_constants head.fieldTerms head.minusOne
-    head.minusOne_realizes head.fieldTerms_realize (S := S)
-  let instFiniteTags : Finite A.tags := A.finiteTags
-  have _extendGraph : MixedPred S (fun (_ : Empty → K)
-      (t : Fin C₀.arity ⊕ Fin C₁.val.arity → RV0 O) =>
-        extend (t ∘ Sum.inl) = t ∘ Sum.inr) := by
-    refine ((markPairTags_graph (I := A.tags) (X := Empty) cs₁ cs₂ h0 h1 h2).comap
-      id (Sum.map e₀.symm e₁.symm)).congr fun _ t => ?_
-    let old := t ∘ Sum.inl ∘ e₀.symm
-    let new := t ∘ Sum.inr
-    change markPairTags cs₁ cs₂ old = new ∘ e₁.symm ↔
-      markPairTags cs₁ cs₂ old ∘ e₁ = new
-    exact ⟨fun h => funext fun i => (congrFun h (e₁ i)).trans
-      (congrArg new (e₁.symm_apply_apply i)), fun h => funext fun i =>
-        (congrArg (markPairTags cs₁ cs₂ old) (e₁.apply_symm_apply i)).symm.trans
-          (congrFun h (e₁.symm i))⟩
-  have base (s : Fin C₀.arity → RV0 O) :
-      S.adjoinRV (range (extend s)) = S.adjoinRV (range s) := by
-    unfold extend
-    rw [e₁.surjective.range_comp, markPairTags_base cs₁ cs₂ h1 h2, e₀.symm.surjective.range_comp]
-  have marked (p : Pt 2 A₀.tags) : C₁.val.contract p = extend (C₀.contract p) := by
-    let input : Pt 2 A.tags := (p.1 ∘ order12, p.2)
-    let old : PairTags cs₁.length cs₂.length A.tags → RV0 O :=
-      (consLift H.toTagged.liftPoint (consLift J.toTagged.liftPoint id) input).2
-    have unnumber : old ∘ e₀ ∘ e₀.symm = old :=
-      funext fun i => congrArg old (e₀.apply_symm_apply i)
-    change (consLift Hm.toTagged.liftPoint (consLift Jm.toTagged.liftPoint id) input).2 ∘ e₁ =
-      markPairTags cs₁ cs₂ (old ∘ e₀ ∘ e₀.symm) ∘ e₁
-    rw [unnumber]
-    simp only [old, consLift, contractHead, TaggedHeadContractionData.liftPoint, Fin.cons_comp_succ,
-      Fin.cons_zero, id_eq, Hm, Jm, markPrescribedHead, markedPreparation, UnaryPreparation.map,
+  let oldMap := contractHead J.toTagged.liftPoint ∘ contractHead H.toTagged.liftPoint
+  let newMap := contractHead Jm.toTagged.liftPoint ∘ contractHead Hm.toTagged.liftPoint
+  let extend (q : Pt n J.toTagged.target.tags) : Pt n Jm.toTagged.target.tags :=
+    (q.1, markPairTags cs₁ cs₂ q.2)
+  have extend_injective : Function.Injective extend := by
+    intro q r h
+    refine Prod.ext (congrArg (fun p : Pt n Jm.toTagged.target.tags => p.1) h) ?_
+    have ht := congrArg (fun p : Pt n Jm.toTagged.target.tags =>
+      p.2 ∘ pairLeadIndex cs₁ cs₂) h
+    change markPairTags cs₁ cs₂ q.2 ∘ pairLeadIndex cs₁ cs₂ =
+      markPairTags cs₁ cs₂ r.2 ∘ pairLeadIndex cs₁ cs₂ at ht
+    exact (markPairTags_leads cs₁ cs₂ q.2).symm.trans (ht.trans (markPairTags_leads cs₁ cs₂ r.2))
+  have marked (p : Pt (n + 2) A.tags) : newMap p = extend (oldMap p) := by
+    refine Prod.ext rfl ?_
+    simp only [newMap, oldMap, extend, Function.comp_apply, contractHead,
+      TaggedHeadContractionData.liftPoint, Fin.cons_comp_succ,
+      Hm, Jm, markPrescribedHead, markedPreparation, UnaryPreparation.map,
       markLabels, encode_decode_history]
     rfl
-  exact ⟨C₁, transportPlaneCells C₀ C₁.val extend left.injective (fun p _ => marked p) base
-    (StandardContraction.isTwoCell_planeFiber_ofTwoHeadCellFibers start noProper
-      (.pseudo H.toTagged) (.pseudo J.toTagged) (twoHeadCellFibers_of_positioning head H J geom))⟩
+  have oldImage : oldMap '' A.carrier = J.toTagged.target.carrier :=
+    (Set.image_comp _ _ _).trans
+      ((congrArg (Set.image (contractHead J.toTagged.liftPoint))
+        (ContractionHead.pseudo H.toTagged).image_contractHead.2).trans
+        (ContractionHead.pseudo J.toTagged).image_contractHead.2)
+  have newImage : newMap '' A.carrier = Jm.toTagged.target.carrier :=
+    (Set.image_comp _ _ _).trans
+      ((congrArg (Set.image (contractHead Jm.toTagged.liftPoint))
+        (ContractionHead.pseudo Hm.toTagged).image_contractHead.2).trans
+        (ContractionHead.pseudo Jm.toTagged).image_contractHead.2)
+  obtain ⟨_, _, h1, h2⟩ := simultaneous_constants head.fieldTerms head.minusOne
+    head.minusOne_realizes head.fieldTerms_realize (S := S)
+  refine ⟨Hm, Jm, fun q hq => ?_⟩
+  obtain ⟨p, hp, rfl⟩ := newImage.symm ▸ hq
+  change ∃ cell old, IsTwoCell (((M₀).termGenerated
+      (centerAssignment O hO.out P S (newMap p).1)).adjoinRV (range (newMap p).2)) cell ∧
+      A.carrier ∩ newMap ⁻¹' {newMap p} =
+        (fun z : K × K => (Fin.cons z.1 (Fin.cons z.2 (newMap p).1), old)) '' cell
+  rw [marked]
+  obtain ⟨cell, old, hc, hf⟩ :=
+    twoHeadCellFibers_of_positioning head H J geom (oldMap p) (oldImage ▸ mem_image_of_mem _ hp)
+  let B := (M₀).termGenerated (centerAssignment O hO.out P S (oldMap p).1)
+  have hbase : B.adjoinRV (range (extend (oldMap p)).2) =
+      B.adjoinRV (range (oldMap p).2) :=
+    markPairTags_base cs₁ cs₂ (S := B)
+      ⟨SortedTerm.var (.inl ⟨_, h1⟩), rfl⟩
+      ⟨SortedTerm.var (.inl ⟨_, h2⟩), rfl⟩ _
+  refine ⟨cell, old, hbase.symm ▸ hc, ?_⟩
+  change A.carrier ∩ oldMap ⁻¹' {oldMap p} = _ at hf
+  change A.carrier ∩ newMap ⁻¹' {extend (oldMap p)} = _
+  rw [← hf]
+  ext r
+  simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff, marked,
+    extend_injective.eq_iff]
 
-/-- A pseudo standard contraction with special covariant chains on its unary fibers and
-two-cells as its terminal plane fibers. -/
+/-- **Lemma 5.21**. A pseudo standard contraction with special covariant chains on its
+unary fibers and two-cells as its terminal plane fibers. -/
 theorem ContractionPair.lemma_5_21_paper {m : ℕ} {F : OrderedFieldTerms L}
     (Icov : CovarianceInputs (L := L) O P F)
     (head : HeadPreparationHypotheses (L := L) O hO.out P S)
@@ -622,9 +550,78 @@ theorem ContractionPair.lemma_5_21_paper {m : ℕ} {F : OrderedFieldTerms L}
   have base : head.minusOne.realize (Empty.elim : Empty → K) ∈
       vfReductOfSortedSubstructure O hO.out P S :=
     FirstOrder.Language.Term.realize_mem _ _ (fun i => i.elim)
-  obtain ⟨C, cells⟩ := exists_certifiedPlaneCells head chart ⟨_, base⟩ he small
-    A.graphFamily A.graphFamily_headStart
-  exact ⟨order12, C, cells⟩
+  obtain ⟨H, J, cells⟩ := exists_certifiedTwoCellHeads head chart ⟨_, base⟩ he small
+    (A.graphFamily.permuteVF order12)
+  refine ⟨order12, PaperStandardContraction.ofRun A.graphFamily_headStart
+    (.next H (.next J (.done J.toTagged.target))), ?_⟩
+  exact StandardContraction.isTwoCell_planeFiber_ofTwoHeadCellFibers
+    (kind := .pseudo) A.graphFamily_headStart (fun h => nomatch h) (.pseudo H.toTagged) (.pseudo J.toTagged) cells
+
+/-- **Remark after Lemma 5.21**. Two consecutive certified heads at the indicated stage
+have two-cell fibers with the complementary field tuple and accumulated tags fixed. -/
+inductive PaperContractionRun.HasTwoCellFibersAt :
+    ℕ → {v k d : ℕ} → {A : Fam v k} → {T : Fam 0 d} →
+      {f : Pt v A.tags → Pt v T.tags} → PaperContractionRun A T f → Prop
+  | here {n k d : ℕ} {A : Fam (n + 2) k} {T : Fam 0 d}
+      (first : PseudoContractionHead A) (second : PseudoContractionHead first.toTagged.target)
+      (cells : TwoHeadCellFibers first.toTagged.liftPoint second.toTagged.liftPoint)
+      {h : Pt n second.toTagged.target.tags → Pt n T.tags}
+      (tail : PaperContractionRun second.toTagged.target T h) :
+      HasTwoCellFibersAt 0 (.next first (.next second tail))
+  | next {j v k d : ℕ} {A : Fam (v + 1) k} {T : Fam 0 d}
+      (head : PseudoContractionHead A)
+      {g : Pt v head.toTagged.target.tags → Pt v T.tags}
+      {tail : PaperContractionRun head.toTagged.target T g}
+      (cells : HasTwoCellFibersAt j tail) : HasTwoCellFibersAt (j + 1) (.next head tail)
+
+private theorem PaperContractionRun.HasTwoCellFibersAt.toTwoCellFiberRun
+    {j v k d : ℕ} {A : Fam v k} {T : Fam 0 d} {f : Pt v A.tags → Pt v T.tags}
+    {run : PaperContractionRun A T f} (cells : run.HasTwoCellFibersAt j) :
+    TwoCellFiberRun .pseudo j A T f := by
+  induction cells with
+  | here first second cells tail => exact .here (.pseudo first.toTagged) (.pseudo second.toTagged) cells tail.toRun
+  | next head _ ih => exact .next (.pseudo head.toTagged) ih
+
+/-- **Remark after Lemma 5.21**. A pseudo standard contraction with certified heads can
+have two-cell fibers at any designated consecutive pair of heads. -/
+private theorem exists_certifiedTwoCellFiberRun {m : ℕ} {F : OrderedFieldTerms L}
+    (Icov : CovarianceInputs (L := L) O P F)
+    (head : HeadPreparationHypotheses (L := L) O hO.out P S)
+    (chart : ChartsAtMixedBases S n) (before : ℕ) (A : ContractionPair S (n + 2 + before) m 0) :
+    ∃ (σ : Equiv.Perm (Fin (n + 2 + before))) (C : PaperStandardContraction A.graphFamily σ),
+      C.property.run.HasTwoCellFibersAt before := by
+  let instTopology := Preorder.topology K
+  obtain ⟨eps, he, small⟩ := Icov.section2.nontrivial
+  have base : head.minusOne.realize (Empty.elim : Empty → K) ∈
+      vfReductOfSortedSubstructure O hO.out P S :=
+    FirstOrder.Language.Term.realize_mem _ _ (fun i => i.elim)
+  have build (j : ℕ) {k' : ℕ} (X : Fam (n + 2 + j) k') :
+      ∃ (d : ℕ) (T : Fam 0 d) (f : Pt (n + 2 + j) X.tags → Pt (n + 2 + j) T.tags)
+        (run : PaperContractionRun X T f), run.HasTwoCellFibersAt j := by
+    induction j generalizing k' with
+    | zero =>
+      obtain ⟨H, J, cells⟩ := exists_certifiedTwoCellHeads head chart ⟨_, base⟩ he small X
+      obtain ⟨T, f, tail⟩ := PaperContractionRun.exists_run head J.toTagged.target
+      exact ⟨_, T, _, .next H (.next J tail), .here H J cells tail⟩
+    | succ j ih =>
+      obtain ⟨H⟩ := PseudoContractionHead.exists_of_preparation head X
+      obtain ⟨d, T, g, tail, cells⟩ := ih H.toTagged.target
+      exact ⟨d, T, _, .next H tail, .next H cells⟩
+  let σ : Equiv.Perm (Fin (n + 2 + before)) := Equiv.refl _
+  obtain ⟨d, T, f, run, cells⟩ := build before (A.graphFamily.permuteVF σ)
+  obtain rfl : 0 + (n + 2 + before) = d := run.toRun.selected_count
+  exact ⟨σ, PaperStandardContraction.ofRun A.graphFamily_headStart run, cells⟩
+
+/-- **Remark after Lemma 5.21**. The fiberwise two-cell run is realized by a pseudo
+standard contraction with certified heads. -/
+theorem ContractionPair.remark_5_21_paper {m : ℕ} {F : OrderedFieldTerms L}
+    (Icov : CovarianceInputs (L := L) O P F)
+    (head : HeadPreparationHypotheses (L := L) O hO.out P S)
+    (chart : ChartsAtMixedBases S n) (before : ℕ) (A : ContractionPair S (n + 2 + before) m 0) :
+    ∃ (σ : Equiv.Perm (Fin (n + 2 + before))) (C : PaperStandardContraction A.graphFamily σ),
+      TwoCellFiberRun .pseudo before (A.graphFamily.permuteVF σ) C.val.terminal C.val.lift := by
+  obtain ⟨σ, C, cells⟩ := exists_certifiedTwoCellFiberRun Icov head chart before A
+  exact ⟨σ, C, cells.toTwoCellFiberRun⟩
 
 end IntegrationTCVF.Section5
 
@@ -666,5 +663,57 @@ theorem TCVFModel.lemma_5_21_paper (M : TCVFModel T Tv F powerGraph K) :
     ⟨t, ht, f, hf, prep.sat, prep.immediate⟩
   exact ContractionPair.lemma_5_21_paper M.toPaperModel.covarianceInputs head
     (M.chartsAtMixedBases hS 0) A
+
+/-- **Remark after Lemma 5.21**. Over an admissible base, any designated consecutive pair
+of certified pseudo heads can have two-cell fibers. -/
+theorem TCVFModel.remark_5_21_paper_hasTwoCellFibersAt (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field
+    letI _instOrder := M.d.order
+    letI _instRing := M.d.orderedRing
+    letI _instStructure := M.d.languageStructure
+    letI _instResidueStructure := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (_hS : M.IsPaperBase S) {n m : ℕ} (before : ℕ) (A : ContractionPair S (n + 2 + before) m 0),
+      ∃ (σ : Equiv.Perm (Fin (n + 2 + before))) (C : PaperStandardContraction A.graphFamily σ),
+        C.property.run.HasTwoCellFibersAt before := by
+  let instField := M.d.field
+  let instOrder := M.d.order
+  let instRing := M.d.orderedRing
+  let instStructure := M.d.languageStructure
+  let instResidueStructure := M.d.residueStructure
+  let instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS n m before A
+  let C := M.context hS
+  let prep := C.base.prep
+  obtain ⟨t, ht⟩ := prep.minusOne
+  obtain ⟨f, hf⟩ := prep.fieldTerms
+  let head : HeadPreparationHypotheses (L := L) M.d.ring M.d.convex M.d.rvPowers.pow S :=
+    ⟨t, ht, f, hf, prep.sat, prep.immediate⟩
+  exact exists_certifiedTwoCellFiberRun C.cov head
+    (M.chartsAtMixedBases hS n) before A
+
+/-- **Remark after Lemma 5.21**. Over an admissible base, any designated consecutive pair
+of certified pseudo heads can have two-cell fibers. -/
+theorem TCVFModel.remark_5_21_paper (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field
+    letI _instOrder := M.d.order
+    letI _instRing := M.d.orderedRing
+    letI _instStructure := M.d.languageStructure
+    letI _instResidueStructure := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (_hS : M.IsPaperBase S) {n m : ℕ} (before : ℕ) (A : ContractionPair S (n + 2 + before) m 0),
+      ∃ (σ : Equiv.Perm (Fin (n + 2 + before))) (C : PaperStandardContraction A.graphFamily σ),
+        TwoCellFiberRun .pseudo before (A.graphFamily.permuteVF σ) C.val.terminal C.val.lift := by
+  let instField := M.d.field
+  let instOrder := M.d.order
+  let instRing := M.d.orderedRing
+  let instStructure := M.d.languageStructure
+  let instResidueStructure := M.d.residueStructure
+  let instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS n m before A
+  obtain ⟨σ, C, cells⟩ := M.remark_5_21_paper_hasTwoCellFibersAt hS before A
+  exact ⟨σ, C, cells.toTwoCellFiberRun⟩
 
 end IntegrationTCVF.Section5

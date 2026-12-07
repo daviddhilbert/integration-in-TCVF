@@ -323,6 +323,83 @@ theorem theorem_5_32_diamond (M : TCVFModel T Tv F powerGraph K) :
     fun D hD hinit {_f} hf =>
       IntegrationTCVF.Section5.theorem_5_32_total_initial_diamond C.base C.fibers C.cov R D hD hinit hf⟩
 
+/-- **Theorem 5.32**. A proper finite-sum function on a projection represents the inner
+integral with sign `ε` when its chartwise class realizes the fiber contractions of a
+representative of the original function with form twisted by `ε`. -/
+@[expose] def IsFiberIntegralPaperDiamond (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (hS : M.IsPaperBase S) {n : ℕ} {A : Set (Fin n → K)},
+      let C := M.context hS
+      ∀ (_f : DefFnPaperDiamond C.base C.fibers C.cov A) (D : Finset (Fin n)) (_ε : ℤˣ)
+        (_g : DefFnPaperDiamond C.base C.fibers C.cov (projectedDomain D A)),
+        Prop := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS n A C f D ε g
+  exact ∃ R : DefFnDiamondRep S A,
+    Quotient.mk (diamondSetoid S A) R = DefFnPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov f ∧
+    IsFiberIntegralDiamond C.base C.fibers C.cov (R.signTwist ε) D
+      (DefFnPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov g)
+
+/-- **Theorem 5.32**. Fiber integrals of proper finite-sum functions with `RV` forms are
+proper finite-sum functions on the projection. With the shuffle signs their iterated integrals
+equal the original integral and are independent of projection. An initial block uses sign one. -/
+theorem theorem_5_32_paper_diamond (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (hS : M.IsPaperBase S) {n : ℕ} {A : Set (Fin n → K)},
+      let C := M.context hS
+      ∀ f : DefFnPaperDiamond C.base C.fibers C.cov A,
+        (∀ (D : Finset (Fin n)), D.Nonempty → MixedPred S (R := Empty) (fun v _ => v ∈ A) →
+          ∀ ε : ℤˣ, ∃ g, IsFiberIntegralPaperDiamond M hS f D ε g) ∧
+        (∀ (D : Finset (Fin n)), D.Nonempty → ∀ {g},
+          IsFiberIntegralPaperDiamond M hS f D (shuffleSign D) g →
+          g.integral C.base C.fibers C.cov = f.integral C.base C.fibers C.cov) ∧
+        (∀ (D D' : Finset (Fin n)), D.Nonempty → D'.Nonempty → ∀ {g g'},
+          IsFiberIntegralPaperDiamond M hS f D (shuffleSign D) g →
+          IsFiberIntegralPaperDiamond M hS f D' (shuffleSign D') g' →
+          g.integral C.base C.fibers C.cov = g'.integral C.base C.fibers C.cov) ∧
+        (∀ (D : Finset (Fin n)), D.Nonempty → (∀ i ∈ D, ∀ j ∉ D, i < j) → ∀ {g},
+          IsFiberIntegralPaperDiamond M hS f D 1 g → g.integral C.base C.fibers C.cov = f.integral C.base C.fibers C.cov) := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS n A C f
+  have total (D : Finset (Fin n)) (hD : D.Nonempty) {g}
+      (hg : IsFiberIntegralPaperDiamond M hS f D (shuffleSign D) g) :
+      g.integral C.base C.fibers C.cov = f.integral C.base C.fibers C.cov := by
+    obtain ⟨R, hR, hg⟩ := hg
+    change integralOnDiamond C.base C.fibers C.cov (DefFnPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov g) =
+      integralOnDiamond C.base C.fibers C.cov (DefFnPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov f)
+    rw [← hR]
+    exact IntegrationTCVF.Section5.theorem_5_32_total_diamond C.base C.fibers C.cov R D hD hg
+  refine ⟨?_, total, ?_, ?_⟩
+  · intro D hD hA ε
+    obtain ⟨R, hR⟩ := Quotient.exists_rep (DefFnPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov f)
+    obtain ⟨g, hg⟩ := IntegrationTCVF.Section5.theorem_5_32_inner_diamond C.base C.fibers C.cov
+      hA (R.signTwist ε) D hD
+    let B := projectedDomain D A
+    letI instScalarSemiring := RingCon.instSemiringQuotient (ispDbRingCon S)
+    let DB := diamondFunctionModule C.base C.fibers C.cov B
+    letI instChartAddition := DB.addition
+    letI instChartScalars := DB.scalars
+    letI instPaperAddition := DefFnPaperDiamond.addCommMonoid C.base C.fibers C.cov (A := B)
+    letI instPaperScalars := DefFnPaperDiamond.module C.base C.fibers C.cov (A := B)
+    let e := DefFnPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov (A := B)
+    refine ⟨e.symm g, R, hR, ?_⟩
+    change IsFiberIntegralDiamond C.base C.fibers C.cov (R.signTwist ε) D (e (e.symm g))
+    rwa [e.apply_symm_apply]
+  · intro D D' hD hD' g g' hg hg'
+    exact (total D hD hg).trans (total D' hD' hg').symm
+  · intro D hD hinit g hg
+    exact total D hD (by rwa [shuffleSign_eq_one_of_initial hinit])
+
 /-! ### Reindexing -/
 
 /-- **Definition 5.33**. Reindexing definable functions with `RV`-valued forms
@@ -554,5 +631,54 @@ theorem theorem_5_34_diamond (M : TCVFModel T Tv F powerGraph K) :
   let C := M.context hS
   exact ⟨IntegrationTCVF.Section5.jacobianPushDiamond_linearEquiv C.base C.fibers C.cov φ σ hσ,
     fun f => IntegrationTCVF.Section5.theorem_5_34_diamond C.base C.fibers C.cov φ σ hσ f⟩
+
+/-- **Theorem 5.34**. The Jacobian pushforward is a right-linear equivalence on proper
+finite-sum functions with `RV` forms and preserves their integrals. -/
+theorem theorem_5_34_paper_diamond (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (hS : M.IsPaperBase S) {n : ℕ} {A B : Set (Fin n → K)}
+      (φ : DefFnBijection S B A) (σ : DefFnWeight S B) (hσ : IsDiamondChange φ σ),
+      let C := M.context hS
+      letI _instScalarSemiring := RingCon.instSemiringQuotient (ispDbRingCon S)
+      letI _instAdditionA := DefFnPaperDiamond.addCommMonoid C.base C.fibers C.cov (A := A)
+      letI _instScalarsA := DefFnPaperDiamond.module C.base C.fibers C.cov (A := A)
+      letI _instAdditionB := DefFnPaperDiamond.addCommMonoid C.base C.fibers C.cov (A := B)
+      letI _instScalarsB := DefFnPaperDiamond.module C.base C.fibers C.cov (A := B)
+      ∃ e : DefFnPaperDiamond C.base C.fibers C.cov A ≃ₗ[(ispDbRingCon S).Quotientᵐᵒᵖ]
+          DefFnPaperDiamond C.base C.fibers C.cov B,
+        (∀ f, DefFnPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov (e f) =
+          jacobianPushDiamond C.base C.fibers C.cov φ σ hσ (DefFnPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov f)) ∧
+        ∀ f, (e f).integral C.base C.fibers C.cov = f.integral C.base C.fibers C.cov := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS n A B φ σ hσ
+  let C := M.context hS
+  letI instScalarSemiring := RingCon.instSemiringQuotient (ispDbRingCon S)
+  let DA := diamondFunctionModule C.base C.fibers C.cov A
+  let DB := diamondFunctionModule C.base C.fibers C.cov B
+  letI instChartAdditionA := DA.addition
+  letI instChartScalarsA := DA.scalars
+  letI instChartAdditionB := DB.addition
+  letI instChartScalarsB := DB.scalars
+  letI instAdditionA := DefFnPaperDiamond.addCommMonoid C.base C.fibers C.cov (A := A)
+  letI instScalarsA := DefFnPaperDiamond.module C.base C.fibers C.cov (A := A)
+  letI instAdditionB := DefFnPaperDiamond.addCommMonoid C.base C.fibers C.cov (A := B)
+  letI instScalarsB := DefFnPaperDiamond.module C.base C.fibers C.cov (A := B)
+  let eA := DefFnPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov (A := A)
+  let eB := DefFnPaperDiamond.toDiamondLinearEquiv C.base C.fibers C.cov (A := B)
+  obtain ⟨⟨J, hJ⟩, hIntegral⟩ := theorem_5_34_diamond M hS φ σ hσ
+  let e := (eA.trans J).trans eB.symm
+  have hpush (f : DefFnPaperDiamond C.base C.fibers C.cov A) :
+      eB (e f) = jacobianPushDiamond C.base C.fibers C.cov φ σ hσ (eA f) :=
+    (eB.apply_symm_apply (J (eA f))).trans (hJ (eA f))
+  refine ⟨e, hpush, fun f => ?_⟩
+  change integralOnDiamond C.base C.fibers C.cov (eB (e f)) =
+    integralOnDiamond C.base C.fibers C.cov (eA f)
+  rw [hpush]
+  exact (hIntegral (eA f)).symm
 
 end IntegrationTCVF.Section5.Paper

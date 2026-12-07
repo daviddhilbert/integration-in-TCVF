@@ -258,6 +258,44 @@ theorem lemma_5_9_graded (M : TCVFModel T Tv F powerGraph K) :
   intro S hS
   exact ⟨IntegrationTCVF.Section5.lemma_5_9_graded (M.context hS).base.rv, IntegrationTCVF.Section5.lemma_5_9_graded_db (M.context hS).base.rv⟩
 
+/-- **Lemma 5.9**. The pseudo blowup congruence is given by its homogeneous relations
+in every degree. -/
+theorem ispRingCon_eq_IspLevels (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (hS : M.IsPaperBase S),
+      let C := M.context hS
+      ∀ (x y : (muRV (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow) S).Semiring),
+        ispRingCon S x y ↔ ∀ k,
+          IspLevel k ((muRVPlusProducts C.base.rv.laws C.base.rv.sat).toPlusGraded x k)
+            ((muRVPlusProducts C.base.rv.laws C.base.rv.sat).toPlusGraded y k) := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS C x y
+  exact IntegrationTCVF.Section5.ispRingCon_eq_IspLevels C.base x y
+
+/-- **Lemma 5.9**. The proper blowup congruence is given by its homogeneous relations
+in every degree. -/
+theorem ispDbRingCon_eq_IspLevels (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (hS : M.IsPaperBase S),
+      let C := M.context hS
+      ∀ (x y : (muRVdb (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow) S).Semiring),
+        ispDbRingCon S x y ↔ ∀ k,
+          IspDbLevel k ((muRVdbPlusProducts C.base.rv.laws C.base.rv.sat).toPlusGraded x k)
+            ((muRVdbPlusProducts C.base.rv.laws C.base.rv.sat).toPlusGraded y k) := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS C x y
+  exact IntegrationTCVF.Section5.ispDbRingCon_eq_IspLevels C.base x y
+
 /-- **Remark 5.10**: `μD_sp[k]` is contained in the congruence induced on `K₊ μRV^db[k]` by
 `μI_sp[k]` through the inclusion, and this inclusion is injective on classes. -/
 theorem remark_5_10 (M : TCVFModel T Tv F powerGraph K) :

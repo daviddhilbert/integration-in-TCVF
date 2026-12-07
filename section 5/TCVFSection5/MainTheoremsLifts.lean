@@ -1271,6 +1271,38 @@ theorem gammaDiamondGradedLift_ker :
   · exact gammaIspDbRingCon_le_ker H cov Γ
 
 
+include H in
+/-- **Lemma 5.9**. The pseudo blowup congruence relates two classes exactly when it relates
+their homogeneous components in every degree. -/
+theorem ispRingCon_eq_IspLevels (x y : (μRV).Semiring) :
+    ispRingCon S x y ↔ ∀ k,
+      IspLevel k ((muRVPlusProducts H.rv.laws H.rv.sat).toPlusGraded x k)
+        ((muRVPlusProducts H.rv.laws H.rv.sat).toPlusGraded y k) := by
+  classical
+  let R := muRVPlusProducts H.rv.laws H.rv.sat
+  let c := (lemma_5_9_graded H.rv).choose
+  have hc := (lemma_5_9_graded H.rv).choose_spec
+  constructor
+  · have hle : ispRingCon S ≤ c := by
+      apply RingCon.ringConGen_le.mpr
+      rintro _ _ ⟨d, U, V, hi, rfl, rfl⟩
+      apply (hc _ _).mpr
+      intro k
+      change IspLevel k (R.toPlusGraded ((μRV).cls U) k) (R.toPlusGraded ((μRV).cls V) k)
+      rw [R.toPlusGraded_cls U, R.toPlusGraded_cls V]
+      by_cases h : k = d
+      · subst k
+        simpa only [DirectSum.of_eq_same] using
+          (show IspLevel d ((μRV).lpcls U) ((μRV).lpcls V) from ⟨U, V, rfl, rfl, hi⟩)
+      · rw [DirectSum.of_eq_of_ne _ _ _ h, DirectSum.of_eq_of_ne _ _ _ h]
+        exact ((lemma_5_9 H.rv k).choose_spec 0 0).mp ((lemma_5_9 H.rv k).choose.refl 0)
+    exact fun h => (hc x y).mp (hle h)
+  · apply gradedAddCon_of_level R (ispRingCon S).toAddCon
+    intro k a b hab
+    obtain ⟨U, V, rfl, rfl, h⟩ := hab
+    rw [(μRV).levelPlusToSemiring_lpcls U, (μRV).levelPlusToSemiring_lpcls V]
+    exact RingCon.le_ringConGen _ _ ⟨k, U, V, h, rfl, rfl⟩
+
 end Lifting
 
 end IntegrationTCVF.Section5

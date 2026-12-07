@@ -34,9 +34,9 @@ contracted family over its selected coordinates, which the paper derives, is rec
 The universal statements below range over all such contractions. They follow from the
 statements for the encoded contractions through
 `PaperStandardContractionGeneral.exists_measured_isomorphic` (`PaperHeadsBridge`). The
-certified contractions of the existence statements (`PaperStandardContraction`) are paper
-contractions with the same terminal and composite (`PaperStandardContraction.toGeneral`,
-`ContractionPair.measuredGeneral_toGeneral`).
+existence statements obtain fiberwise contractions from certified heads through
+`PaperStandardContraction.toGeneral`. This preserves the terminal object, composite, and
+measured endpoint (`ContractionPair.measuredGeneral_toGeneral`).
 
 For a proper invariant pair, **Definition 5.13** is encoded by `PaperProperHead`,
 `PaperProperRun` and `PaperProperStandardContraction` (`PaperProperHeads`), with the measured
@@ -58,6 +58,134 @@ public section
 noncomputable section
 
 set_option linter.style.haveILetI false
+
+namespace IntegrationTCVF.Section5
+
+open GeneralizedEuler.Section2 GeneralizedEuler.Section3 GeneralizedEuler.Section4
+  GeneralizedEuler.Section5 IntegrationTCVF.Section2 IntegrationTCVF.Section3
+  IntegrationTCVF.Section4 IntegrationTCVF.Section5 FirstOrder FirstOrder.Language Set
+
+universe u
+
+variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E]
+  {K : Type u} {F : OrderedFieldTerms L} {powerGraph : E → L.Formula (Fin 2)} {T : L.Theory}
+  [T.IsUniversal] {Tv : (convexLanguage L).Theory}
+
+section
+
+variable [Field K] [LinearOrder K] [IsStrictOrderedRing K] {O : ValuationSubring K}
+  [hO : Fact (IsOrderConvex O)] [L.Structure K] [L.Structure (Residue O)]
+  {P : E → RV0 O → RV0 O}
+  {S : SortedSubstructure (canonicalStructure (L := L) O hO.out P)}
+
+local notation "Fam" => RetainedFieldFamily (canonicalStructure (L := L) O hO.out P) S
+local notation "Pt" => fun (n : ℕ) (I : Type) => PreparationPoint O (Fin n) I
+
+/-- **Lemma 5.21**. The plane fiber over a numbered terminal RV tuple is its inverse image
+projected onto the two field coordinates. -/
+@[expose] def PaperStandardContractionGeneral.planeFiber {k : ℕ} {A : Fam 2 k}
+    {σ : Equiv.Perm (Fin 2)} (C : PaperStandardContractionGeneral A σ)
+    (s : Fin C.arity → RV0 O) : Set (K × K) :=
+  {z | ∃ t, (![z.1, z.2], t) ∈ A.carrier ∧ C.contract (![z.1, z.2], t) = s}
+
+/-- **Remark after Lemma 5.21**. At the indicated stage of a pseudo run the two-head map
+has two-cell fibers over the complementary field coordinates and accumulated tags. -/
+inductive PaperPseudoRun.HasTwoCellFibersAt :
+    ℕ → {v k d : ℕ} → {A : Fam v k} → {T : Fam 0 d} →
+      {f : Pt v A.tags → Pt v T.tags} → PaperPseudoRun A T f → Prop
+  | here {n k d : ℕ} {A : Fam (n + 2) k} {T : Fam 0 d}
+      (first : PaperPseudoHead A) (second : PaperPseudoHead first.target)
+      (cells : TwoHeadCellFibers first.lift second.lift)
+      {h : Pt n second.target.tags → Pt n T.tags} (tail : PaperPseudoRun second.target T h) :
+      HasTwoCellFibersAt 0 (.next first (.next second tail))
+  | next {j v k d : ℕ} {A : Fam (v + 1) k} {T : Fam 0 d}
+      (head : PaperPseudoHead A)
+      {g : Pt v head.target.tags → Pt v T.tags} {tail : PaperPseudoRun head.target T g}
+      (cells : HasTwoCellFibersAt j tail) : HasTwoCellFibersAt (j + 1) (.next head tail)
+
+/-- **Lemma 5.22**. The two planar orders admit pseudo standard contractions with the
+same measured degree-two class. -/
+@[expose] def ContractionPair.HasEqualMeasuredOrdersGeneral {m : ℕ} (A : ContractionPair S 2 m 0) : Prop :=
+  ∃ (C : PaperStandardContractionGeneral A.graphFamily order12)
+    (D : PaperStandardContractionGeneral A.graphFamily order21),
+    (muRV (canonicalStructure (L := L) O hO.out P) S).lpcls (A.measuredGeneral C) =
+      (muRV (canonicalStructure (L := L) O hO.out P) S).lpcls (A.measuredGeneral D)
+
+end
+
+/-- **Lemma 5.21**. The terminal RV object is preserved when the certified heads are
+read on their mixed fibers. -/
+theorem PaperStandardContraction.terminalObject_toGeneral (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (hS : M.IsPaperBase S) {n k : ℕ} {σ : Equiv.Perm (Fin n)}
+      {A : RetainedFieldFamily (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow) S n k}
+      (C : PaperStandardContraction A σ),
+      (C.toGeneral M hS).terminalObject = C.val.terminalObject := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intros
+  rfl
+
+/-- **Lemma 5.21**. The fiberwise presentation preserves every terminal plane fiber. -/
+theorem PaperStandardContraction.planeFiber_toGeneral (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (hS : M.IsPaperBase S) {k : ℕ} {σ : Equiv.Perm (Fin 2)}
+      {A : RetainedFieldFamily (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow) S 2 k}
+      (C : PaperStandardContraction A σ),
+      ∀ s : Fin C.val.arity → RV0 M.d.ring, (C.toGeneral M hS).planeFiber s = C.val.planeFiber s := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intros
+  rfl
+
+private theorem PaperContractionRun.HasTwoCellFibersAt.toPaperPseudoRun
+    (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    let X := canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow
+    ∀ {S : SortedSubstructure X} (hS : M.IsPaperBase S) {j v k d : ℕ}
+      {A : RetainedFieldFamily X S v k} {T : RetainedFieldFamily X S 0 d}
+      {f : PreparationPoint M.d.ring (Fin v) A.tags → PreparationPoint M.d.ring (Fin v) T.tags}
+      {run : PaperContractionRun A T f}, run.HasTwoCellFibersAt j →
+      (run.toPaperPseudoRun M hS).HasTwoCellFibersAt j := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro X S hS j v k d A T f run cells
+  induction cells with
+  | here first second cells tail =>
+    exact .here (first.toPaperPseudoHead M hS) (second.toPaperPseudoHead M hS) cells
+      (tail.toPaperPseudoRun M hS)
+  | next head _ ih => exact .next (head.toPaperPseudoHead M hS) ih
+
+private theorem ContractionPair.HasEqualMeasuredOrdersPaper.toGeneral
+    (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (_hS : M.IsPaperBase S) {m : ℕ} {A : ContractionPair S 2 m 0},
+      A.HasEqualMeasuredOrdersPaper → A.HasEqualMeasuredOrdersGeneral := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS m A h
+  obtain ⟨C, D, hCD⟩ := h
+  refine ⟨C.toGeneral M hS, D.toGeneral M hS, ?_⟩
+  rw [ContractionPair.measuredGeneral_toGeneral M hS A C,
+    ContractionPair.measuredGeneral_toGeneral M hS A D]
+  exact hCD
+
+end IntegrationTCVF.Section5
 
 namespace IntegrationTCVF.Section5.Paper
 
@@ -157,24 +285,97 @@ theorem lemma_5_24 (M : TCVFModel T Tv F powerGraph K) :
   exact A.standardContractions_isp_general (X.base.toComparisonInputs X.cov)
     (fun a => (X.fibers a).toComparisonInputs X.cov) (fun a => (X.fibers a).mixedCharts) C D
 
-/-- **Lemma 5.21**, pseudo case. A pair with two field coordinates admits a standard contraction
-whose unary head fibers are regularized before lifting pseudo special covariant chains. Its
-terminal plane fibers are `2`-cells over the base with the terminal tags adjoined. -/
-alias lemma_5_21 := IntegrationTCVF.Section5.TCVFModel.lemma_5_21_paper
+/-- **Lemma 5.21**. A planar pair admits a pseudo standard contraction whose fibers over
+terminal RV tuples are two-cells over the base with the terminal tags adjoined. -/
+theorem lemma_5_21 (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (_hS : M.IsPaperBase S) {m : ℕ} (A : ContractionPair S 2 m 0),
+      ∃ (σ : Equiv.Perm (Fin 2)) (C : PaperStandardContractionGeneral A.graphFamily σ),
+        ∀ s ∈ C.terminalObject.carrier, IsTwoCell (S.adjoinRV (range s)) (C.planeFiber s) := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS m A
+  obtain ⟨σ, C, cells⟩ := M.lemma_5_21_paper hS A
+  refine ⟨σ, C.toGeneral M hS, fun s hs => ?_⟩
+  have hcell := cells s (show s ∈ C.val.terminalObject.carrier from hs)
+  exact (PaperStandardContraction.planeFiber_toGeneral M hS C s).symm ▸ hcell
 
-/-- **Lemma 5.22**: for a pair in two field coordinates whose plane fibers over the `RV` tags are
-`2`-cells and whose volume form is constant, there are certified standard contractions in the orders
-`12` and `21` whose measured components have equal classes in `K₊ μRV[2]`. -/
-alias lemma_5_22 := IntegrationTCVF.Section5.TCVFModel.lemma_5_22_paper
+/-- **Remark after Lemma 5.21**. A pseudo standard contraction can make the fibers of
+two consecutive heads at any designated stage two-cells over the pinned base. -/
+theorem remark_5_21 (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (_hS : M.IsPaperBase S) {n m : ℕ} (before : ℕ) (A : ContractionPair S (n + 2 + before) m 0),
+      ∃ (σ : Equiv.Perm (Fin (n + 2 + before)))
+        (C : PaperStandardContractionGeneral A.graphFamily σ),
+        C.run.HasTwoCellFibersAt before := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS n m before A
+  obtain ⟨σ, C, cells⟩ := M.remark_5_21_paper_hasTwoCellFibersAt hS before A
+  exact ⟨σ, C.toGeneral M hS, cells.toPaperPseudoRun M hS⟩
 
-/-- **Lemma 5.22** for a volume form that depends only on the `RV` tags. -/
-alias lemma_5_22_tag_form := IntegrationTCVF.Section5.TCVFModel.lemma_5_22_tag_form_paper
+/-- **Lemma 5.22**. Both planar contraction orders for a two-cell family with constant
+volume form admit pseudo standard contractions with the same measured class in `K₊ μRV[2]`. -/
+theorem lemma_5_22 (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (_hS : M.IsPaperBase S) {m : ℕ} (A : ContractionPair S 2 m 0),
+      IsTwoCellFamily S A.planeFamily →
+      (∃ w, ∀ p ∈ A.carrier, A.form p = w) → A.HasEqualMeasuredOrdersGeneral := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS m A cell constant
+  exact (M.lemma_5_22_paper hS A cell constant).toGeneral M hS
 
-/-- **Lemma 5.23**: every pair in two field coordinates has a morphism, relatively unary in each
-field coordinate and fixing both field coordinates on its essential domain, to a pair with certified
-standard contractions in the two orders whose measured components have equal classes in
-`K₊ μRV[2]`. -/
-alias lemma_5_23 := IntegrationTCVF.Section5.TCVFModel.lemma_5_23_paper
+/-- **Lemma 5.22**. Both planar contraction orders for a two-cell family with a form
+depending only on its RV tags have the same measured class for suitable pseudo contractions. -/
+theorem lemma_5_22_tag_form (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (_hS : M.IsPaperBase S) {m : ℕ} (A : ContractionPair S 2 m 0),
+      IsTwoCellFamily S A.planeFamily →
+      (∃ w : (Fin m → RV0 M.d.ring) → RV0 M.d.ring, ∀ p ∈ A.carrier, A.form p = w p.2) →
+      A.HasEqualMeasuredOrdersGeneral := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS m A cell tagForm
+  exact (M.lemma_5_22_tag_form_paper hS A cell tagForm).toGeneral M hS
+
+/-- **Lemma 5.23**. A planar pair has a field-fixed morphism, relatively unary in both field
+coordinates on its essential domain, to a pair whose two orders admit pseudo standard
+contractions with the same measured class in `K₊ μRV[2]`. -/
+theorem lemma_5_23 (M : TCVFModel T Tv F powerGraph K) :
+    letI _instField := M.d.field; letI _instOrder := M.d.order; letI _instOrderedRing := M.d.orderedRing
+    letI _instLanguage := M.d.languageStructure; letI _instResidue := M.d.residueStructure
+    letI _instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
+      (_hS : M.IsPaperBase S) {m : ℕ} (A : ContractionPair S 2 m 0),
+      ∃ (r : ℕ) (B : ContractionPair S 2 r 0) (f : A.sharp.Hom B.sharp)
+        (g : PreparationPoint M.d.ring (Fin 2) (Fin (m + 1)) →
+          PreparationPoint M.d.ring (Fin 2) (Fin (r + 1))),
+        (∀ x : f.toEssential.domain, g (mixedTuple x.val) = mixedTuple (f.toEssential.equiv x).val) ∧
+        (∀ i : Fin 2, RelativelyUnaryOn i (fromSorted f.toEssential.domain) g) ∧
+        B.HasEqualMeasuredOrdersGeneral := by
+  letI instField := M.d.field; letI instOrder := M.d.order; letI instOrderedRing := M.d.orderedRing
+  letI instLanguage := M.d.languageStructure; letI instResidue := M.d.residueStructure
+  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS m A
+  obtain ⟨r, B, f, g, hg, hu, hB⟩ := M.lemma_5_23_paper hS A
+  exact ⟨r, B, f, g, hg, hu, hB.toGeneral M hS⟩
 
 /-- **Lemma 5.15**, proper version, for all proper paper contractions. -/
 alias lemma_5_15_db := IntegrationTCVF.Section5.TCVFModel.lemma_5_15_db_paperProper
@@ -205,6 +406,11 @@ alias lemma_5_14_paper := IntegrationTCVF.Section5.TCVFModel.lemma_5_14_paper
 coordinates are doubly bounded admits a proper standard contraction, with proper special covariant
 chains on every fiber, whose terminal plane fibers are `2`-cells. -/
 alias lemma_5_21_proper := IntegrationTCVF.Section5.TCVFModel.lemma_5_21_proper_paper
+
+/-- **Remark after Lemma 5.21**. A proper invariant pair with doubly bounded field
+coordinates admits a properly fibered contraction with two-cell fibers at any designated
+consecutive pair of heads. -/
+alias remark_5_21_proper := IntegrationTCVF.Section5.TCVFModel.remark_5_21_proper_paper
 
 /-- **Lemma 5.22**, proper case: for a proper invariant pair whose plane fibers are `2`-cells and
 whose form is constant, the two orders have proper standard contractions with proper chains on
