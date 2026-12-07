@@ -11,6 +11,8 @@ public import TCVFSection3.ValueCategories
 public import TCVFSection3.Semirings
 public import TCVFSection3.Remark35Groupoid
 public import TCVFSection3.DegreeZeroCategories
+public import TCVFSection3.DegreeZeroFormed
+public import TCVFSection3.DifferentiablePieces
 public import TCVFSection3.ZeroPatterns
 public import TCVFSection3.LocalBijection
 public import TCVFSection3.Remark312
@@ -243,20 +245,69 @@ def definition_3_6 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Sta
   haveI : OrderTopology K := ⟨rfl⟩
   rvZeroEquivalenceFull S (Standing.integration std lit S hS hsmall) (Standing.tame std)
 
-/-- **Definition 3.6, with `RV`-volume forms** — `μVF[0]` and `μRV[0]` have the same isomorphism
-classes. This is a bijection of the quotients by the isomorphism relation, not an equivalence of
-categories `μRV[0] ≌ μVF[0]`. It holds over every base. -/
-def definition_3_6_mu (d : CanonicalQEModel T Tv F powerGraph K)
+/-- **Definition 3.6, with `RV`-volume forms** — `μRV[0] ≌ μVF[0]`: the category `MuRVZeroCat S`
+of the objects of `μRV[0]` with the morphisms of Definition 3.10 is equivalent to `μVF[0]`, by the
+functor `muRVZeroToVF` (on objects `MuRVObject.toVF0`, on morphisms the same bijection). The
+category `μVF[0]` is formed with the inputs `Standing.muVFInputs`, as in Remark 3.5. -/
+def definition_3_6_mu (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
+    (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
+    (hsmall : IsSmallBase std S) :
+    canonical% d
+    letI : Fact (MuVFInputs S) := ⟨Standing.muVFInputs std lit S hsmall⟩
+    (MuRVZeroCat S ≌ MuVFObject M₀[d] S 0) :=
+  canonical% d
+  letI : Fact (MuVFInputs S) := ⟨Standing.muVFInputs std lit S hsmall⟩
+  muRVZeroEquivalenceVF S
+
+/-- **Definition 3.6, with `RV`-volume forms, modulo `∼`** — `μRV[0] ≌ μVF[0]/∼`, by the functor
+`muRVZeroToVF` followed by the quotient functor of Remark 3.5. In degree `0` the congruence `∼` is
+equality (`DegreeZero.congruent_iff_eq`). -/
+def definition_3_6_mu_quotient (d : CanonicalQEModel T Tv F powerGraph K)
+    (std : Section2Standing d) (lit : PaperLiterature d)
+    (S : canonical% d SortedSubstructure M₀[d]) (hsmall : IsSmallBase std S) :
+    canonical% d
+    letI : Fact (MuVFInputs S) := ⟨Standing.muVFInputs std lit S hsmall⟩
+    (MuRVZeroCat S ≌ CategoryTheory.Quotient (muVFRel (S := S) (k := 0))) :=
+  canonical% d
+  letI : Fact (MuVFInputs S) := ⟨Standing.muVFInputs std lit S hsmall⟩
+  muRVZeroEquivalence S
+
+/-- **Definition 3.6, with `Γ`-volume forms** — `μΓRV[0] ≌ μΓVF[0]`, by the functor
+`muGammaRVZeroToVF`. -/
+def definition_3_6_muGamma (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
+    (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
+    (hsmall : IsSmallBase std S) :
+    canonical% d
+    letI : Fact (MuVFInputs S) := ⟨Standing.muVFInputs std lit S hsmall⟩
+    (MuGammaRVZeroCat S ≌ MuGammaVFObject M₀[d] S 0) :=
+  canonical% d
+  letI : Fact (MuVFInputs S) := ⟨Standing.muVFInputs std lit S hsmall⟩
+  muGammaRVZeroEquivalenceVF S
+
+/-- **Definition 3.6, with `Γ`-volume forms, modulo `∼`** — `μΓRV[0] ≌ μΓVF[0]/∼`, by the functor
+`muGammaRVZeroToVF` followed by the quotient functor of Remark 3.5. -/
+def definition_3_6_muGamma_quotient (d : CanonicalQEModel T Tv F powerGraph K)
+    (std : Section2Standing d) (lit : PaperLiterature d)
+    (S : canonical% d SortedSubstructure M₀[d]) (hsmall : IsSmallBase std S) :
+    canonical% d
+    letI : Fact (MuVFInputs S) := ⟨Standing.muVFInputs std lit S hsmall⟩
+    (MuGammaRVZeroCat S ≌ CategoryTheory.Quotient (muGammaVFRel (S := S) (k := 0))) :=
+  canonical% d
+  letI : Fact (MuVFInputs S) := ⟨Standing.muVFInputs std lit S hsmall⟩
+  muGammaRVZeroEquivalence S
+
+/-- **Definition 3.6, with `RV`-volume forms, on isomorphism classes** — `μVF[0]` and `μRV[0]`
+have the same isomorphism classes, over every base and without further inputs. -/
+def definition_3_6_mu_classes (d : CanonicalQEModel T Tv F powerGraph K)
     (S : canonical% d SortedSubstructure M₀[d]) :
     canonical% d
     (Quot (MuVFObject.Isomorphic (M := M₀[d]) (S := S) (k := 0)) ≃
       Quot (MuRVObject.Isomorphic (M := M₀[d]) (S := S) (k := 0))) :=
   canonical% d muVFZeroEquiv S
 
-/-- **Definition 3.6, with `Γ`-volume forms** — `μΓVF[0]` and `μΓRV[0]` have the same isomorphism
-classes. This is a bijection of the quotients by the isomorphism relation, not an equivalence of
-categories `μΓRV[0] ≌ μΓVF[0]`. It holds over every base. -/
-def definition_3_6_muGamma (d : CanonicalQEModel T Tv F powerGraph K)
+/-- **Definition 3.6, with `Γ`-volume forms, on isomorphism classes** — `μΓVF[0]` and `μΓRV[0]`
+have the same isomorphism classes, over every base and without further inputs. -/
+def definition_3_6_muGamma_classes (d : CanonicalQEModel T Tv F powerGraph K)
     (S : canonical% d SortedSubstructure M₀[d]) :
     canonical% d
     (Quot (MuGammaVFObject.Isomorphic (M := M₀[d]) (S := S) (k := 0)) ≃
@@ -300,11 +351,15 @@ theorem notation_3_7_family (d : CanonicalQEModel T Tv F powerGraph K)
 `RES[k]` is the full subcategory of `RV[k]` on the objects with `RVObject.IsResidue`, the first
 paper's predicate that `vrv(U)` is finite. -/
 
-/-- **Remark 3.9, the decomposition** — for a morphism `Φ : (U, f) → (V, g)` of `RV[k]`, the
-correspondence `Φ†` is the union of the graphs of finitely many definable bijections. The pieces
-are not stated to be differentiable at every point of a piece of full `RV`-dimension. -/
+/-- **Remark 3.9, the differentiable pieces** — for a morphism `Φ : (U, f) → (V, g)` of `RV[k]`,
+the correspondence `Φ†` is the union of the graphs of finitely many pairwise disjoint definable
+bijections, each of which is differentiable everywhere when its domain has `RV`-dimension `k`:
+its domain is open, and at each point it is a local function that is differentiable in the sense
+of §2.3 (`HasNormalizedDerivative`, a total derivative of the induced map between the
+multiplicative translations), whose matrix is that of its normalized partial derivatives. -/
 theorem remark_3_9_pieces (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
-    (S : canonical% d SortedSubstructure M₀[d]) (hsmall : IsSmallBase std S) {k : ℕ} :
+    (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
+    (hsmall : IsSmallBase std S) {k : ℕ} :
     canonical% d
     ∀ (U V : RVObject M₀[d] S k) (Φ : U.carrier ≃ V.carrier),
       SortedDefinableOver M₀[d] S.carrier
@@ -313,9 +368,17 @@ theorem remark_3_9_pieces (d : CanonicalQEModel T Tv F powerGraph K) (std : Sect
           (∀ i, isRVSet M₀[d] S
             {w : Fin k ⊕ Fin k → RV0 d.ring | (w ∘ Sum.inl, w ∘ Sum.inr) ∈ C i}) ∧
           (∀ i, ∀ p ∈ C i, ∀ q ∈ C i, (p.1 = q.1 ↔ p.2 = q.2)) ∧
-          rvCorrespondence U V Φ = ⋃ i, C i :=
-  canonical% d fun U V Φ hΦ =>
-    exists_rvCorrespondence_pieces (Standing.sat std S hsmall) U V Φ hΦ
+          Pairwise (fun i j => Disjoint (C i) (C j)) ∧
+          rvCorrespondence U V Φ = ⋃ i, C i ∧
+          ∀ i, ¬ RVDimLT d.ring (Prod.fst '' C i) k →
+            IsOpen (Prod.fst '' C i) ∧ ∀ p ∈ C i, ∃ φ D,
+              IsLocalFunctionAt d.ring (C i) p.1 p.2 φ ∧ HasNormalizedDerivative φ p.1 D ∧
+                HasNormalizedPartials d.ring φ p.1 D :=
+  values% d fun U V Φ hΦ =>
+    exists_rvCorrespondence_differentiable_pieces (Standing.laws std lit)
+      (Standing.sat std S hsmall) (Standing.tsmooth std lit) (Standing.induced std lit)
+      (Standing.pure std lit) (Standing.T d S) (Standing.separate std S) (Standing.hres std)
+      U V Φ hΦ
 
 /-- **Remark 3.9** — for a morphism `Φ` of `RV[k]`, `Φ†` is a local bijection outside a definable
 set of `RV`-dimension less than `k`. -/

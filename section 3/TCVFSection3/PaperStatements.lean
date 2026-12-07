@@ -19,6 +19,8 @@ public import TCVFSection3.UnsignedPhi
 public import TCVFSection3.Notation330
 public import TCVFSection3.Proposition331
 public import TCVFSection3.ResidueRingIdentities
+public import TCVFSection3.Remark324Value
+public import TCVFSection3.ResidueEulerUnique
 
 /-!
 # Section 3 · The statements of the paper
@@ -41,8 +43,7 @@ only the hypotheses of the paper's statement. All other inputs are derived in
 two Euler characteristics of `|Γ|` of Notation 3.20, `χ_g = Standing.chiG lit` with
 `χ_g(0, ∞) = -1` and `χ_b = Standing.chiB lit` with `χ_b(0, ∞) = 0`
 (`PaperLiterature.eulerGeometric`, `PaperLiterature.eulerBounded`). Where the paper writes `χ` for
-either of them, the statement is made for both, or, where the two give the same object (on
-doubly bounded sets they agree, Notation 3.29), for `χ_g`.
+either of them, the statement is made for both.
 Where the proof goes through Proposition 3.19 it uses the derivatives at `1` of the residue
 powers, `Standing.pd std lit S` (Miller's theorem, proved from the model by
 `powerDerivativesOfModel`), and the constant-rank fibres of the residue field,
@@ -123,8 +124,9 @@ variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E] [IsStrictO
 distinguished by their values `-1` and `0` on the ray `(0, ∞)`. The Euler characteristic of `Γ`,
 as a double cover of `|Γ|`, is the sum `signedChi` of the Euler characteristics of the strata over
 the sign patterns, and for both `χ_g` and `χ_b` it is invariant under bijections whose graphs have
-definable strata. The uniqueness of the Euler characteristic `χ_K` of the residue field is not
-stated. -/
+definable strata. The Euler characteristic `χ_K` of the residue field and its uniqueness are
+`notation_3_20_residue`, `notation_3_20_residue_existsUnique` and
+`notation_3_20_residue_definable`. -/
 theorem notation_3_20 (d : CanonicalQEModel T Tv F powerGraph K) (lit : PaperLiterature d) :
     values% d
     (Standing.chiG lit).rayValue = -1 ∧ (Standing.chiB lit).rayValue = 0 ∧
@@ -138,6 +140,37 @@ theorem notation_3_20 (d : CanonicalQEModel T Tv F powerGraph K) (lit : PaperLit
           signedChi χ_b D = signedChi χ_b D' :=
   values% d ⟨Standing.chiG_rayValue lit, Standing.chiB_rayValue lit, fun e hgraph =>
     ⟨signedChi_iso _ e hgraph, signedChi_iso _ e hgraph⟩⟩
+
+/-- **Notation 3.20, `χ_K`** — there is an Euler characteristic in the `K`-sort, and only one:
+`Standing.residueEuler std lit S` is an Euler characteristic of residue geometry on the sets of
+residue tuples definable over the residues `B` of the base, and every other one equals it. -/
+theorem notation_3_20_residue (d : CanonicalQEModel T Tv F powerGraph K)
+    (std : Section2Standing d) (lit : PaperLiterature d)
+    (S : canonical% d SortedSubstructure M₀[d]) :
+    canonical% d ∀ chi : OrdinaryResidueEuler.{u} L (Standing.B d S),
+      chi = Standing.residueEuler std lit S :=
+  canonical% d fun chi => Standing.residueEuler_unique std lit S chi
+
+/-- **Notation 3.20, `χ_K`, as unique existence** — there is exactly one Euler characteristic of
+residue geometry on the sets of residue tuples definable over the residues `B` of the base. -/
+theorem notation_3_20_residue_existsUnique (d : CanonicalQEModel T Tv F powerGraph K)
+    (std : Section2Standing d) (lit : PaperLiterature d)
+    (S : canonical% d SortedSubstructure M₀[d]) :
+    canonical% d ∃! _chi : OrdinaryResidueEuler.{u} L (Standing.B d S), True :=
+  canonical% d ⟨Standing.residueEuler std lit S, trivial,
+    fun chi _ => Standing.residueEuler_unique std lit S chi⟩
+
+/-- **Notation 3.20, `χ_K`, for every Euler characteristic in the `K`-sort** — an integer valued
+invariant of the sets of residue tuples, additive on disjoint unions of sets definable over the
+residues `B` of the base, invariant under bijections with `B`-definable graph and equal to `1` on
+a point, agrees with `Standing.residueEuler std lit S` on every `B`-definable set. -/
+theorem notation_3_20_residue_definable (d : CanonicalQEModel T Tv F powerGraph K)
+    (std : Section2Standing d) (lit : PaperLiterature d)
+    (S : canonical% d SortedSubstructure M₀[d]) :
+    canonical% d ∀ (χ : DefinableEulerCharacteristic L (Standing.B d S)) {I : Type} [Finite I]
+      (D : Set (I → Residue d.ring)) (hD : (Standing.B d S).Definable L D),
+      χ.chi D = (Standing.residueEuler std lit S).weight D hD :=
+  canonical% d fun χ {_} _ D hD => Standing.residueEuler_unique_definable std lit S χ D hD
 
 /-- **Remark 3.21, generation** — `fn(Γ, ℤ)` is generated as a `ℤ`-module by the `r_±`, `p_γ`,
 `q_γ` (`γ` in the value submodule `G` of the base), for the product of `χ_g` and for that of
@@ -238,12 +271,10 @@ theorem remark_3_21_bounded (d : CanonicalQEModel T Tv F powerGraph K)
   gamma% d std lit S fun s s' => bounded_signed (Standing.chiB_rayValue lit) s s'
 
 /-- **Notation 3.22** — `φ : K μΓRES[*] → ℤΓ ⊕ X ℤ|Γ|[X]`, `[U] ↦ φ_U X^k`, is a ring isomorphism
-(`phiRing`, corestricted to `phiTarget`). The ring `ℤΓ ⊕ X fn(|Γ|, ℤ)[X]` containing the target is
-formed with `χ_g`; on the subring `ℤΓ ⊕ X ℤ|Γ|[X]` the product is `p_s p_t = p_{s+t}` for either
-Euler characteristic (Remark 3.21), so `χ_b` gives the same `φ`. Its injectivity uses the constant
-sign of the Jacobian of a definable bijection of the residue field on two definable pieces off a
-set with empty interior (`hasJacobianSignPieces_of_constantRank`, with
-`Standing.constRank std lit`). -/
+(`phiRing`, corestricted to `phiTarget`), for the ring `ℤΓ ⊕ X fn(|Γ|, ℤ)[X]` formed with `χ_g`
+and for that formed with `χ_b`. Its injectivity uses the constant sign of the Jacobian of a
+definable bijection of the residue field on two definable pieces off a set with empty interior
+(`hasJacobianSignPieces_of_constantRank`, with `Standing.constRank std lit`). -/
 theorem notation_3_22 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
     (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S) :
@@ -251,15 +282,28 @@ theorem notation_3_22 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2
     Function.Bijective (φ⟪χ_g⟫.codRestrict phiTarget
       (phiRing_mem χ_g (Standing.hV std S) (Standing.T d S) (Standing.separate std S)
         (Standing.witness std S hS) (Standing.ordinary std lit S) (Standing.baseG d S)
+        (Standing.laws std lit) (Standing.sat std S hsmall))) ∧
+    Function.Bijective (φ⟪χ_b⟫.codRestrict phiTarget
+      (phiRing_mem χ_b (Standing.hV std S) (Standing.T d S) (Standing.separate std S)
+        (Standing.witness std S hS) (Standing.ordinary std lit S) (Standing.baseG d S)
         (Standing.laws std lit) (Standing.sat std S hsmall))) :=
-  gamma% d std lit S _root_.IntegrationTCVF.Section3.notation_3_22 χ_g
+  gamma% d std lit S
+  ⟨_root_.IntegrationTCVF.Section3.notation_3_22 χ_g
     (Standing.hV std S)
     (Standing.T d S) (Standing.separate std S) (Standing.witness std S hS)
     (Standing.ordinary std lit S) (Standing.baseG d S) (Standing.defSharp lit S)
     (Standing.hmul std S) (Standing.laws std lit) (Standing.sat std S hsmall) (Standing.hres std)
     (Standing.negOne_mem d S) (Standing.trace std S) (Standing.cells std lit S)
     (Standing.smooth std lit) (Standing.ominRes std) (Standing.constRank std lit) (Standing.hv d)
-    (Standing.hs d S) (Standing.reps d S) (Standing.unitLine std lit S)
+    (Standing.hs d S) (Standing.reps d S) (Standing.unitLine std lit S),
+  _root_.IntegrationTCVF.Section3.notation_3_22 χ_b
+    (Standing.hV std S)
+    (Standing.T d S) (Standing.separate std S) (Standing.witness std S hS)
+    (Standing.ordinary std lit S) (Standing.baseG d S) (Standing.defSharp lit S)
+    (Standing.hmul std S) (Standing.laws std lit) (Standing.sat std S hsmall) (Standing.hres std)
+    (Standing.negOne_mem d S) (Standing.trace std S) (Standing.cells std lit S)
+    (Standing.smooth std lit) (Standing.ominRes std) (Standing.constRank std lit) (Standing.hv d)
+    (Standing.hs d S) (Standing.reps d S) (Standing.unitLine std lit S)⟩
 
 /-- **Notation 3.22, degree `0`** — `K μΓRES[0] ≅ ℤΓ`, by `[U] ↦ Σ_t χ(U_t) p_t`, where `Γ` is the
 signed value group of the base (`baseSignedGroup E G`). -/
@@ -343,9 +387,62 @@ theorem proposition_3_23 (d : CanonicalQEModel T Tv F powerGraph K) (std : Secti
     fun hk f => prop_3_23_vanish χ_g (Standing.hV std S) hk f,
     fun hk f => prop_3_23_vanish χ_b (Standing.hV std S) hk f⟩
 
+/-- **Remark 3.24, in `μΓ[2]` and `K μΓ[*]`** — `(t, x) ↦ (t, x/t)` is a morphism `E → E'` and
+`(a, b) ↦ (ab, b)` a morphism from `H²` (volume form `1`) onto `{t < x < 1}` (volume form `x⁻¹`),
+with linear parts of determinant `1`; `E` is cut into `{t < x < 1}`, `H × e` and `E'`; hence
+`[H]² + [H][e] = 0` in `K μΓ[*]`. -/
+theorem remark_3_24_value (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
+    (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d]) :
+    gamma% d std lit S
+    (Nonempty (MuValueObject.Hom E
+          (Eval (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S))
+          (E'val (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S))) ∧
+      Nonempty (MuValueObject.Hom E
+          (HHval (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S))
+          (Midval (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S))) ∧
+      (∀ p, (((quotValHom (F := E) (Standing.hV std S) (Standing.interpret d S)
+          (Standing.hmul std S)).toEquiv p).2 : Fin 2 → SignedValueGroup d.ring) =
+        ![p.2.val 0, p.2.val 1 / p.2.val 0]) ∧
+      (∀ p, HasLinearPartAt E (quotValHom (F := E) (Standing.hV std S) (Standing.interpret d S)
+          (Standing.hmul std S)).toEquiv p (quotValMatrix E)) ∧
+      (quotValMatrix E).det = 1 ∧
+      (∀ p, (((prodValHom (F := E) (Standing.hV std S) (Standing.interpret d S)
+          (Standing.hmul std S)).toEquiv p).2 : Fin 2 → SignedValueGroup d.ring) =
+        ![p.2.val 0 * p.2.val 1, p.2.val 1]) ∧
+      (∀ p, HasLinearPartAt E (prodValHom (F := E) (Standing.hV std S) (Standing.interpret d S)
+          (Standing.hmul std S)).toEquiv p (prodValMatrix E)) ∧
+      (prodValMatrix E).det = 1 ∧
+      (muGamma (J := Standing.JS d S) (Standing.A d S) E).cls
+          (Eval (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S)) =
+        (muGamma (J := Standing.JS d S) (Standing.A d S) E).cls
+            (Midval (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S)) +
+          (muGamma (J := Standing.JS d S) (Standing.A d S) E).cls
+            (Lineval (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S)) +
+          (muGamma (J := Standing.JS d S) (Standing.A d S) E).cls
+            (E'val (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S)) ∧
+      (muGamma (J := Standing.JS d S) (Standing.A d S) E).rcls
+          (halfVal (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S) 1) *
+        (muGamma (J := Standing.JS d S) (Standing.A d S) E).rcls
+          (halfVal (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S) 1) +
+      (muGamma (J := Standing.JS d S) (Standing.A d S) E).rcls
+          (halfVal (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S) 1) *
+        (muGamma (J := Standing.JS d S) (Standing.A d S) E).rcls (eVal (Standing.hmul std S)) =
+        0) :=
+  gamma% d std lit S
+  ⟨⟨quotValHom (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S)⟩,
+    ⟨prodValHom (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S)⟩,
+    quotValHom_apply (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S),
+    quotValHom_linearPart (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S),
+    quotValMatrix_det E,
+    prodValHom_apply (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S),
+    prodValHom_linearPart (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S),
+    prodValMatrix_det E,
+    cls_Eval_cut (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S),
+    relation_H_sq_value (Standing.hV std S) (Standing.interpret d S) (Standing.hmul std S)⟩
+
 /-- **Remark 3.24** — a ring homomorphism on `K μΓRV[*]` that kills `P` sends `[H^♯]` and `[1]` to
-elements of square `0`. The relation `[H]² + [H][e] = 0` behind it is stated for the lifts to `RV`
-(`remark_3_24_relation`), not for the two morphisms in `μΓ[2]` and the classes in `K μΓ[*]`. -/
+elements of square `0`. The relation `[H]² + [H][e] = 0` behind it is `remark_3_24_value` in
+`K μΓ[*]`, with its two morphisms in `μΓ[2]`, and `remark_3_24_relation` for the lifts to `RV`. -/
 theorem remark_3_24 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
     (hsmall : IsSmallBase std S) :
@@ -417,23 +514,29 @@ theorem remark_3_27 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2St
   gamma% d std lit S full% remark_3_27_graded
 
 /-- **Notation 3.28** — the quotient of `B^db = ℤ|Γ| ⊕ X fn^db(|Γ|, ℤ)[X]` (`dbTarget`) by the ideal
-`P` generated by the `p_γ - p₀` and `(o_γ + p₀) X` (`dbIdeal`) is identified with `ℤ[X]`. The
-product of `fn^db(|Γ|, ℤ)` is formed with `χ_g`; `χ_b` agrees with `χ_g` on doubly bounded sets
-(Notation 3.29), so it gives the same product. -/
+`P` generated by the `p_γ - p₀` and `(o_γ + p₀) X` (`dbIdeal`) is identified with `ℤ[X]`, for the
+product of `fn^db(|Γ|, ℤ)` formed with `χ_g` and for that formed with `χ_b` (the pair of the two
+identifications). -/
 def notation_3_28 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d]) :
     gamma% d std lit S
-    ((dbTarget χ_g (Standing.hV std S) ⧸ dbIdeal χ_g (Standing.hV std S)) ≃+* ℤ[X]) :=
-  gamma% d std lit S dbQuotientEquiv χ_g (Standing.hV std S) (fun D hD => Standing.semi lit S D hD)
+    ((dbTarget χ_g (Standing.hV std S) ⧸ dbIdeal χ_g (Standing.hV std S)) ≃+* ℤ[X]) ×
+      ((dbTarget χ_b (Standing.hV std S) ⧸ dbIdeal χ_b (Standing.hV std S)) ≃+* ℤ[X]) :=
+  gamma% d std lit S
+  (dbQuotientEquiv χ_g (Standing.hV std S) (fun D hD => Standing.semi lit S D hD),
+    dbQuotientEquiv χ_b (Standing.hV std S) (fun D hD => Standing.semi lit S D hD))
 
 /-- **Notation 3.28, the kernel** — the Euler integral of the coefficients `B^db → ℤ[X]` has kernel
-exactly `P` (with `χ_g`, as in `notation_3_28`). -/
+exactly `P`, for `χ_g` and for `χ_b`. -/
 theorem notation_3_28_kernel (d : CanonicalQEModel T Tv F powerGraph K)
     (std : Section2Standing d) (lit : PaperLiterature d)
     (S : canonical% d SortedSubstructure M₀[d]) :
     gamma% d std lit S
-    RingHom.ker (dbEuler χ_g (Standing.hV std S)) = dbIdeal χ_g (Standing.hV std S) :=
-  gamma% d std lit S ker_dbEuler χ_g (Standing.hV std S) (fun D hD => Standing.semi lit S D hD)
+    RingHom.ker (dbEuler χ_g (Standing.hV std S)) = dbIdeal χ_g (Standing.hV std S) ∧
+      RingHom.ker (dbEuler χ_b (Standing.hV std S)) = dbIdeal χ_b (Standing.hV std S) :=
+  gamma% d std lit S
+  ⟨ker_dbEuler χ_g (Standing.hV std S) (fun D hD => Standing.semi lit S D hD),
+    ker_dbEuler χ_b (Standing.hV std S) (fun D hD => Standing.semi lit S D hD)⟩
 
 /-- **Notation 3.29** — there is only one `λ : K μΓ^db[*] → ℤ|Γ| ⊕ X fn^db(|Γ|, ℤ)[X]`: the maps
 obtained from `χ_g` and `χ_b` have the same coefficients, as functions on `|Γ|`
@@ -533,8 +636,8 @@ theorem notation_3_30_congr (d : CanonicalQEModel T Tv F powerGraph K) (std : Se
       hlt hlt' h
 
 /-- **Notation 3.30, in `K μRV^db[*]`** — for degree-one classes, `[{t_γ}] = [1]` exactly when
-`|γ| = 0`. The direction `|γ| ≠ 0 → [{t_γ}] ≠ [1]` goes through Proposition 3.19 and the Euler
-characteristic `χ_g` of `|Γ|`. -/
+`|γ| = 0`. The statement does not involve an Euler characteristic of `|Γ|`; the proof of the
+direction `|γ| ≠ 0 → [{t_γ}] ≠ [1]` goes through Proposition 3.19 and uses `χ_g`. -/
 theorem notation_3_30_muRV (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
     (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S) :
@@ -549,8 +652,8 @@ theorem notation_3_30_muRV (d : CanonicalQEModel T Tv F powerGraph K) (std : Sec
     (Standing.ordinary std lit S) (Standing.unitLine std lit S) ht ht0
 
 /-- **Notation 3.30, in `K μΓRV^db[*]`** — for degree-one classes, `[{t_γ}] = [1]` exactly when
-`|γ| = 0`. The direction `|γ| ≠ 0 → [{t_γ}] ≠ [1]` goes through Proposition 3.19 and the Euler
-characteristic `χ_g` of `|Γ|`. -/
+`|γ| = 0`. The statement does not involve an Euler characteristic of `|Γ|`; the proof of the
+direction `|γ| ≠ 0 → [{t_γ}] ≠ [1]` goes through Proposition 3.19 and uses `χ_g`. -/
 theorem notation_3_30 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
     (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S) :
@@ -564,9 +667,8 @@ theorem notation_3_30 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2
 
 /-- **Proposition 3.31** — the graded ring homomorphism `𝔼^db : K μΓRV^db[*] → ℤ[X]`
 (`eulerRetractionDB`, the composite with `B^db / P ≅ ℤ[X]`) kills every `P_γ`, agrees with
-`φ / P` on `K μΓRES[*]`, and sends the class of an object of `μΓRV^db[k]` to `ℤ X^k`. It is built
-from `λ` and `fn^db(|Γ|, ℤ)` with `χ_g`; by Notation 3.29 `χ_b` gives the same `λ` and the same
-product. -/
+`φ / P` on `K μΓRES[*]`, and sends the class of an object of `μΓRV^db[k]` to `ℤ X^k`; for `𝔼^db`
+built from `λ` and `fn^db(|Γ|, ℤ)` with `χ_g` and for that built with `χ_b`. -/
 theorem proposition_3_31 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
     (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S) :
@@ -575,24 +677,37 @@ theorem proposition_3_31 (d : CanonicalQEModel T Tv F powerGraph K) (std : Secti
         (hG : Additive.ofMul (signedLabel d.ring d.convex t).2 ∈ Standing.G d S)
         (hlt : (signedLabel d.ring d.convex t).2 < 1),
         𝔼db⟪χ_g⟫ (Pgamma (Standing.interpret d S) (Standing.defSharp lit S) (Standing.hmul std S)
-          (Standing.hV std S) ht ht0 hG hlt) = 0) ∧
+            (Standing.hV std S) ht ht0 hG hlt) = 0 ∧
+          𝔼db⟪χ_b⟫ (Pgamma (Standing.interpret d S) (Standing.defSharp lit S)
+            (Standing.hmul std S) (Standing.hV std S) ht ht0 hG hlt) = 0) ∧
       (∀ x : (muGammaRES M₀[d] S).Ring,
         𝔼db⟪χ_g⟫ ((muGammaRES M₀[d] S).ringLift ((muGammaRVdb M₀[d] S).toRing.comp
             (resToDB (Standing.T d S) (Standing.separate std S) (Standing.witness std S hS))) x) =
-          eulerPoly χ_g (Standing.hV std S) (φ⟪χ_g⟫ x)) ∧
+            eulerPoly χ_g (Standing.hV std S) (φ⟪χ_g⟫ x) ∧
+          𝔼db⟪χ_b⟫ ((muGammaRES M₀[d] S).ringLift ((muGammaRVdb M₀[d] S).toRing.comp
+            (resToDB (Standing.T d S) (Standing.separate std S) (Standing.witness std S hS))) x) =
+            eulerPoly χ_b (Standing.hV std S) (φ⟪χ_b⟫ x)) ∧
       ∀ {k : ℕ} (W : (muGammaRVdb M₀[d] S).Obj k),
-        ∃ c : ℤ, 𝔼db⟪χ_g⟫ ((muGammaRVdb M₀[d] S).rcls W) = monomial k c :=
+        (∃ c : ℤ, 𝔼db⟪χ_g⟫ ((muGammaRVdb M₀[d] S).rcls W) = monomial k c) ∧
+          ∃ c : ℤ, 𝔼db⟪χ_b⟫ ((muGammaRVdb M₀[d] S).rcls W) = monomial k c :=
   gamma% d std lit S
-  ⟨fun ht ht0 hG hlt => (full% prop_3_31_Pgamma) χ_g (Standing.hV std S)
+  ⟨fun ht ht0 hG hlt =>
+    ⟨(full% prop_3_31_Pgamma) χ_g (Standing.hV std S)
       (Standing.ordinary std lit S) (Standing.unitLine std lit S) ht ht0 hG hlt,
-    (full% prop_3_31_residue_ring) χ_g (Standing.hV std S) (Standing.ordinary std lit S)
-      (Standing.unitLine std lit S),
-    fun W => (full% prop_3_31_graded) χ_g (Standing.hV std S) (Standing.ordinary std lit S)
-      (Standing.unitLine std lit S) W⟩
+    (full% prop_3_31_Pgamma) χ_b (Standing.hV std S)
+      (Standing.ordinary std lit S) (Standing.unitLine std lit S) ht ht0 hG hlt⟩,
+    fun x => ⟨(full% prop_3_31_residue_ring) χ_g (Standing.hV std S) (Standing.ordinary std lit S)
+      (Standing.unitLine std lit S) x,
+    (full% prop_3_31_residue_ring) χ_b (Standing.hV std S) (Standing.ordinary std lit S)
+      (Standing.unitLine std lit S) x⟩,
+    fun W => ⟨(full% prop_3_31_graded) χ_g (Standing.hV std S) (Standing.ordinary std lit S)
+      (Standing.unitLine std lit S) W,
+    (full% prop_3_31_graded) χ_b (Standing.hV std S) (Standing.ordinary std lit S)
+      (Standing.unitLine std lit S) W⟩⟩
 
 /-- **Proposition 3.31, with values in `B^db / P`** — `𝔼^db : K μΓRV^db[*] → B^db / P`
 (`eulerRetractionDBQuot`), followed by the identification `B^db / P ≅ ℤ[X]` of Notation 3.28, is
-`eulerRetractionDB` (with `χ_g`, as in `proposition_3_31`). -/
+`eulerRetractionDB`, for `χ_g` and for `χ_b`. -/
 theorem proposition_3_31_quotient (d : CanonicalQEModel T Tv F powerGraph K)
     (std : Section2Standing d) (lit : PaperLiterature d)
     (S : canonical% d SortedSubstructure M₀[d]) (hS : canonical% d IsStandingBase S)
@@ -602,8 +717,15 @@ theorem proposition_3_31_quotient (d : CanonicalQEModel T Tv F powerGraph K)
       dbQuotientEquiv χ_g (Standing.hV std S) (fun D hD => Standing.semi lit S D hD)
           ((full% eulerRetractionDBQuot) χ_g (Standing.hV std S) (Standing.ordinary std lit S)
             (Standing.unitLine std lit S) x) =
-        𝔼db⟪χ_g⟫ x :=
-  gamma% d std lit S fun x => (full% dbQuotientEquiv_eulerRetractionDBQuot) χ_g (Standing.hV std S)
-    (Standing.ordinary std lit S) (Standing.unitLine std lit S) x
+        𝔼db⟪χ_g⟫ x ∧
+      dbQuotientEquiv χ_b (Standing.hV std S) (fun D hD => Standing.semi lit S D hD)
+          ((full% eulerRetractionDBQuot) χ_b (Standing.hV std S) (Standing.ordinary std lit S)
+            (Standing.unitLine std lit S) x) =
+        𝔼db⟪χ_b⟫ x :=
+  gamma% d std lit S fun x =>
+  ⟨(full% dbQuotientEquiv_eulerRetractionDBQuot) χ_g (Standing.hV std S)
+    (Standing.ordinary std lit S) (Standing.unitLine std lit S) x,
+  (full% dbQuotientEquiv_eulerRetractionDBQuot) χ_b (Standing.hV std S)
+    (Standing.ordinary std lit S) (Standing.unitLine std lit S) x⟩
 
 end IntegrationTCVF.Section3.Paper

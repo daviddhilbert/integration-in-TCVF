@@ -127,6 +127,10 @@ public import TCVFSection3.ResidueDegreeZero
 public import TCVFSection3.ResidueRingIdentities
 public import TCVFSection3.VFFilteredUnion
 public import TCVFSection3.ValueGroupoids
+public import TCVFSection3.DegreeZeroFormed
+public import TCVFSection3.DifferentiablePieces
+public import TCVFSection3.Remark324Value
+public import TCVFSection3.ResidueEulerUnique
 public import TCVFSection3.PaperStatements
 public import TCVFSection3.Standing
 public import TCVFSection3.StandingModel
