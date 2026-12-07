@@ -7,7 +7,7 @@
     "generalized_euler_section5": "fc88d5f750fe0d29e71ce1a211514256ac0e4ada"
   },
   "sha256": {
-    "paper/integration-tcvf.tex": "e31147f314789cb5534be3d71bc1cfcbc4f7c4e061327d7f83fdaf6dabbb0992",
+    "paper/integration-tcvf.tex": "b364f2fe0ab1406d8cc3907fab0104b47a4bb7b426cbf12f646b809a524e848e",
     "section 2/lakefile.toml": "d7aac30bf41e6fbee22db00a858d502387f294058ad6ecd201c479bf144ee4d0",
     "section 2/lake-manifest.json": "802d713896c658db0f8b6e4685d9ee931cd8af316619a68c9bac67bb05a16f11",
     "section 2/lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",

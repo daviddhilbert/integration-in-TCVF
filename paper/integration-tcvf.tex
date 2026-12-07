@@ -430,6 +430,7 @@
 \DeclareMathOperator{\Lat}{Lat}
 \DeclareMathOperator{\dsh}{\sharp\sharp}
 
+\setlength{\emergencystretch}{1em}
 \begin{document}
 
 \title[Integration in $\TCVF$]{Integration in power-bounded $T$-convex valued fields}
@@ -503,7 +504,7 @@ with the constant volume form $1$, and it does not depend on the choice of $t_\g
 
 The reader should keep in mind that the construction of the isomorphism $\int^\diamond$ encompasses significant technical complications, which constitute the bulk of the work below, but it is still possible to run it with the other ones in parallel so that we do not have to do everything twice with slight variations. This is the reason why some of the definitions are not as concise as they could be and many statements and proofs carry two cases.
 
-The results of Sections~2--5 of this paper are formalized in the proof assistant Lean~4: \href{https://github.com/daviddhilbert/integration-in-TCVF/tree/v1.0.0}{github.com/daviddhilbert/integration-in-TCVF}, release v1.0.0, which also contains this paper. Its blueprint, \href{https://daviddhilbert.github.io/integration-in-TCVF/}{daviddhilbert.github.io/integration-in-TCVF}, links each numbered statement to the corresponding Lean declarations. The formalization builds on that of \cite{Yin:tcon:I} and takes as inputs the results from the literature that the text cites, as listed in its documentation.
+The results of Sections~2--5 of this paper are formalized in the proof assistant Lean~4: \href{https://github.com/daviddhilbert/integration-in-TCVF/tree/v1.0.0}{github.com/\allowbreak daviddhilbert/\allowbreak integration-in-TCVF}, release v1.0.0, which also contains this paper. Its blueprint, \href{https://daviddhilbert.github.io/integration-in-TCVF/}{daviddhilbert.github.io/\allowbreak integration-in-TCVF}, links each numbered statement to the corresponding Lean declarations. The formalization builds on that of \cite{Yin:tcon:I} and takes as inputs the results from the literature that the text cites, as listed in its documentation.
 
 \section{Definability in $T$-convex valued fields}
 
@@ -2041,11 +2042,11 @@ James Tyne, \emph{{$T$}-levels and {$T$}-convexity}, Ph.D. thesis, University
 \bibitem{yin:hk:part:3}
 Yimu Yin, \emph{{F}ourier transform of the additive group in algebraically
   closed valued fields}, Selecta Mathematica \textbf{20} (2014), no.~4,
-  1111--1157, arXiv:0903.1097.
+  1111--1157, arXiv:0903.1097; a revised version is formalized in Lean~4, in a bounded setting: \href{https://github.com/daviddhilbert/Fourier-ACVF/tree/v1.0.0}{github.com/\allowbreak daviddhilbert/\allowbreak Fourier-ACVF}, release v1.0.0, which also contains that version.
 
 \bibitem{Yin:tcon:I}
 \bysame, \emph{Generalized {E}uler characteristic in power-bounded {$T$}-convex
-  valued fields}, Compositio Mathematica \textbf{153} (2017), no.~12, 2591--2642, arXiv:1509.07695v2; results are cited with the numbering of this arXiv version, which is also that of the revised manuscript with the formalization of its Sections~2--5, \href{https://github.com/daviddhilbert/generalized-Euler/tree/v1.0.4}{github.com/daviddhilbert/generalized-Euler}, tag v1.0.4.
+  valued fields}, Compositio Mathematica \textbf{153} (2017), no.~12, 2591--2642, arXiv:1509.07695v2; results are cited with the numbering of this arXiv version, which is also that of the revised manuscript with the formalization of its Sections~2--5, \href{https://github.com/daviddhilbert/generalized-Euler/tree/v1.0.4}{github.com/\allowbreak daviddhilbert/\allowbreak generalized-Euler}, tag v1.0.4.
 
 \end{thebibliography}
 
