@@ -18,6 +18,7 @@ public import TCVFSection4.RelativePaperRecoding
 public import TCVFSection4.Remark412Paper
 public import TCVFSection4.Remark49SingleRadius
 public import TCVFSection4.Lemma431PaperPseudo
+public import TCVFSection4.Lemma431Paper
 public import TCVFSection4.PaperSettingCharts
 public import TCVFSection4.ValuativeComposition
 import all TCVFSection4.DiamondHomCovariance
@@ -1894,6 +1895,97 @@ theorem lemma_4_31 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   intro S hS hSmall r q A B hAfin hBfin f hinj himg hf
   exact IntegrationTCVF.Section4.lemma_4_31_paper_rvLabels M.d.orderedTerms
     (M.preparationInputs hS hSmall) (M.positioningCharts lit hSmall) hAfin hBfin hinj himg hf
+
+/-- **Lemma 4.31**, second part, for `μVF^◇[1]`. For a morphism between proper invariant
+objects, the special bijections may be taken proper, with continuous foci, proper covariant,
+with doubly bounded `RV`-pullbacks as images, and `f` induces a bijection of their labels. -/
+theorem lemma_4_31_proper (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → IsSmallBase M.toSection2Standing S →
+    ∀ {𝒜 ℬ : MuVFObject M₀ S 1},
+      IsProperInvariantPairOver S (fromSorted 𝒜.carrier)
+        (IntegrationTCVF.Section4.MuVFObject.formExt 𝒜) →
+      IsProperInvariantPairOver S (fromSorted ℬ.carrier)
+        (IntegrationTCVF.Section4.MuVFObject.formExt ℬ) →
+      ∀ f : DiamondHom 𝒜 ℬ,
+      let A := fromSorted 𝒜.carrier
+      let B := fromSorted ℬ.carrier
+      ∃ (ra rb : ℕ) (TA : Pts[1, 𝒜.rvArity] → Pts[1, ra])
+        (TB : Pts[1, ℬ.rvArity] → Pts[1, rb]),
+        IsPaperProperSpecialCovariant S
+          (fun {_} T D => IntegrationTCVF.Section4.Centripetal.FocusContinuousOn T D) A TA ∧
+        IsPaperProperSpecialCovariant S
+          (fun {_} T D => IntegrationTCVF.Section4.Centripetal.FocusContinuousOn T D) B TB ∧
+        rvHull 𝒪 (TA '' A) = TA '' A ∧ rvHull 𝒪 (TB '' B) = TB '' B ∧
+        IsDoublyBoundedVF 𝒪 (Prod.fst '' (TA '' A)) ∧
+        IsDoublyBoundedVF 𝒪 (Prod.fst '' (TB '' B)) ∧
+        IsDoublyBoundedRV 𝒪 (Prod.snd '' (TA '' A)) ∧
+        IsDoublyBoundedRV 𝒪 (Prod.snd '' (TB '' B)) ∧
+        IsProperCovariantOver S A TA ∧ IsProperCovariantOver S B TB ∧
+        ∃ φ : polydiscRVMap 𝒪 '' (TA '' A) ≃ polydiscRVMap 𝒪 '' (TB '' B),
+          ∀ x (hx : x ∈ A),
+            (φ ⟨polydiscRVMap 𝒪 (TA x), TA x, mem_image_of_mem TA hx, rfl⟩).val =
+              polydiscRVMap 𝒪 (TB (f.map x)) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall 𝒜 ℬ h𝒜 hℬ f
+  have I := M.covarianceInputs
+  have pts : BaseVFPoints S := M.baseVFPoints hS
+  exact IntegrationTCVF.Section4.lemma_4_31_paper_diamond I (M.muVFInputs_of_standing lit hS hSmall)
+    (M.preparationInputs hS hSmall) (M.positioningCharts lit hSmall) pts
+    ((IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver I pts 𝒜).mpr h𝒜)
+    ((IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver I pts ℬ).mpr hℬ) f
+
+/-- **Lemma 4.31**, second part, for `μΓVF^◇[1]`. -/
+theorem lemma_4_31_proper_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → IsSmallBase M.toSection2Standing S →
+    ∀ {𝒜 ℬ : MuGammaVFObject M₀ S 1},
+      IsProperInvariantGammaPairOver S (fromSorted 𝒜.carrier)
+        (IntegrationTCVF.Section4.MuGammaVFObject.formExt 𝒜) →
+      IsProperInvariantGammaPairOver S (fromSorted ℬ.carrier)
+        (IntegrationTCVF.Section4.MuGammaVFObject.formExt ℬ) →
+      ∀ f : GammaDiamondHom 𝒜 ℬ,
+      let A := fromSorted 𝒜.carrier
+      let B := fromSorted ℬ.carrier
+      ∃ (ra rb : ℕ) (TA : Pts[1, 𝒜.rvArity] → Pts[1, ra])
+        (TB : Pts[1, ℬ.rvArity] → Pts[1, rb]),
+        IsPaperProperSpecialCovariant S
+          (fun {_} T D => IntegrationTCVF.Section4.Centripetal.FocusContinuousOn T D) A TA ∧
+        IsPaperProperSpecialCovariant S
+          (fun {_} T D => IntegrationTCVF.Section4.Centripetal.FocusContinuousOn T D) B TB ∧
+        rvHull 𝒪 (TA '' A) = TA '' A ∧ rvHull 𝒪 (TB '' B) = TB '' B ∧
+        IsDoublyBoundedVF 𝒪 (Prod.fst '' (TA '' A)) ∧
+        IsDoublyBoundedVF 𝒪 (Prod.fst '' (TB '' B)) ∧
+        IsDoublyBoundedRV 𝒪 (Prod.snd '' (TA '' A)) ∧
+        IsDoublyBoundedRV 𝒪 (Prod.snd '' (TB '' B)) ∧
+        IsProperCovariantOver S A TA ∧ IsProperCovariantOver S B TB ∧
+        ∃ φ : polydiscRVMap 𝒪 '' (TA '' A) ≃ polydiscRVMap 𝒪 '' (TB '' B),
+          ∀ x (hx : x ∈ A),
+            (φ ⟨polydiscRVMap 𝒪 (TA x), TA x, mem_image_of_mem TA hx, rfl⟩).val =
+              polydiscRVMap 𝒪 (TB (f.map x)) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall 𝒜 ℬ h𝒜 hℬ f
+  have I := M.covarianceInputs
+  have pts : BaseVFPoints S := M.baseVFPoints hS
+  exact IntegrationTCVF.Section4.lemma_4_31_paper_gammaDiamond I
+    (M.muVFInputs_of_standing lit hS hSmall)
+    (M.preparationInputs hS hSmall) (M.positioningCharts lit hSmall) pts
+    ((IntegrationTCVF.Section4.MuGammaVFObject.isProperInvariantObject_iff_pairOver I pts
+      𝒜).mpr h𝒜)
+    ((IntegrationTCVF.Section4.MuGammaVFObject.isProperInvariantObject_iff_pairOver I pts
+      ℬ).mpr hℬ) f
 
 section StandingBase
 
