@@ -62,6 +62,7 @@ public import TCVFSection4.CentripetalGeometry
 public import TCVFSection4.PaperForms
 public import TCVFSection4.DiamondHomCovariance
 public import TCVFSection4.LiftCompletion
+public import TCVFSection4.PaperSetting
 public import TCVFSection4.RelativeProperSpecial
 public import TCVFSection4.UnmeasuredFactorization
 
