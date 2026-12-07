@@ -89,6 +89,7 @@ public import TCVFSection3.ValueFace
 public import TCVFSection3.RVFace
 public import TCVFSection3.Remark327
 public import TCVFSection3.DoublyBoundedRV
+public import TCVFSection3.RVDiscs
 public import TCVFSection3.Notation330
 public import TCVFSection3.PlainClasses
 public import TCVFSection3.Remark35

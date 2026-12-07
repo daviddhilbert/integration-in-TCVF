@@ -13,7 +13,8 @@ For a definable point `t = t_γ` of `RV` with `|γ| > 0` (in Lean's orientation,
 the element
 `P_γ = [RV°° ∖ RV°°_{|γ|}] + [{t_γ}] - [1]`, a degree-one element of the ring `K μΓRV^db[*]`,
 with the volume form `1` (`Pgamma`). The annulus `RV°° ∖ RV°°_{|γ|}` is the lift `(D^♯, 1)` of
-`D = {x ∈ Γ : |γ| ≤ |x| < 1}` with both signs (`annulusObj`, `annulusObj_carrier`), and `{t}`
+`D = {x ∈ Γ : |γ| ≤ |x| < 1}` with both signs (`annulusObj`, `annulusObj_carrier`; its set is
+`RVoo O \ RVooRadius O |γ|` by `annulusObj_carrier_eq_diff` of module `Notation330`), and `{t}`
 (`tpointObj`) is `[t] · [1]` (`cls_point_mul_oneObj`), where `[t]` is the point of degree `0` with
 the volume form `vrv(t)`. Two choices of `t_γ` with the same signed value give the same `P_γ`
 (`Pgamma_congr`), and `[{t_γ}] ≠ [1]` when `|γ| ≠ 0` (`tpoint_ne_one`).
@@ -364,7 +365,8 @@ theorem labValue_mem_base {t : RV0 O} (hc : A.Definable JS
 /-! #### The objects of Notation 3.30 -/
 
 /-- **`RV°° ∖ RV°°_γ`** with the volume form `1`, for `u = |γ|`: the lift `(D^♯, 1)` of
-`annulusVal`. -/
+`annulusVal`. Its set is `RVoo O \ RVooRadius O u`, with `RV°°_u = rv(𝔐_u ∖ 0)`
+(`annulusObj_carrier_eq_diff`, module `Notation330`). -/
 @[expose]
 def annulusObj {u : O.ValueGroupˣ} (hg : Additive.ofMul u ∈ G) : MuGammaRVObject M₀ S 1 :=
   sharpObject defSharp (annulusSet_definable hV interpret hg) (fun _ => 1)

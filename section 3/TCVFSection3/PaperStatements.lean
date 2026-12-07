@@ -604,10 +604,32 @@ theorem notation_3_29_chi_any (d : CanonicalQEModel T Tv F powerGraph K)
   gamma% d std lit S fun hD hb =>
     EulerCharacteristic.chi_eq_of_bounded (Standing.hV std S) χ χ' (Standing.semi lit S) hD hb
 
+/-- **Notation 3.30, the sets `RV°°_δ`** — for every extended radius `δ ∈ |Γ|_∞` (an element of
+`O.ValueGroup`, whose `0` is the paper's `∞`), `RV°°_δ = rv(𝔐_δ ∖ 0)` (`RVooRadius`, by
+definition) is the set of nonzero `x` with `|vrv(x)| < δ`; `RV°°_1 = RV°°` (the paper's `RV°°_0`)
+and `RV°°_0 = ∅` (the paper's `RV°°_∞`). -/
+theorem notation_3_30_sets (d : CanonicalQEModel T Tv F powerGraph K) :
+    canonical% d
+    (∀ (δ : d.ring.ValueGroup) (x : Fin 1 → RV0 d.ring),
+      x ∈ RVooRadius d.ring δ ↔ x 0 ≠ 0 ∧ unsignedValue d.ring (x 0) < δ) ∧
+    RVooRadius d.ring 1 = RVoo d.ring ∧ RVooRadius d.ring 0 = ∅ :=
+  canonical% d ⟨fun _ _ => mem_RVooRadius_iff, RVooRadius_one, RVooRadius_zero⟩
+
+/-- **Notation 3.30, the annulus** — for `|γ| > 0` with `|γ|` in the base, the set of the annulus
+object `annulusObj` used in `P_γ` is `RV°° ∖ RV°°_{|γ|}`, in Lean's orientation. -/
+theorem notation_3_30_annulus (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
+    (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d]) :
+    gamma% d std lit S
+    ∀ {u : d.ring.ValueGroupˣ} (hg : Additive.ofMul u ∈ Standing.G d S),
+      (annulusObj (Standing.interpret d S) (Standing.defSharp lit S) (Standing.hmul std S)
+          (Standing.hV std S) hg).carrier =
+        RVoo d.ring \ RVooRadius d.ring (u : d.ring.ValueGroup) :=
+  gamma% d std lit S fun hg => annulusObj_carrier_eq_diff (Standing.interpret d S)
+    (Standing.defSharp lit S) (Standing.hmul std S) (Standing.hV std S) hg
+
 /-- **Notation 3.30, in `K RV^db[*]`** — `[{t}] = [1]` for every nonzero point `t` over the base.
 The element `P_γ` is `PgammaRV`, `PgammaMuRV` and `Pgamma` in the three rings; it is built from the
-annulus `RV°° ∖ RV°°_{|γ|}` (`annulusObj`), and the sets `RV°°_γ` are not defined for every `γ`.
-It holds over every base. -/
+annulus `RV°° ∖ RV°°_{|γ|}` (`annulusObj`, `notation_3_30_annulus`). It holds over every base. -/
 theorem notation_3_30_rv (d : CanonicalQEModel T Tv F powerGraph K)
     (S : canonical% d SortedSubstructure M₀[d]) :
     canonical% d

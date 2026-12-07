@@ -2,6 +2,7 @@ module
 
 public import TCVFSection3.DoublyBoundedRV
 public import TCVFSection3.Proposition331
+public import TCVFSection3.RVDiscs
 import all Section4.ValuePullback
 import all Section4.Objects
 
@@ -9,7 +10,9 @@ import all Section4.Objects
 # Notation 3.30 in `K RV^db[*]` and `K μRV^db[*]`, in degree one
 
 For a point `t = t_γ` of `RV` over the base with `|vrv(t)| < 1` (the paper's `|γ| > 0`, in Lean's
-orientation), `P_γ = [RV°° ∖ RV°°_{|γ|}] + [{t_γ}] - [1]`, a combination of degree-one classes:
+orientation), `P_γ = [RV°° ∖ RV°°_{|γ|}] + [{t_γ}] - [1]`, a combination of degree-one classes.
+The set of the annulus object is `RV°° ∖ RV°°_{|γ|}`, with `RV°°_δ = rv(𝔐_δ ∖ 0)` defined for every
+extended radius `δ` (`RVooRadius`, module `RVDiscs`; `annulusObj_carrier_eq_diff`). `P_γ` lies:
 
 * in the ring `K RV^db[*]` (`PgammaRV`); there `[{t}] = [1]` for every nonzero point `t` over the
   base, since `x ↦ x / t` is a definable bijection (`rvdb_point_eq_one`), so `P_γ` is the class
@@ -181,6 +184,16 @@ local notation "lab" => signedLabel O hO.out
 
 omit [IsStrictOrderedModule F (Additive O.ValueGroupˣ)] [DenselyOrdered O.ValueGroupˣ]
   [Nontrivial O.ValueGroupˣ] [IsStrictOrderedRing F] [Module F (Additive (PositiveRV O))]
+  [LinearOrder F] in
+/-- **The annulus of Notation 3.30 is `RV°° ∖ RV°°_{|γ|}`**: the set of `annulusObj` for `u = |γ|`
+is the difference of `RV°° = RV°°_1` and `RV°°_u = rv(𝔐_u ∖ 0)`, in Lean's orientation. -/
+theorem annulusObj_carrier_eq_diff {u : O.ValueGroupˣ} (hg : Additive.ofMul u ∈ G) :
+    (annulusObj interpret defSharp hmul hV hg).carrier = RVoo O \ RVooRadius O (u : O.ValueGroup) := by
+  rw [annulusObj_carrier, RVoo_diff_RVooRadius]
+
+
+omit [IsStrictOrderedModule F (Additive O.ValueGroupˣ)] [DenselyOrdered O.ValueGroupˣ]
+  [Nontrivial O.ValueGroupˣ] [IsStrictOrderedRing F] [Module F (Additive (PositiveRV O))]
   [Field F] [LinearOrder F] [Module F (Additive O.ValueGroupˣ)] in
 /-- **`[{t}] = [1]`** for the degree-one classes in `K RV^db[*]`, for every nonzero point `t` over
 the base. -/
@@ -191,7 +204,8 @@ theorem rvdb_point_eq_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
   exact GradedScissors.rcls_eq_of_iso (C := rvdb M₀ S) (show RVDefinablyEquivalent _ _ _ _ from ⟨e, he⟩)
 
 /-- **Notation 3.30: `P_γ = [RV°° ∖ RV°°_{|γ|}] + [{t_γ}] - [1]`**, a degree-one element of the
-ring `K RV^db[*]`. -/
+ring `K RV^db[*]`; the set of the annulus object is `RVoo O \ RVooRadius O |γ|`
+(`annulusObj_carrier_eq_diff`). -/
 @[expose]
 def PgammaRV {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
     (hG : Additive.ofMul (lab t).2 ∈ G) (hsmall : (lab t).2 < 1) : (rvdb M₀ S).Ring :=
