@@ -162,14 +162,18 @@ structure PaperLiterature [T.IsUniversal] (d : CanonicalQEModel T Tv F powerGrap
       χ.rayValue = -1
   /-- The bounded Euler characteristic `χ_b` of `|Γ|`, with value `0` on a half-line
   (Kageyama–Fujita, *Grothendieck rings of o-minimal expansions of ordered abelian groups*,
-  arXiv math/0505341: Definition 24, with Lemmas 17–18, Proposition 19, Corollary 20 and
-  Proposition 23, for divisible ordered abelian groups by their Example 12; see also
-  Hrushovski–Kazhdan, *Integration in valued fields*, §9). Additivity, invariance under definable
-  bijections and the values on points and half-lines are stated there. The finiteness of the values
-  on the fibres of a definable family, the definability of their level sets and the projection
-  formula are not stated verbatim: they follow from Proposition 19 (on each cell of a decomposition
-  of the base the fibres have a constant value, and the part over the cell has the product value)
-  with Lemma 18, by summing over the finitely many cells. -/
+  arXiv math/0505341: Definition 24, with Lemmas 17–18 and 21–22, Proposition 19, Corollary 20
+  and Proposition 23; see also Hrushovski–Kazhdan, *Integration in valued fields*, §9). Their
+  Lemmas 21–22, Proposition 23 and Definition 24 assume the Bounded Condition (a set in definable
+  bijection with a bounded set is bounded), which their Example 12 checks for divisible ordered
+  abelian groups. For `|Γ|`, an ordered vector space over the field of exponents, the same argument
+  applies: by their Proposition 11 it suffices that no definable injection maps a half-line into a
+  bounded set, and on a final segment such a map is `x ↦ λx + μ` with `λ ≠ 0`. Additivity,
+  invariance under definable bijections and the values on points and half-lines are stated there.
+  The finiteness of the values on the fibres of a definable family, the definability of their level
+  sets and the projection formula are not stated verbatim: they follow from Proposition 19 (on each
+  cell of a decomposition of the base the fibres have a constant value, and the part over the cell
+  has the product value) with Lemma 18 and Corollary 20, by summing over the finitely many cells. -/
   eulerBounded :
     letI := d.field
     letI := d.order

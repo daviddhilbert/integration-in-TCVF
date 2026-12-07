@@ -504,7 +504,7 @@ with the constant volume form $1$, and it does not depend on the choice of $t_\g
 
 The reader should keep in mind that the construction of the isomorphism $\int^\diamond$ encompasses significant technical complications, which constitute the bulk of the work below, but it is still possible to run it with the other ones in parallel so that we do not have to do everything twice with slight variations. This is the reason why some of the definitions are not as concise as they could be and many statements and proofs carry two cases.
 
-The results of Sections~2--5 of this paper are formalized in the proof assistant Lean~4: \href{https://github.com/daviddhilbert/integration-in-TCVF/tree/v1.1.0}{github.com/\allowbreak daviddhilbert/\allowbreak integration-in-TCVF}, release v1.1.0, which also contains this paper. Every numbered statement of these sections has a Lean counterpart in the form stated here, under the standing assumptions of the paper; Question~4.15 is stated there but, being open, not answered. The formalization builds on that of \cite{Yin:tcon:I}, and its other inputs are results from the literature that the text cites, which its documentation lists. Its blueprint, \href{https://daviddhilbert.github.io/integration-in-TCVF/}{daviddhilbert.github.io/\allowbreak integration-in-TCVF}, links each numbered statement to the corresponding Lean declarations and says how the Lean statement reads the text where the text leaves a choice.
+The results of Sections~2--5 of this paper are formalized in the proof assistant Lean~4: \href{https://github.com/daviddhilbert/integration-in-TCVF/tree/v1.1.1}{github.com/\allowbreak daviddhilbert/\allowbreak integration-in-TCVF}, release v1.1.1, which also contains this paper. Every numbered statement of these sections has a Lean counterpart in the form stated here, under the standing assumptions of the paper; Question~4.15 is stated there but, being open, not answered. The formalization builds on that of \cite{Yin:tcon:I}, and its other inputs are results from the literature that the text cites, which its documentation lists. Its blueprint, \href{https://daviddhilbert.github.io/integration-in-TCVF/}{daviddhilbert.github.io/\allowbreak integration-in-TCVF}, links each numbered statement to the corresponding Lean declarations and says how the Lean statement reads the text where the text leaves a choice.
 
 \section{Definability in $T$-convex valued fields}
 
@@ -941,7 +941,7 @@ Let $k > 0$ and $(U, \omega)$ be an object of $\mgRES[k]$ with $\vrv(U) = \gamma
 \[
 \gsk \mgRES[k] \cong \gsk \vgRES[k].
 \]
-This does not hold for the other pairs, though.
+For the other pairs, though, the map induced by the inclusion is not bijective, already for $k = 1$.
 \end{rem}
 
 \begin{defn}[$\Gamma$-categories]\label{def:Ga:cat}
@@ -1192,21 +1192,21 @@ Our  task in this section is to connect $\gsk \mVF[*]$ with $\gsk \mRV[*]$, or m
 \begin{defn}\label{defn:binv}
 For each element $\gamma \in \absG_\infty$, let
 $\pi_\gamma: \VF \fun \VF / \MM_{\gamma}$
-be the natural  map. If $\gamma = (\gamma_1, \ldots, \gamma_n) \in \absG_\infty^n$ then $\pi_{\gamma}$ denotes the product of the maps $\pi_{\gamma_i}$. Let $\alpha \in \absG_\infty^n$ and $\beta \in \absG_\infty^m$. We say that a function $f :A \fun B$ with $A \sub \VF^n$ and $B \sub \VF^m$  is \memph{$(\alpha, \beta)$-covariant} if it $(\pi_{\alpha}, \pi_{\beta})$-contracts to a function $f_\downarrow : \pi_{\alpha}(A) \fun \pi_{\beta}(B)$, that is, $\pi_{\beta} \circ f = f_\downarrow \circ \pi_{\alpha}$. For simplicity, we shall often suppress mention of parameters and refer to $(\alpha, \beta)$-covariant functions as $(\alpha, -)$-covariant or $(-,\beta)$-covariant or just  covariant functions. A set $A \sub \VF^n$ is \memph{$\alpha$-invariant} if its characteristic function is $(\alpha, 0)$-covariant.
+be the natural  map. If $\gamma = (\gamma_1, \ldots, \gamma_n) \in \absG_\infty^n$ then $\pi_{\gamma}$ denotes the product of the maps $\pi_{\gamma_i}$. Let $\alpha \in \absG_\infty^n$ and $\beta \in \absG_\infty^m$. We say that a function $f :A \fun B$ with $A \sub \VF^n$ and $B \sub \VF^m$  is \memph{$(\alpha, \beta)$-covariant} if it $(\pi_{\alpha}, \pi_{\beta})$-contracts to a function $f_\downarrow : \pi_{\alpha}(A) \fun \pi_{\beta}(B)$, that is, $\pi_{\beta} \circ f = f_\downarrow \circ \pi_{\alpha}$. For simplicity, we shall often suppress mention of parameters and refer to $(\alpha, \beta)$-covariant functions as $(\alpha, -)$-covariant or $(-,\beta)$-covariant or just  covariant functions. A set $A \sub \VF^n$ is \memph{$\alpha$-invariant} if its characteristic function is $(\alpha, 0)$-covariant. An element $\gamma \in \absG_\infty$ in place of a tuple stands for the tuple $(\gamma, \ldots, \gamma)$.
 
-More generally, for sets $A$, $B$ with $\RV$-coordinates, the function $f : A \fun B$ is \memph{covariant} if every one of its $\VF$-fibers $f_{t}$   is $(\alpha_{t}, \beta_{t})$-covariant  for some $(\alpha_{t}, \beta_{t}) \in \absG_\infty$  (this is in line with Terminology~\ref{rvfiber}). Accordingly, a set is \memph{invariant} if (every $\VF$-fiber of) its characteristic function is $(-, 0)$-covariant.
+More generally, for sets $A$, $B$ with $\RV$-coordinates, the function $f : A \fun B$ is \memph{covariant} if every one of its $\VF$-fibers $f_{t}$   is $(\alpha_{t}, \beta_{t})$-covariant  for some tuples $\alpha_{t}$, $\beta_{t}$ of elements of $\absG_\infty$  (this is in line with Terminology~\ref{rvfiber}). Accordingly, a set is \memph{invariant} if (every $\VF$-fiber of) its characteristic function is $(-, 0)$-covariant.
 \end{defn}
 
 \begin{ter}\label{prop:pseu}
 Of course  $(\infty, \infty)$-covariance is a vacuous requirement on a definable function, as $\infty$-invariance on a definable set; we shall call them \memph{pseudo} covariance and \memph{pseudo} invariance. On the other hand, we say that a definable function $f$ on $A$ is \memph{proper covariant} if
 \begin{itemize}
   \item the sets $A_{\VF}$, $f(A)_{\VF}$ are bounded and the sets $A_{\RV}$, $f(A)_{\RV}$ are  doubly bounded,
-  \item for each $\VF$-fiber $f_{t}$ of $f$ there is a $t$-definable tuple $(\alpha_t, \beta_t) \in \absG$ such that $f_t$ is $(\alpha_{t}, \beta_{t})$-covariant, $\dom(f_{t})$ is $\alpha_t$-invariant, and $\ran(f_{t})$ is $\beta_t$-invariant.
+  \item for each $\VF$-fiber $f_{t}$ of $f$ there is a $t$-definable tuple $(\alpha_t, \beta_t)$ of elements of $\absG$ such that $f_t$ is $(\alpha_{t}, \beta_{t})$-covariant, $\dom(f_{t})$ is $\alpha_t$-invariant, and $\ran(f_{t})$ is $\beta_t$-invariant.
 \end{itemize}
 
 Actually, if $A_t$ is closed for every $t \in A_{\RV}$ and the $\RV$-coordinates of $f(A)$ are nonzero then  there is no need to demand that $f(A)_{\RV}$ be doubly bounded, since it is implied by the other conditions: There is an $\go$-partition $p: A \fun \absG$ such that, for each open polydisc $\gb$ in question, $f(\gb)$ lies in the range of some $\VF$-fiber of $f$. This, by Lemma~\ref{vol:par:bounded}, yields a definable surjection $A \fun \abvrv(f(A)_{\RV})$ that satisfies the assumption of Lemma~\ref{invar:db}, and hence the set $f(A)_{\RV}$ is doubly bounded.
 
-Observe also that if $f$ is proper covariant then, since $(A \times f(A))_{\RV}$ is  doubly bounded, by Lemma~\ref{db:to:db}, there is a definable element $\gamma \in \absG$ such that every $\VF$-fiber $f_{t}$ of $f$ is $(\gamma, \beta_{t})$-covariant (but not necessarily $(\gamma, \gamma)$-covariant) and $\dom(f_{t})$,  $\ran(f_{t})$ are both $\gamma$-invariant.
+Observe also that if $f$ is proper covariant then, choosing the tuples $(\alpha_t, \beta_t)$ definably in $t$, which is possible by compactness, and since $(A \times f(A))_{\RV}$ is  doubly bounded, by Lemma~\ref{db:to:db}, there is a definable element $\gamma \in \absG$ such that every $\VF$-fiber $f_{t}$ of $f$ is $(\gamma, \beta_{t})$-covariant (but not necessarily $(\gamma, \gamma)$-covariant) and $\dom(f_{t})$,  $\ran(f_{t})$ are both $\gamma$-invariant.
 
 We are only interested in proper and pseudo covariant functions, and no covariant functions other than these shall be considered. Accordingly, an invariant set $A$ is either pseudo or proper, where $A$ is \memph{proper} if its projection into the $\RV$-coordinates is proper covariant, in particular, $A_{\VF}$ is bounded and $A_{\RV}$ is doubly bounded (there are various ways to interpret properness when the range of a function has no $\VF$-coordinates, and the task of choosing one is left to the reader). It follows from the discussion above that if $A$ is proper invariant then $A$ is $\gamma$-invariant for all sufficiently large definable elements $\gamma \in \absG$.
 \end{ter}
@@ -1269,7 +1269,7 @@ be a definable function whose graph is contained in $C$, that is, for each $\RV$
 \]
 Suppose that there is an $\rv(\gp)$-definable tuple $(\alpha_{\gp}, \beta_{\gp}) \in \absG_\infty$ such that
 \begin{itemize}
-  \item $\gp \cap A$ is $(\alpha_{\gp}, \beta_{\gp})$-invariant and $\lambda_{\gp}$ is  $(\alpha_{\gp}, \beta_{\gp})$-covariant,
+  \item $\gp \cap A$ is $(\alpha_{\gp}, \beta_{\gp})$-invariant and $\lambda_{\gp}$ is  $(\alpha_{\gp}, \beta_{\gp})$-covariant, where $\beta_{\gp}$ is the radius of the first coordinate and $\alpha_{\gp}$ that of each of the others,
   \item $(\alpha_{\gp}, \beta_{\gp}) = \infty$ for all $\gp$ if $A$ is pseudo and $(\alpha_{\gp}, \beta_{\gp}) \in \absG$ for all $\gp$ if $A$ is proper.
 \end{itemize}
 

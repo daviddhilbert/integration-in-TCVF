@@ -55,8 +55,10 @@ The paper statements assume only the paper's standing hypotheses and the literat
   hypotheses;
 - `Section2Literature` and `PaperLiterature` (sections 2 and 3): the results from the literature
   that the paper cites, each field with its source. One of them goes slightly beyond the wording of
-  its source: the family and Fubini properties of the bounded Euler characteristic of Kageyama and
-  Fujita are short consequences of their Proposition 19, not stated there;
+  its source: the bounded Euler characteristic of Kageyama and Fujita. Its family and Fubini
+  properties are short consequences of their Proposition 19, not stated there, and their Bounded
+  Condition, which they check for divisible ordered abelian groups, holds for `|Γ|` as an ordered
+  vector space over the field of exponents by the same argument;
 - `PaperModel` (section 4), which holds `Section2Standing`, and `TCVFModel` (section 5), which adds
   `PaperLiterature`;
 - `IsStandingBase` and `IsSmallBase`: from Section 3 on, the base is VF-generated, small, and has

@@ -219,14 +219,19 @@ used in this section that `Section2Standing` does not contain are the fields of
 - `eulerGeometric`: the geometric Euler characteristic `χ_g = χ_{Γ,g}` of `|Γ|`, with
   `χ_g(0, ∞) = -1` (van den Dries, *Tame Topology*, Ch. 4, §2); it is `Standing.chiG lit`;
 - `eulerBounded`: the bounded Euler characteristic `χ_b = χ_{Γ,b}` of `|Γ|`, with `χ_b(0, ∞) = 0`
-  (Kageyama–Fujita, Definition 24, with Lemmas 17–18, Proposition 19, Corollary 20,
+  (Kageyama–Fujita, Definition 24, with Lemmas 17–18 and 21–22, Proposition 19, Corollary 20,
   Proposition 23 and Example 12; Hrushovski–Kazhdan, *Integration in valued fields*, §9, as a
   further reference); it is `Standing.chiB lit`.
 
 `eulerBounded` is the one literature input whose Lean form goes slightly beyond the wording of its
-source: the family properties and the projection formula of `χ_b` are not stated verbatim by
-Kageyama–Fujita, but follow from their Proposition 19 with Lemma 18 by summing over the finitely
-many cells.
+source, in two points. The family properties and the projection formula of `χ_b` are not stated
+verbatim by Kageyama–Fujita, but follow from their Proposition 19 with Lemma 18 and Corollary 20 by
+summing over the finitely many cells. Their Definition 24 and Proposition 23 assume the Bounded
+Condition (a set in definable bijection with a bounded set is bounded), which their Example 12 checks
+for divisible ordered abelian groups; for `|Γ|`, an ordered vector space over the field of
+exponents, the same argument applies, since by their Proposition 11 it suffices that no definable
+injection maps a half-line into a bounded set, and on a final segment such a map is `x ↦ λx + μ`
+with `λ ≠ 0`.
 
 ## Coverage
 
