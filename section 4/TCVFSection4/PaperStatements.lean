@@ -13,6 +13,9 @@ public import TCVFSection4.MeasuredLift
 public import TCVFSection4.PaperForms
 public import TCVFSection4.PaperProperObjects
 public import TCVFSection4.PrescribedDerivative
+public import TCVFSection4.RelativePaperSpecial
+public import TCVFSection4.Remark412Paper
+public import TCVFSection4.Remark49SingleRadius
 public import TCVFSection4.ValuativeComposition
 import all TCVFSection4.DiamondHomCovariance
 import all TCVFSection4.DiamondMorphisms
@@ -27,14 +30,23 @@ import all Section4.Objects
 * Terminology 4.2 is encoded by `IsProperCovariantOver` and `IsProperInvariantOver`.
 * Convention 4.7 is encoded by `regularize`, `regularize_injective`, and
   `IsProperInvariant.regularize`.
+* Definition 4.8 uses `IsLiftedSpecialChain`, `IsPaperSpecialCovariant`,
+  `IsPaperSpecialCovariantOfLength`, `Centripetal.DescendsOn`, and `unliftPoint`.
+  The flexible certificate `IsDescendingSpecialOfLength` gives a lifted chain via
+  `IsDescendingSpecialOfLength.exists_liftedChain`. `IsPaperProperSpecialCovariant` allows
+  finite preparation, and `IsPaperSpecialCovariantZero` gives the identity in degree zero.
 * Terminology 4.14 names finite-disc modification (FMT), used in `CenterReplacement` and
   `exists_continuous_centers`.
 * Definition 4.16 is encoded by `liftFieldObject`, `liftGradedLE`, `liftGraded`,
   `MuRVObject.lift`, `MuGammaRVObject.lift`, `muLiftGraded`, and `muGammaLiftGraded`.
+* Definition 4.21 uses `IsRelativelyPaperProperSpecialOn` and
+  `IsRelativelyPaperPseudoSpecialOn` on unary fibers over the base with the fixed coordinates
+  adjoined. `IsRelativelyPaperSpecialChain`, `IsRelativelyPaperProperSpecialChain`, and
+  `IsRelativelyPaperPseudoSpecialChain` encode compositions of definable relative steps.
 * Definition 4.26 is encoded by `DiamondStep`, `GammaDiamondStep`, `DiamondHom`, and
   `GammaDiamondHom`, with proper invariant objects in the two diamond presentations.
 
-Items 4.8, 4.12, 4.13, 4.18, 4.21, 4.22, 4.24, and 4.31 are stated elsewhere later.
+The positive-degree cases of Lemma 4.18 and items 4.13, 4.22, 4.24, and 4.31 are stated elsewhere.
 -/
 
 public section
@@ -417,8 +429,90 @@ private theorem bounded_piece_definable :
     exact ⟨a, hs ▸ ha, hpat, fun i => congrFun (congrArg Prod.fst he) i,
       fun i => (congrFun (congrArg Prod.snd he) (Sum.inr i)).symm⟩
 
-/-- Remark 4.9. Replacing origin discs yields doubly bounded invariant pieces indexed by the
-moved coordinates. Each moved disc lifts by a translation of derivative one. -/
+/-- Definition 4.8. The lifted chain induces a map on unlifted points by preserving
+equality of their live coordinate sets and their unlifted representatives. -/
+theorem definition_4_8 :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      ∀ {kind : SpecialKind} {n ℓ r r' : ℕ}
+        {A : Set Pts[n + 1, r]} {J : Pts[n + 1, r] → Finset (Fin (n + 1))}
+        {f : Pts[n + 1, r] → Pts[n + 1, r']} {J' : Pts[n + 1, r'] → Finset (Fin (n + 1))},
+      IsLiftedSpecialChain S kind ℓ A J f J' →
+      ∀ {x y : Pts[n + 1, r]}, x ∈ A → y ∈ A →
+        J x = J y → unliftPoint (J x) x = unliftPoint (J y) y →
+        J' (f x) = J' (f y) ∧ unliftPoint (J' (f x)) (f x) = unliftPoint (J' (f y)) (f y) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  intro S _ kind n ℓ r r' A J f J' h x y hx hy hJ hu
+  exact IntegrationTCVF.Section4.IsLiftedSpecialChain.unliftPoint_eq h hx hy hJ hu
+
+/-- Remark 4.9. A definable proper invariant set admits a preparation partition.
+For any such partition, preparation is definable and injective, gives doubly bounded
+invariant images, and replaces the moved field coordinates by RV points on each unlifted
+piece. The lifted translations have derivative one. -/
+theorem remark_4_9_partition :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      (∀ {k r : ℕ} {A : Set Pts[k, r]}, IsProperInvariantOver S A →
+        Nonempty (ProperPreparationPartition (S := S) A 1)) ∧
+      (∀ {k r N : ℕ} {A : Set Pts[k, r]} (D : ProperPreparationPartition (S := S) A N),
+        let p := partitionPreparation D
+        InjOn p A ∧ MixedPred (J := L) S (GraphOn A p) ∧
+        IsProperInvariant 𝒪 (p '' A) ∧
+        IsDoublyBoundedVF 𝒪 (Prod.fst '' (p '' A)) ∧
+        IsDoublyBoundedRV 𝒪 (Prod.snd '' (p '' A)) ∧
+        ∀ i,
+          let b := D.point i
+          MixedPred (J := L) S (fun v t => (v, t) ∈ p '' D.piece i) ∧
+          IsProperInvariant 𝒪 (p '' D.piece i) ∧
+          IsDoublyBoundedVF 𝒪 (Prod.fst '' (p '' D.piece i)) ∧
+          (∀ t, IsInvariant 𝒪 (fun _ : Fin k => (𝒪).valuation b)
+            (vfFiber (p '' D.piece i) t)) ∧
+          (∀ y ∈ D.piece i, p '' {w ∈ D.piece i | w.2 = y.2 ∧ ∀ j,
+              if (𝒪).valuation (y.1 j) < (𝒪).valuation b
+              then (𝒪).valuation (w.1 j) < (𝒪).valuation b else w.1 j = y.1 j} =
+            {z | z.2 = (p y).2 ∧ ∀ j,
+              if (𝒪).valuation (y.1 j) < (𝒪).valuation b
+              then rv 𝒪 (z.1 j) = rv 𝒪 b else z.1 j = y.1 j}) ∧
+          (∀ J : Set (Fin k),
+            let B := boundedPreparation_unliftedPiece (S := S) b J (D.piece i)
+            MixedPred (J := L) S (fun v t => (v, t) ∈ B) ∧
+            IsDoublyBoundedVF 𝒪 (Prod.fst '' B) ∧ IsDoublyBoundedRV 𝒪 (Prod.snd '' B) ∧
+            ∀ t, IsInvariant 𝒪
+              (fun _ : {j // j ∉ J} => (𝒪).valuation b) (vfFiber B t)) ∧
+          (∀ (J : Set (Fin k)) (y : Pts[k, r]), y ∈ D.piece i →
+            (∀ j, (𝒪).valuation (y.1 j) < (𝒪).valuation b ↔ j ∈ J) →
+            ∃ z ∈ boundedPreparation_unliftedPiece
+                (S := S) b J (D.piece i),
+              (∀ j : {j // j ∉ J}, (p y).1 j = z.1 j) ∧
+              (∀ l : Fin r, (p y).2 (Fin.castAdd k l).castSucc = z.2 (Sum.inl l)) ∧
+              ∀ j : {j // j ∈ J},
+                rv 𝒪 ((p y).1 j) = z.2 (Sum.inr j) ∧ z.2 (Sum.inr j) = rv 𝒪 b) ∧
+          Set.BijOn (fun a : K => a + b) {a | (𝒪).valuation a < (𝒪).valuation b}
+            {a | rv 𝒪 a = rv 𝒪 b} ∧
+          ∀ a, HasOrderDerivativeAt (fun x : K => x + b) a 1) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS
+  refine ⟨?_, fun D => IntegrationTCVF.Section4.remark_4_9_partition M.d.orderedTerms D⟩
+  intro k r A hA
+  obtain ⟨hdef, hproper⟩ :=
+    (IntegrationTCVF.Section4.isProperInvariantOver_iff
+      M.covarianceInputs (M.baseVFPoints hS)).mp hA
+  exact IntegrationTCVF.Section4.ProperPreparationPartition.nonempty_of_baseVFPoints
+    M.d.orderedTerms (M.baseVFPoints hS) hproper hdef
+
+/-- Remark 4.9, the case of one piece. Replacing origin discs yields doubly bounded invariant
+pieces indexed by the moved coordinates. Each moved disc lifts by a translation of derivative
+one. -/
 theorem remark_4_9 :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
@@ -690,6 +784,65 @@ theorem lemma_4_11 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   obtain ⟨tags, finiteTags, R, hchain, hsteps, _, hdef, hinj, hwhole, hconst⟩ :=
     IntegrationTCVF.Section4.lemma_4_11 Pin dim (M.muVFInputs dim).reg A f hG
   exact ⟨tags, finiteTags, R, hchain, hsteps, hdef, hinj, hwhole, hconst⟩
+
+/-- Remark 4.12. A descending pseudo special covariant preparation of the RV-hull
+makes a definable set an RV-pullback and makes its definable labels constant on the resulting
+polydiscs. The lift has Jacobian one generically on the hull. -/
+theorem remark_4_12 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∀ {n r : ℕ} {R : Type} [Finite R]
+        (A : Set Pts[n + 1, r]) (label : Pts[n + 1, r] → R → RV0 𝒪),
+      PointTestsDefinable M₀ S {q | q.1 ∈ A ∧ q.2 = label q.1} →
+      ∃ (s len : ℕ) (T : Pts[n + 1, r] → Pts[n + 1, s])
+          (J : Pts[n + 1, s] → Finset (Fin (n + 1))),
+        IsDescendingSpecialOfLength S .pseudo (fun {_} _ _ => True) len (rvHull 𝒪 A)
+            (fun _ => Finset.univ) T J ∧
+          IsUnimodularOn S (rvHull 𝒪 A) T ∧ rvHull 𝒪 (T '' A) = T '' A ∧
+          ∀ x ∈ A, ∀ y ∈ A, preparationLabel (T x) = preparationLabel (T y) →
+            label x = label y := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall n r R _ A label hG
+  have dim := M.vfDimensionInputs lit hS hSmall
+  exact IntegrationTCVF.Section4.remark_4_12_pseudo M.d.orderedTerms
+    (M.preparationInputs hS hSmall) dim (vfRegularity dim M.d.orderedTerms M.smooth) A label hG
+
+/-- Remark 4.12 in one field coordinate. A finite definable proper invariant cover
+of an RV-pullback has a common proper special covariant preparation. On the centripetal loci
+the collapse radius and resulting RV point come from the same base element. Every prepared
+piece is a doubly bounded RV-pullback. -/
+theorem remark_4_12_unary :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∀ {r : ℕ} {ι : Type*} [Finite ι] {H : Set Pts[1, r]}, rvHull 𝒪 H = H →
+      ∀ (A : ι → Set Pts[1, r]), (∀ i, MixedPred (J := L) S (fun v t => (v, t) ∈ A i)) →
+        (∀ i, IsProperInvariant 𝒪 (A i)) → (⋃ i, A i = H) →
+      ∃ (b : K) (_ : b ∈ S.carrier .vf) (_ : b ≠ 0) (s : ℕ) (f : Pts[1, r] → Pts[1, s]),
+        (𝒪).valuation b ≠ 0 ∧ rv 𝒪 b ∈ S.carrier .rv ∧
+        IsPaperProperSpecialCovariant S
+          (fun T B => ∀ y ∈ B, T.InLocus y → T.collapseRadius y = (𝒪).valuation b ∧
+            T.center * rv 𝒪 (y.1 T.coord) = rv 𝒪 b) H f ∧
+        ∀ i, rvHull 𝒪 (f '' A i) = f '' A i ∧
+          IsDoublyBoundedVF 𝒪 (Prod.fst '' (f '' A i)) ∧
+          IsDoublyBoundedRV 𝒪 (Prod.snd '' (f '' A i)) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall r ι _ H hH A hA hAi hcov
+  exact IntegrationTCVF.Section4.remark_4_12_unary_proper M.covarianceInputs
+    (M.preparationInputs hS hSmall) (M.baseVFPoints hS) hH A hA hAi hcov
 
 /-- Question 4.15 asks whether the differentiable analogue of Lemma 2.38 holds. This definition
 states the open question. The proposed application is differentiable preparation in Proposition
@@ -991,6 +1144,52 @@ theorem remark_4_17_measured (lit : IntegrationTCVF.Section3.PaperLiterature M.d
     hiff.mp (IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_formGraphObject
       M.covarianceInputs A (hiff.mpr h))⟩
 
+/-- Lemma 4.18, the proper part in degree zero. The identity on the form-graph hull
+gives doubly bounded RV-pullback images for the pieces. The induced morphisms to doubly bounded
+lifts read the RV-coordinates from the form-graph labels and preserve the diamond classes. -/
+theorem lemma_4_18_zero (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∀ (𝒜 : MuVFObject M₀ S 0) {ι : Type} [Finite ι]
+        (D : ι → Set (SortedAssignment (CanonicalSort 𝒪) (MixedVariables 0 (Fin 𝒜.rvArity))))
+        (hD : ∀ i, SortedDefinableOver M₀ S.carrier (D i)) (hDA : ∀ i, D i ⊆ 𝒜.carrier),
+      Pairwise (Function.onFun Disjoint D) →
+      ∀ (hprop : ∀ i, IntegrationTCVF.Section4.MuVFObject.IsProperInvariantObject
+        (IntegrationTCVF.Section3.MuVFObject.restrict 𝒜 (D i) (hD i) (hDA i))),
+      let T : Pts[0, 𝒜.rvArity + 1] → Pts[0, 𝒜.rvArity + 1] := _root_.id
+      let H := IntegrationTCVF.Section4.MuVFObject.formGraphObject 𝒜
+      let graph := formGraph (IntegrationTCVF.Section4.MuVFObject.formExt 𝒜)
+      IsPaperSpecialCovariantZero (S := S) (rvHull 𝒪 (fromSorted H.carrier)) T ∧
+      ∀ i, let Ai := graph '' fromSorted (D i)
+        IsPaperSpecialCovariantZero (S := S) Ai T ∧ rvHull 𝒪 (T '' Ai) = T '' Ai ∧
+        IsDoublyBoundedVF 𝒪 (Prod.fst '' (T '' Ai)) ∧
+        IsDoublyBoundedRV 𝒪 (Prod.snd '' (T '' Ai)) ∧
+        ∃ (U : MuRVObject M₀ S 0) (hU : MuRVObject.IsDoublyBounded U)
+          (hc : IsDoublyBoundedRV 𝒪 U.carrier)
+          (Φ : (IntegrationTCVF.Section3.MuVFObject.restrict 𝒜 (D i) (hD i) (hDA i)).Hom
+            (IntegrationTCVF.Section4.MuRVObject.lift U))
+          (g : (Fin 0 → RV0 𝒪) × (Fin (𝒜.rvArity + 1) → RV0 𝒪) → Fin U.arity → RV0 𝒪),
+          (∀ x (hx : x ∈ Φ.toEssential.domain),
+            let y := T (graph (x .vf, x .rv))
+            (Φ.toEssential.equiv ⟨x, hx⟩).val .vf = y.1 ∧
+            (Φ.toEssential.equiv ⟨x, hx⟩).val .rv = g (preparationLabel y)) ∧
+          (muVFDiamondLevels 𝒪 L 𝒫 S).lpcls ⟨_, hprop i⟩ =
+            (muVFDiamondLevels 𝒪 L 𝒫 S).lpcls
+              ⟨IntegrationTCVF.Section4.MuRVObject.lift U,
+                IntegrationTCVF.Section4.MuRVObject.isProperInvariantObject_lift
+                  M.covarianceInputs U hU hc⟩ := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall 𝒜 ι _ D hD hDA hdisj hprop
+  exact IntegrationTCVF.Section4.MuVFObject.exists_proper_lift_pieces_map_zero
+    M.covarianceInputs (M.muVFInputs_of_standing lit hS hSmall) 𝒜 D hD hDA hdisj hprop
+
 /-- Lemma 4.19. A definable surjection of RV-sets lifts to a definable differentiable map of
 their sharp sets. In equal arity a bijection admits a bijective differentiable lift. -/
 theorem lemma_4_19 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
@@ -1112,6 +1311,47 @@ theorem lemma_4_20 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   exact ⟨D.det, ⟨D, fun i j => hasOrderDerivativeAt_partial_congr (f := g') (g := g) hopen ha
     (fun x hx => heq (by change rv 𝒪 ∘ x ∈ U; rw [show rv 𝒪 ∘ x = u from hx]; exact hu))
     (hD i j), rfl⟩, heJ⟩
+
+/-- Definition 4.21. Descending proper special covariant lifts decompose into definable
+relatively proper special steps. In one field coordinate the decomposition also applies to
+proper special covariant maps with initial preparation and to pseudo special covariant maps. -/
+theorem definition_4_21 :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      (∀ {n r r' ℓ : ℕ} {good : ∀ {s}, Centripetal 𝒪 n s → Set Pts[n + 1, s] → Prop}
+          {A : Set Pts[n + 1, r]} {f : Pts[n + 1, r] → Pts[n + 1, r']}
+          {J : Pts[n + 1, r] → Finset (Fin (n + 1))}
+          {J' : Pts[n + 1, r'] → Finset (Fin (n + 1))},
+        IsDescendingSpecialOfLength S .proper (@good) ℓ A J f J' →
+        MixedPred (J := L) S (fun v t => (v, t) ∈ A) →
+        IsRelativelyPaperProperSpecialChain (S := S) A f) ∧
+      (∀ {r r' : ℕ} {good : ∀ {s}, Centripetal 𝒪 0 s → Set Pts[1, s] → Prop}
+          {A : Set Pts[1, r]} {f : Pts[1, r] → Pts[1, r']},
+        IsPaperProperSpecialCovariant S (@good) A f →
+        MixedPred (J := L) S (fun v t => (v, t) ∈ A) →
+        IsRelativelyPaperProperSpecialChain (S := S) A f) ∧
+      (∀ {r r' : ℕ} {A : Set Pts[1, r]} {f : Pts[1, r] → Pts[1, r']},
+        IsPaperSpecialCovariant S .pseudo A f →
+        MixedPred (J := L) S (fun v t => (v, t) ∈ A) →
+        IsRelativelyPaperPseudoSpecialChain (S := S) A f) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S _
+  refine ⟨?_, ?_, ?_⟩
+  · intro n r r' ℓ good A f J J' hf hA
+    exact Section4.IsDescendingSpecialOfLength.exists_relativelyPaperProperSpecialChain
+      M.d.orderedTerms hf hA
+  · intro r r' good A f hf hA
+    exact Section4.IsPaperProperSpecialCovariant.exists_relativelyPaperProperSpecialChain_unary
+      M.d.orderedTerms hf hA
+  · intro r r' A f hf hA
+    exact Section4.IsPaperSpecialCovariant.exists_relativelyPaperPseudoSpecialChain_unary
+      M.d.orderedTerms hf hA
 
 /-- Remark 4.23. Two definable RV-discs admit a definable affine bijection whose derivative
 is the prescribed signed field element of the required value. -/
@@ -1467,6 +1707,43 @@ theorem exists_small_base_element {S : SortedSubstructure M₀} (hS : IsStanding
   · simpa only [← hr, unsignedValue_rv] using hs
 
 end StandingBase
+
+/-- Remark 4.9. Preparing the pieces for simultaneous conjugation can require different radii:
+a proper covariant bijection that scales two tagged discs by different values has no pair of
+single-radius preparations that makes it descend to the prepared polydisc labels. -/
+theorem remark_4_9_single_radius :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      ∃ (A B : Set Pts[1, 1]) (f : Pts[1, 1] → Pts[1, 1]),
+        IsProperInvariant 𝒪 A ∧ IsProperInvariant 𝒪 B ∧
+        MixedPred (J := L) S (fun v t => (v, t) ∈ A) ∧
+        MixedPred (J := L) S (fun v t => (v, t) ∈ B) ∧
+        BijOn f A B ∧ RelativelyUnaryOn 0 A f ∧
+        (∀ s t, ContinuousOn (fiberMap f s) (fiberDom A f s t)) ∧ IsProperCovariantOver S A f ∧
+        ¬ ∃ (qA qB : ℕ) (TA : Pts[1, 1] → Pts[1, qA]) (TB : Pts[1, 1] → Pts[1, qB]),
+          IsSingleRadiusProperSpecial (S := S) A TA ∧ IsSingleRadiusProperSpecial (S := S) B TB ∧
+          ∀ x ∈ A, ∀ y ∈ A, polydiscRVMap 𝒪 (TA x) = polydiscRVMap 𝒪 (TA y) ↔
+            polydiscRVMap 𝒪 (TB (f x)) = polydiscRVMap 𝒪 (TB (f y)) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS
+  obtain ⟨c, hcS, hc0, hc⟩ := exists_small_base_element hS
+  have hccS : c * c ∈ S.carrier .vf := by
+    have hm := Term.realize_mem
+      (S := vfReductOfSortedSubstructure 𝒪 M.d.convex 𝒫 S) F.mul
+        (fun _ => c) (fun _ => hcS)
+    rwa [M.d.orderedTerms.mul] at hm
+  have hcpos : 0 < (𝒪).valuation c := zero_lt_iff.mpr ((map_ne_zero _).mpr hc0)
+  have hcc : (𝒪).valuation (c * c) < (𝒪).valuation c := by
+    rw [map_mul]
+    simpa only [one_mul] using mul_lt_mul_of_pos_right hc hcpos
+  exact IntegrationTCVF.Section4.remark_4_9_single_radius_counterexample M.d.orderedTerms
+    hcS hccS hc0 (mul_ne_zero hc0 hc0) hc (hcc.trans hc) hcc.ne'
 
 /-- Remark 4.25. Proper covariant measured morphisms have proper invariant essential domains
 and ranges given by the interiors of the carrier fibers. Composition matches the middle
