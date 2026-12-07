@@ -7,6 +7,7 @@ public import TCVFSection4.DiamondSquare
 public import TCVFSection4.DifferentiableLift
 public import TCVFSection4.DiamondHomCovariance
 public import TCVFSection4.DiamondNontrivial
+public import TCVFSection4.DiamondPreparationPaper
 public import TCVFSection4.FormGraph
 public import TCVFSection4.LiftCompletion
 public import TCVFSection4.MeasuredLift
@@ -46,7 +47,7 @@ import all Section4.Objects
 * Definition 4.26 is encoded by `DiamondStep`, `GammaDiamondStep`, `DiamondHom`, and
   `GammaDiamondHom`, with proper invariant objects in the two diamond presentations.
 
-The positive-degree cases of Lemma 4.18 and items 4.13, 4.22, 4.24, and 4.31 are stated elsewhere.
+Items 4.22, 4.24, and 4.31 are stated elsewhere.
 -/
 
 public section
@@ -844,6 +845,63 @@ theorem remark_4_12_unary :
   exact IntegrationTCVF.Section4.remark_4_12_unary_proper M.covarianceInputs
     (M.preparationInputs hS hSmall) (M.baseVFPoints hS) hH A hA hAi hcov
 
+/-- Proposition 4.13 in positive field arity. A finite definable cover of an RV-pullback
+into proper invariant sets admits a common proper special covariant bijection with continuous
+foci and continuous field fibers. Its restrictions are proper special covariant bijections onto
+doubly bounded RV-pullbacks. -/
+theorem proposition_4_13 :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∀ {n r : ℕ} {ι : Type*} [Finite ι] {H : Set Pts[n + 1, r]}, rvHull 𝒪 H = H →
+      ∀ (A : ι → Set Pts[n + 1, r]), (∀ i, MixedPred (J := L) S (fun v t => (v, t) ∈ A i)) →
+        (∀ i, IntegrationTCVF.Section4.IsProperInvariant 𝒪 (A i)) → (⋃ i, A i = H) →
+      ∃ (r' : ℕ) (f : Pts[n + 1, r] → Pts[n + 1, r']),
+        IsPaperProperSpecialCovariant S
+          (fun {_} T B => IntegrationTCVF.Section4.Centripetal.FocusContinuousOn T B) H f ∧
+        (∀ s t, ContinuousOn (IntegrationTCVF.Section4.fiberMap f s)
+          (IntegrationTCVF.Section4.fiberDom H f s t)) ∧
+        (∀ i, IsPaperProperSpecialCovariant S
+          (fun {_} T B => IntegrationTCVF.Section4.Centripetal.FocusContinuousOn T B) (A i) f) ∧
+        ∀ i, rvHull 𝒪 (f '' A i) = f '' A i ∧
+          IsDoublyBoundedVF 𝒪 (Prod.fst '' (f '' A i)) ∧
+          IsDoublyBoundedRV 𝒪 (Prod.snd '' (f '' A i)) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall n r ι _ H hH A hA hAi hcover
+  exact IntegrationTCVF.Section4.proposition_4_13_paper M.covarianceInputs
+    (M.preparationInputs hS hSmall) (M.baseVFPoints hS) hH A hA hAi hcover
+
+/-- Proposition 4.13 in field arity zero. The identity is special covariant on the domain and
+each proper invariant piece. Its field fibers are continuous and the pieces are doubly bounded
+RV-pullbacks. -/
+theorem proposition_4_13_zero :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀} {r : ℕ} {ι : Type*} {H : Set Pts[0, r]}
+      (A : ι → Set Pts[0, r]), (∀ i, IntegrationTCVF.Section4.IsProperInvariant 𝒪 (A i)) →
+      let f : Pts[0, r] → Pts[0, r] := _root_.id
+      IsPaperSpecialCovariantZero (S := S) H f ∧
+      (∀ s t, ContinuousOn (IntegrationTCVF.Section4.fiberMap f s)
+        (IntegrationTCVF.Section4.fiberDom H f s t)) ∧
+      (∀ i, IsPaperSpecialCovariantZero (S := S) (A i) f) ∧
+      ∀ i, rvHull 𝒪 (f '' A i) = f '' A i ∧
+        IsDoublyBoundedVF 𝒪 (Prod.fst '' (f '' A i)) ∧
+        IsDoublyBoundedRV 𝒪 (Prod.snd '' (f '' A i)) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S r ι H A hAi
+  exact IntegrationTCVF.Section4.proposition_4_13_paper_zero A hAi
+
 /-- Question 4.15 asks whether the differentiable analogue of Lemma 2.38 holds. This definition
 states the open question. The proposed application is differentiable preparation in Proposition
 4.13. -/
@@ -1143,6 +1201,91 @@ theorem remark_4_17_measured (lit : IntegrationTCVF.Section3.PaperLiterature M.d
   exact ⟨⟨IntegrationTCVF.Section4.MuVFObject.formGraphHom (M.muVFInputs dim) A⟩, fun h =>
     hiff.mp (IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_formGraphObject
       M.covarianceInputs A (hiff.mpr h))⟩
+
+/-- Lemma 4.18 in positive degree. One descending pseudo special covariant bijection
+on the form-graph hull induces the morphisms from the pieces to measured RV lifts.
+For a proper invariant partition, one proper special covariant bijection with continuous foci
+and continuous field fibers gives doubly bounded RV-pullback images and measured RV lifts.
+The proper morphisms preserve the diamond classes. -/
+theorem lemma_4_18 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∀ {n : ℕ} (𝒜 : MuVFObject M₀ S (n + 1)) {ι : Type} [Finite ι]
+        (D : ι → Set
+          (SortedAssignment (CanonicalSort 𝒪) (MixedVariables (n + 1) (Fin 𝒜.rvArity))))
+        (hD : ∀ i, SortedDefinableOver M₀ S.carrier (D i)) (hDA : ∀ i, D i ⊆ 𝒜.carrier),
+      let G := IntegrationTCVF.Section4.MuVFObject.formGraphObject 𝒜
+      let H := rvHull 𝒪 (fromSorted G.carrier)
+      let graph := formGraph (IntegrationTCVF.Section4.MuVFObject.formExt 𝒜)
+      (∃ (r len : ℕ) (T : Pts[n + 1, 𝒜.rvArity + 1] → Pts[n + 1, r])
+          (J : Pts[n + 1, r] → Finset (Fin (n + 1))),
+        IsDescendingSpecialOfLength S .pseudo (fun {_} _ _ => True) len H
+          (fun _ => Finset.univ) T J ∧
+        IsUnimodularOn S H T ∧
+        ∀ i, ∃ (U : MuRVObject M₀ S (n + 1))
+          (Φ : (IntegrationTCVF.Section3.MuVFObject.restrict 𝒜 (D i) (hD i) (hDA i)).Hom
+            (IntegrationTCVF.Section4.MuRVObject.lift U))
+          (g : (Fin (n + 1) → RV0 𝒪) × (Fin r → RV0 𝒪) → Fin U.arity → RV0 𝒪),
+          ∀ x (hx : x ∈ Φ.toEssential.domain),
+            let y := T (graph (x .vf, x .rv))
+            (Φ.toEssential.equiv ⟨x, hx⟩).val .vf = y.1 ∧
+            (Φ.toEssential.equiv ⟨x, hx⟩).val .rv = g (preparationLabel y)) ∧
+      (Pairwise (Function.onFun Disjoint D) → (⋃ i, D i) = 𝒜.carrier →
+        ∀ (hprop : ∀ i, IntegrationTCVF.Section4.MuVFObject.IsProperInvariantObject
+          (IntegrationTCVF.Section3.MuVFObject.restrict 𝒜 (D i) (hD i) (hDA i))),
+        ∃ (r : ℕ) (T : Pts[n + 1, 𝒜.rvArity + 1] → Pts[n + 1, r]),
+          IsPaperProperSpecialCovariant S
+            (fun {_} t B => IntegrationTCVF.Section4.Centripetal.FocusContinuousOn t B) H T ∧
+          (∀ s t, ContinuousOn (IntegrationTCVF.Section4.fiberMap T s)
+            (IntegrationTCVF.Section4.fiberDom H T s t)) ∧
+          ∀ i, let Ai := graph '' fromSorted (D i)
+            IsPaperProperSpecialCovariant S
+              (fun {_} t B => IntegrationTCVF.Section4.Centripetal.FocusContinuousOn t B) Ai T ∧
+            rvHull 𝒪 (T '' Ai) = T '' Ai ∧
+            IsDoublyBoundedVF 𝒪 (Prod.fst '' (T '' Ai)) ∧
+            IsDoublyBoundedRV 𝒪 (Prod.snd '' (T '' Ai)) ∧
+            ∃ (U : MuRVObject M₀ S (n + 1)) (hU : MuRVObject.IsDoublyBounded U)
+              (hc : IsDoublyBoundedRV 𝒪 U.carrier)
+              (Φ : (IntegrationTCVF.Section3.MuVFObject.restrict 𝒜 (D i) (hD i) (hDA i)).Hom
+                (IntegrationTCVF.Section4.MuRVObject.lift U))
+              (g : (Fin (n + 1) → RV0 𝒪) × (Fin r → RV0 𝒪) → Fin U.arity → RV0 𝒪),
+              (∀ x (hx : x ∈ Φ.toEssential.domain),
+                let y := T (graph (x .vf, x .rv))
+                (Φ.toEssential.equiv ⟨x, hx⟩).val .vf = y.1 ∧
+                (Φ.toEssential.equiv ⟨x, hx⟩).val .rv = g (preparationLabel y)) ∧
+              (muVFDiamondLevels 𝒪 L 𝒫 S).lpcls ⟨_, hprop i⟩ =
+                (muVFDiamondLevels 𝒪 L 𝒫 S).lpcls
+                  ⟨IntegrationTCVF.Section4.MuRVObject.lift U,
+                    IntegrationTCVF.Section4.MuRVObject.isProperInvariantObject_lift
+                      M.covarianceInputs U hU hc⟩) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall n 𝒜 ι _ D hD hDA
+  have dim := M.muVFInputs_of_standing lit hS hSmall
+  have Pin := M.preparationInputs hS hSmall
+  refine ⟨IntegrationTCVF.Section4.MuVFObject.exists_pseudo_lift_pieces_hull_paper
+    M.d.orderedTerms dim Pin 𝒜 D hD hDA, fun hdisj hcover hprop => ?_⟩
+  have hUnion : (⋃ i, fromSorted (D i)) = fromSorted 𝒜.carrier := by
+    ext x
+    change (x ∈ ⋃ i, fromSorted (D i)) ↔ mixedPoint x.1 x.2 ∈ 𝒜.carrier
+    rw [← hcover, Set.mem_iUnion, Set.mem_iUnion]
+    rfl
+  have hgraph :
+      (⋃ i, formGraph (IntegrationTCVF.Section4.MuVFObject.formExt 𝒜) '' fromSorted (D i)) =
+        fromSorted (IntegrationTCVF.Section4.MuVFObject.formGraphObject 𝒜).carrier := by
+    rw [← Set.image_iUnion, hUnion]
+    rfl
+  have hp := IntegrationTCVF.Section4.MuVFObject.exists_proper_lift_pieces_map_paper
+    M.covarianceInputs dim Pin (M.baseVFPoints hS) 𝒜 D hD hDA hdisj hprop
+  dsimp only at hp ⊢
+  rw [hgraph] at hp
+  exact hp
 
 /-- Lemma 4.18, the proper part in degree zero. The identity on the form-graph hull
 gives doubly bounded RV-pullback images for the pieces. The induced morphisms to doubly bounded

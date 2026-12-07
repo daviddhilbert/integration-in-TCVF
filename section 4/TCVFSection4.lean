@@ -42,6 +42,9 @@ public import TCVFSection4.CenterPreparation
 public import TCVFSection4.Proposition413Core
 public import TCVFSection4.Proposition413
 public import TCVFSection4.Proposition413Paper
+public import TCVFSection4.DiamondPreparationPaper
+public import TCVFSection4.Lemma431Paper
+public import TCVFSection4.Lemma431PaperPseudo
 public import TCVFSection4.DiamondCategories
 public import TCVFSection4.DiamondPreparation
 public import TCVFSection4.LiftRegularLocus
@@ -69,6 +72,7 @@ public import TCVFSection4.PaperCovariance
 public import TCVFSection4.PaperCovarianceUniform
 public import TCVFSection4.PaperProperObjects
 public import TCVFSection4.PaperSetting
+public import TCVFSection4.PaperSettingCharts
 public import TCVFSection4.PaperSpecialChain
 public import TCVFSection4.PaperSpecialPrepared
 public import TCVFSection4.PaperStatements
