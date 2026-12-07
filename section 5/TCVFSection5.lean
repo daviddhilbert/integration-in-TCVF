@@ -57,6 +57,9 @@ public import TCVFSection5.PaperInputsGamma
 public import TCVFSection5.PaperHeads
 public import TCVFSection5.PaperHeadsCertified
 public import TCVFSection5.PaperStatements
+public import TCVFSection5.Lemma523ProperCertified
+public import TCVFSection5.Lemma522ProperCertified
+public import TCVFSection5.Lemma521ProperCertified
 public import TCVFSection5.Lemma514Certified
 public import TCVFSection5.PaperProperCounterexample
 public import TCVFSection5.PaperProperComparisons

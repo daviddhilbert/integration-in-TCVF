@@ -12,6 +12,9 @@ public import TCVFSection5.PaperProperLift
 public import TCVFSection5.PaperProperComparisons
 public import TCVFSection5.PaperProperCounterexample
 public import TCVFSection5.Lemma514Certified
+public import TCVFSection5.Lemma521ProperCertified
+public import TCVFSection5.Lemma522ProperCertified
+public import TCVFSection5.Lemma523ProperCertified
 
 /-!
 # Standard contractions in the paper's form
@@ -195,5 +198,23 @@ alias standardContractions_ispDb := IntegrationTCVF.Section5.TCVFModel.standardC
 of its form graph in the sense of Definition 5.13 whose heads have proper special covariant chains
 on every fiber (`PaperProperRun.IsProperFibered`). -/
 alias lemma_5_14_paper := IntegrationTCVF.Section5.TCVFModel.lemma_5_14_paper
+
+/-- **Lemma 5.21**, proper case: a proper invariant pair in two field coordinates whose field
+coordinates are doubly bounded admits a proper standard contraction, with proper special covariant
+chains on every fiber, whose terminal plane fibers are `2`-cells. -/
+alias lemma_5_21_proper := IntegrationTCVF.Section5.TCVFModel.lemma_5_21_proper_paper
+
+/-- **Lemma 5.22**, proper case: for a proper invariant pair whose plane fibers are `2`-cells and
+whose form is constant, the two orders have proper standard contractions with proper chains on
+every fiber whose measured components have equal classes in `K₊ μRV^db[2]`. -/
+alias lemma_5_22_proper := IntegrationTCVF.Section5.TCVFModel.lemma_5_22_proper_paper
+
+/-- **Lemma 5.22**, proper case, for a form that depends only on the `RV` tags. -/
+alias lemma_5_22_proper_tag_form := IntegrationTCVF.Section5.TCVFModel.lemma_5_22_proper_tag_form_paper
+
+/-- **Lemma 5.23**, proper case: a proper invariant pair with doubly bounded field coordinates has
+a diamond step, relatively unary in both coordinates, to a pair whose two orders have proper
+standard contractions with proper chains on every fiber and equal classes in `K₊ μRV^db[2]`. -/
+alias lemma_5_23_proper := IntegrationTCVF.Section5.TCVFModel.lemma_5_23_proper_paper
 
 end IntegrationTCVF.Section5.Paper
