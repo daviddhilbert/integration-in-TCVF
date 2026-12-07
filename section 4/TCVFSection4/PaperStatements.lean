@@ -6,11 +6,15 @@ public import TCVFSection4.CentripetalImage
 public import TCVFSection4.DiamondSquare
 public import TCVFSection4.DifferentiableLift
 public import TCVFSection4.DiamondHomCovariance
+public import TCVFSection4.DiamondNontrivial
 public import TCVFSection4.FormGraph
 public import TCVFSection4.LiftCompletion
 public import TCVFSection4.MeasuredLift
 public import TCVFSection4.PaperForms
 public import TCVFSection4.PrescribedDerivative
+public import TCVFSection4.ValuativeComposition
+import all TCVFSection4.DiamondHomCovariance
+import all TCVFSection4.DiamondMorphisms
 import all TCVFSection4.FormGraph
 import all Section4.Objects
 
@@ -28,8 +32,7 @@ import all Section4.Objects
 * Definition 4.26 is encoded by `DiamondStep`, `GammaDiamondStep`, `DiamondHom`, and
   `GammaDiamondHom`, with proper invariant objects in the two diamond presentations.
 
-Items 4.2, 4.8, 4.12, 4.13, 4.18, 4.21, 4.22, 4.24, 4.25, 4.27, and 4.31 are stated elsewhere
-later.
+Items 4.2, 4.8, 4.12, 4.13, 4.18, 4.21, 4.22, 4.24, and 4.31 are stated elsewhere later.
 -/
 
 public section
@@ -1458,5 +1461,276 @@ theorem lemma_4_30 :
   intro S hS dim k A B f A' hA' hover
   exact IntegrationTCVF.Section4.lemma_4_30_hom M.covarianceInputs (M.muVFInputs dim)
       (M.baseVFPoints hS) f A' hA' hover
+
+section StandingBase
+
+variable {K : Type u} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {O : ValuationSubring K}
+  [hO : Fact (IsOrderConvex O)] {L : Language.{u, u}} [L.Structure K] [L.Structure (Residue O)]
+  {E : Type u} {P : E → RV0 O → RV0 O}
+
+local notation "M₀" => canonicalStructure (L := L) O hO.out P
+
+/-- A standing base contains a nonzero field element of value less than one, as used in
+Remark 4.27 to construct nonidentity morphisms. -/
+theorem exists_small_base_element {S : SortedSubstructure M₀} (hS : IsStandingBase S) :
+    ∃ c ∈ S.carrier .vf, c ≠ 0 ∧ O.valuation c < 1 := by
+  obtain ⟨t, ht0, ht1⟩ := IntegrationTCVF.Section4.IsStandingBase.nontrivial hS
+  obtain ⟨s, hs0, hs⟩ : ∃ s : S.carrier .rv, s.val ≠ 0 ∧ unsignedValue O s.val < 1 := by
+    rcases lt_or_gt_of_ne ht1 with ht | ht
+    · exact ⟨t, ht0, ht⟩
+    · let args : SortedArgs (CanonicalSort O) [.rv] := Fin.cases t.val (fun i => i.elim0)
+      have hinv : t.val⁻¹ ∈ S.carrier .rv :=
+        S.closed .rvInv args (fun i => Fin.cases t.property (fun j => j.elim0) i)
+      refine ⟨⟨t.val⁻¹, hinv⟩, ?_, ?_⟩
+      · change (t.val : RV0 O)⁻¹ ≠ 0
+        exact inv_ne_zero (G₀ := RV0 O) ht0
+      · change unsignedValue O (t.val⁻¹) < 1
+        rw [unsignedValue_inv]
+        exact inv_lt_one_of_one_lt₀ ht
+  obtain ⟨c, hc⟩ := IntegrationTCVF.Section4.IsStandingBase.vfGenerated hS s
+  have hmap := S.inclusion.map_rv c
+  rw [SortedSubstructure.inclusion_apply, SortedSubstructure.inclusion_apply,
+    canonicalStructure_rvMap] at hmap
+  have hr : rv O c.val = s.val := hmap.symm.trans (congrArg Subtype.val hc)
+  refine ⟨c.val, c.property, fun hc0 => hs0 ?_, ?_⟩
+  · rw [← hr, hc0, map_zero]
+  · simpa only [← hr, unsignedValue_rv] using hs
+
+end StandingBase
+
+/-- Remark 4.25. Proper covariant measured morphisms have proper invariant essential domains
+and ranges given by the interiors of the carrier fibers. Composition matches the middle
+essential sets, retains the outer ones, and preserves proper covariance and fiberwise
+continuity or valuative differentiability in the sense of Definition 2.39. -/
+theorem remark_4_25 :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → ∀ k : ℕ,
+      (∀ {A B : MuVFObject M₀ S k} (f : A.Hom B),
+        let e := f.toEssential
+        let m := IntegrationTCVF.Section4.EssentialBijection.mapExt e
+        -- 4.2: upgrade to the tuple notion
+        IsProperCovariant (L := L) 𝒪 𝒫 (fromSorted e.domain) m →
+        IsProperInvariant 𝒪 (fromSorted e.domain) ∧ IsProperInvariant 𝒪 (fromSorted e.range) ∧
+          (∀ s, vfFiber (fromSorted e.domain) s = interior (vfFiber (fromSorted A.carrier) s)) ∧
+          (∀ t, vfFiber (fromSorted e.range) t = interior (vfFiber (fromSorted B.carrier) t))) ∧
+      (∀ (dim : VFDimensionInputs S) {A B C : MuVFObject M₀ S k} (f : A.Hom B) (g : B.Hom C),
+        let e := f.toEssential
+        let e' := g.toEssential
+        let h := (f.comp (M.muVFInputs dim) g).toEssential
+        let mf := IntegrationTCVF.Section4.EssentialBijection.mapExt e
+        let mg := IntegrationTCVF.Section4.EssentialBijection.mapExt e'
+        let mh := IntegrationTCVF.Section4.EssentialBijection.mapExt h
+        let Df := fromSorted e.domain
+        let Dg := fromSorted e'.domain
+        let Dh := fromSorted h.domain
+        let endpoints := e.range = e'.domain ∧ h.domain = e.domain ∧ h.range = e'.range
+        -- 4.2: upgrade to the tuple notion
+        let covariance := IsProperCovariant (L := L) 𝒪 𝒫 Dh mh ∧ BaseRadii[S, Dh, mh]
+        IsProperCovariant (L := L) 𝒪 𝒫 Df mf → IsProperCovariant (L := L) 𝒪 𝒫 Dg mg →
+        ((∀ s t, ContinuousOn (fiberMap mf s) (fiberDom Df mf s t)) →
+          (∀ t u, ContinuousOn (fiberMap mg t) (fiberDom Dg mg t u)) →
+          endpoints ∧ (∀ s u, ContinuousOn (fiberMap mh s) (fiberDom Dh mh s u)) ∧ covariance) ∧
+        ((∀ s t, ∀ a ∈ fiberDom Df mf s t, ∃ l, HasValDerivAt 𝒪 (fiberMap mf s) l a) →
+          (∀ t u, ∀ b ∈ fiberDom Dg mg t u, ∃ l, HasValDerivAt 𝒪 (fiberMap mg t) l b) →
+          endpoints ∧
+            (∀ s u, ∀ a ∈ fiberDom Dh mh s u, ∃ l, HasValDerivAt 𝒪 (fiberMap mh s) l a) ∧
+            covariance)) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  letI : OrderTopology K := ⟨rfl⟩
+  intro S hS k
+  have I := M.covarianceInputs
+  refine ⟨fun f hf =>
+    IntegrationTCVF.Section4.EssentialBijection.properInvariant_fiberInteriors I f.toEssential hf,
+    ?_⟩
+  intro dim A B C f g
+  dsimp only
+  intro hf hg
+  have hgraph := IntegrationTCVF.Section4.measured_mapExt_graph
+    (f.comp (M.muVFInputs dim) g).toEssential
+  constructor
+  · intro hfc hgc
+    obtain ⟨hmid, hd, hr, hc, hcov⟩ :=
+      IntegrationTCVF.Section4.EssentialBijection.comp_continuous_properCovariant
+        I dim A.definable B.definable C.definable f.toEssential g.toEssential hf hg hfc hgc
+    exact ⟨⟨hmid, hd, hr⟩, hc, hcov, base_covariance_radii M hS hgraph hc hcov⟩
+  · intro hfd hgd
+    obtain ⟨hmid, hd, hr, hderiv, hcov⟩ :=
+      IntegrationTCVF.Section4.EssentialBijection.comp_valuativelyDifferentiable_properCovariant
+        I dim A.definable B.definable C.definable f.toEssential g.toEssential hf hg hfd hgd
+    obtain ⟨c, _, hc0, hc⟩ := exists_small_base_element hS
+    refine ⟨⟨hmid, hd, hr⟩, hderiv, hcov, base_covariance_radii M hS hgraph ?_ hcov⟩
+    intro s u a ha
+    obtain ⟨l, hl⟩ := hderiv s u a ha
+    exact (IntegrationTCVF.Section4.HasValDerivAt.continuousAt hc0 hc hl).continuousWithinAt
+
+/-- Remark 4.27 for `μVF^◇[k]`. Diamond morphisms are continuous proper covariant
+bijections of the carriers and have inverse diamond morphisms. The carrier maps satisfy
+the groupoid laws, and in every positive degree there is a nonidentity endomorphism. -/
+theorem remark_4_27 :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → ∀ (dim : VFDimensionInputs S) (k : ℕ),
+      (∀ {A B : MuVFObject M₀ S k},
+        IntegrationTCVF.Section4.MuVFObject.IsProperInvariantObject B →
+        ∀ f : DiamondHom A B,
+          let D := fromSorted A.carrier
+          let R := fromSorted B.carrier
+          BijOn f.map D R ∧
+            (∀ s t, ContinuousOn (fiberMap f.map s) (fiberDom D f.map s t)) ∧
+            -- 4.2: upgrade to the tuple notion
+            IsProperCovariant (L := L) 𝒪 𝒫 D f.map ∧ BaseRadii[S, D, f.map] ∧
+            ∃ g : DiamondHom B A,
+              (∀ x ∈ D, g.map (f.map x) = x) ∧ ∀ y ∈ R, f.map (g.map y) = y) ∧
+      (∀ {A B C D : MuVFObject M₀ S k} (f : DiamondMor A B)
+        (g : DiamondMor B C) (h : DiamondMor C D),
+        IntegrationTCVF.Section4.DiamondMor.comp
+            (IntegrationTCVF.Section4.DiamondMor.comp f g) h =
+          IntegrationTCVF.Section4.DiamondMor.comp f
+            (IntegrationTCVF.Section4.DiamondMor.comp g h)) ∧
+      (∀ {A B : MuVFObject M₀ S k}
+        (hA : IntegrationTCVF.Section4.MuVFObject.IsProperInvariantObject A)
+        (hB : IntegrationTCVF.Section4.MuVFObject.IsProperInvariantObject B)
+        (f : DiamondMor A B),
+        let idA := IntegrationTCVF.Section4.DiamondMor.id A hA
+        let idB := IntegrationTCVF.Section4.DiamondMor.id B hB
+        let g := IntegrationTCVF.Section4.DiamondMor.symm
+          M.covarianceInputs (M.muVFInputs dim) hB f
+        IntegrationTCVF.Section4.DiamondMor.comp idA f = f ∧
+          IntegrationTCVF.Section4.DiamondMor.comp f idB = f ∧
+          IntegrationTCVF.Section4.DiamondMor.comp f g = idA ∧
+          IntegrationTCVF.Section4.DiamondMor.comp g f = idB) ∧
+      (1 ≤ k → ∃ (A : MuVFObject M₀ S k)
+        (hA : IntegrationTCVF.Section4.MuVFObject.IsProperInvariantObject A)
+        (f : DiamondMor A A), f ≠ IntegrationTCVF.Section4.DiamondMor.id A hA) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS dim k
+  have I := M.covarianceInputs
+  have Idim := M.muVFInputs dim
+  refine ⟨?_, fun f g h => IntegrationTCVF.Section4.DiamondMor.comp_assoc f g h, ?_, ?_⟩
+  · intro A B hB f
+    have hgraph : MixedPred (J := L) S (GraphOn (fromSorted A.carrier) f.map) := by
+      clear hB
+      rcases f with ⟨_, p⟩
+      induction p with
+      | refl A hA =>
+        exact (IntegrationTCVF.Section4.diamond_identity_properties I
+          (IntegrationTCVF.Section4.mixedPred_of_sorted
+            IntegrationTCVF.Section4.mem_fromSorted_iff A.definable) hA.1).1
+      | @cons A _ _ g _ step _ ih =>
+        have hg : MixedPred (J := L) S (GraphOn (step.map '' fromSorted A.carrier) g) :=
+          step.image.symm ▸ ih
+        exact IntegrationTCVF.Section4.mixedPred_graph_comp (f := step.map) (g := g) step.graph hg
+    obtain ⟨hc, hcov⟩ :=
+      IntegrationTCVF.Section4.DiamondHom.continuous_properCovariant I f
+    exact ⟨IntegrationTCVF.Section4.DiamondHom.bijOn f, hc, hcov,
+      base_covariance_radii M hS hgraph hc hcov,
+      IntegrationTCVF.Section4.DiamondHom.symm I Idim hB f,
+      IntegrationTCVF.Section4.DiamondHom.symm_map I Idim hB f⟩
+  · intro A B hA hB f
+    exact ⟨IntegrationTCVF.Section4.DiamondMor.id_comp hA f,
+      IntegrationTCVF.Section4.DiamondMor.comp_id hB f,
+      IntegrationTCVF.Section4.DiamondMor.comp_symm I Idim hA hB f,
+      IntegrationTCVF.Section4.DiamondMor.symm_comp I Idim hB f⟩
+  · intro hk
+    obtain ⟨c, hcS, hc0, hc⟩ := exists_small_base_element hS
+    obtain ⟨A, hA, f, x, hx, hne⟩ :=
+      IntegrationTCVF.Section4.exists_nontrivial_diamondHom I hk hcS hc0 hc
+    refine ⟨A, hA, IntegrationTCVF.Section4.DiamondMor.mk f, fun h => ?_⟩
+    have he : (IntegrationTCVF.Section4.DiamondHom.setoid A A).r f
+        (IntegrationTCVF.Section4.DiamondHom.id A hA) := Quotient.exact h
+    exact hne (he hx)
+
+/-- Remark 4.27 for `μΓVF^◇[k]`. Diamond morphisms are continuous proper covariant
+bijections of the carriers and have inverse diamond morphisms. The carrier maps satisfy
+the groupoid laws, and in every positive degree there is a nonidentity endomorphism. -/
+theorem remark_4_27_gamma :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → ∀ (dim : VFDimensionInputs S) (k : ℕ),
+      (∀ {A B : MuGammaVFObject M₀ S k},
+        IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject B →
+        ∀ f : GammaDiamondHom A B,
+          let D := fromSorted A.carrier
+          let R := fromSorted B.carrier
+          BijOn f.map D R ∧
+            (∀ s t, ContinuousOn (fiberMap f.map s) (fiberDom D f.map s t)) ∧
+            -- 4.2: upgrade to the tuple notion
+            IsProperCovariant (L := L) 𝒪 𝒫 D f.map ∧ BaseRadii[S, D, f.map] ∧
+            ∃ g : GammaDiamondHom B A,
+              (∀ x ∈ D, g.map (f.map x) = x) ∧ ∀ y ∈ R, f.map (g.map y) = y) ∧
+      (∀ {A B C D : MuGammaVFObject M₀ S k} (f : GammaDiamondMor A B)
+        (g : GammaDiamondMor B C) (h : GammaDiamondMor C D),
+        IntegrationTCVF.Section4.GammaDiamondMor.comp
+            (IntegrationTCVF.Section4.GammaDiamondMor.comp f g) h =
+          IntegrationTCVF.Section4.GammaDiamondMor.comp f
+            (IntegrationTCVF.Section4.GammaDiamondMor.comp g h)) ∧
+      (∀ {A B : MuGammaVFObject M₀ S k}
+        (hA : IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject A)
+        (hB : IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject B)
+        (f : GammaDiamondMor A B),
+        let idA := IntegrationTCVF.Section4.GammaDiamondMor.id A hA
+        let idB := IntegrationTCVF.Section4.GammaDiamondMor.id B hB
+        let g := IntegrationTCVF.Section4.GammaDiamondMor.symm
+          M.covarianceInputs (M.muVFInputs dim) hB f
+        IntegrationTCVF.Section4.GammaDiamondMor.comp idA f = f ∧
+          IntegrationTCVF.Section4.GammaDiamondMor.comp f idB = f ∧
+          IntegrationTCVF.Section4.GammaDiamondMor.comp f g = idA ∧
+          IntegrationTCVF.Section4.GammaDiamondMor.comp g f = idB) ∧
+      (1 ≤ k → ∃ (A : MuGammaVFObject M₀ S k)
+        (hA : IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject A)
+        (f : GammaDiamondMor A A), f ≠ IntegrationTCVF.Section4.GammaDiamondMor.id A hA) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS dim k
+  have I := M.covarianceInputs
+  have Idim := M.muVFInputs dim
+  refine ⟨?_, fun f g h => IntegrationTCVF.Section4.GammaDiamondMor.comp_assoc f g h, ?_, ?_⟩
+  · intro A B hB f
+    have hgraph : MixedPred (J := L) S (GraphOn (fromSorted A.carrier) f.map) := by
+      clear hB
+      rcases f with ⟨_, p⟩
+      induction p with
+      | refl A hA =>
+        exact (IntegrationTCVF.Section4.diamond_identity_properties I
+          (IntegrationTCVF.Section4.mixedPred_of_sorted
+            IntegrationTCVF.Section4.mem_fromSorted_iff A.definable) hA.1).1
+      | @cons A _ _ g _ step _ ih =>
+        have hg : MixedPred (J := L) S (GraphOn (step.map '' fromSorted A.carrier) g) :=
+          step.image.symm ▸ ih
+        exact IntegrationTCVF.Section4.mixedPred_graph_comp (f := step.map) (g := g) step.graph hg
+    obtain ⟨hc, hcov⟩ :=
+      IntegrationTCVF.Section4.GammaDiamondHom.continuous_properCovariant I f
+    exact ⟨IntegrationTCVF.Section4.GammaDiamondHom.bijOn f, hc, hcov,
+      base_covariance_radii M hS hgraph hc hcov,
+      IntegrationTCVF.Section4.GammaDiamondHom.symm I Idim hB f,
+      IntegrationTCVF.Section4.GammaDiamondHom.symm_map I Idim hB f⟩
+  · intro A B hA hB f
+    exact ⟨IntegrationTCVF.Section4.GammaDiamondMor.id_comp hA f,
+      IntegrationTCVF.Section4.GammaDiamondMor.comp_id hB f,
+      IntegrationTCVF.Section4.GammaDiamondMor.comp_symm I Idim hA hB f,
+      IntegrationTCVF.Section4.GammaDiamondMor.symm_comp I Idim hB f⟩
+  · intro hk
+    obtain ⟨c, hcS, hc0, hc⟩ := exists_small_base_element hS
+    obtain ⟨A, hA, f, x, hx, hne⟩ :=
+      IntegrationTCVF.Section4.exists_nontrivial_gammaDiamondHom I hk hcS hc0 hc
+    refine ⟨A, hA, IntegrationTCVF.Section4.GammaDiamondMor.mk f, fun h => ?_⟩
+    have he : (IntegrationTCVF.Section4.GammaDiamondHom.setoid A A).r f
+        (IntegrationTCVF.Section4.GammaDiamondHom.id A hA) := Quotient.exact h
+    exact hne (he hx)
 
 end IntegrationTCVF.Section4.Paper

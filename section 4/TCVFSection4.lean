@@ -66,6 +66,7 @@ public import TCVFSection4.DiamondNontrivial
 public import TCVFSection4.ValuativeComposition
 public import TCVFSection4.PaperCovariance
 public import TCVFSection4.PaperSetting
+public import TCVFSection4.PaperSpecialChain
 public import TCVFSection4.PaperStatements
 public import TCVFSection4.RelativeProperSpecial
 public import TCVFSection4.UnmeasuredFactorization
