@@ -17,7 +17,7 @@ concurrency:
 jobs:
   discover:
     name: Find Lean packages
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name != 'pull_request' && vars.USE_SELF_HOSTED == 'true') && fromJSON('["self-hosted","macOS","ARM64","diamond-mac-mini"]') || 'ubuntu-latest' }}
     outputs:
       packages: ${{ steps.packages.outputs.directories }}
     steps:
@@ -53,11 +53,12 @@ jobs:
   build:
     name: Build and audit ${{ matrix.package }}
     needs: discover
-    # GitHub-hosted for now, with .lake kept in the Actions cache. Once a
-    # self-hosted runner is registered for this repository (setup-mac-runners.sh),
-    # pushes to main can use ["self-hosted", "macOS", "ARM64", "diamond-mac-mini"].
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # Pushes to main and manual runs use the self-hosted Mac mini when the repository
+    # variable USE_SELF_HOSTED is 'true'; it keeps each package's .lake between runs.
+    # Pull requests, which may come from forks, use a GitHub-hosted runner, with .lake
+    # kept in the Actions cache. The packages share one runner and build one at a time.
+    runs-on: ${{ (github.event_name != 'pull_request' && vars.USE_SELF_HOSTED == 'true') && fromJSON('["self-hosted","macOS","ARM64","diamond-mac-mini"]') || 'ubuntu-latest' }}
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
@@ -67,6 +68,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
+          clean: ${{ runner.environment == 'github-hosted' }}
       - name: Build Lean package
         uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
         with:
@@ -74,6 +76,6 @@ jobs:
           auto-config: "false"
           build: "true"
           use-mathlib-cache: "auto"
-          use-github-cache: "true"
+          use-github-cache: ${{ runner.environment == 'github-hosted' }}
       - name: Axiom audit
         run: python3 scripts/axiom_audit.py "${{ matrix.package }}"
