@@ -4,6 +4,7 @@ public import TCVFSection5.PaperHeads
 public import TCVFSection5.PaperContractionsCore
 public import TCVFSection5.PaperSetting
 import TCVFSection5.Lemma514Preparation
+import TCVFSection5.PseudoLiftedChains
 import TCVFSection4.SpecialRestriction
 
 /-! From a certified pseudo head to its presentations on unary fibers. -/
@@ -125,9 +126,7 @@ private theorem PseudoContractionHead.specialOnPaperFibers {S : SortedSubstructu
     {F : OrderedFieldTerms L}
     (hF : InterpretsOrderedFieldTerms (A := K) F) {A : Fam S (n + 1) k}
     (H : PseudoContractionHead A) :
-    ∀ b t, ∃ (s ℓ : ℕ) (G : Pt 1 (Fin H.srcArity) → Pt 1 (Fin s)),
-      IsSpecialCovariantOfLength (paperMixedBase S b t) .pseudo ℓ (paperFiberSource A H.src b t) G ∧
-        PaperFiberPresentation A H.src b t H.toTagged.liftPoint G := by
+    ∀ b t, PaperPseudoFiberSpecial A H.src b t H.toTagged.liftPoint := by
   intro b t
   let D := paperFiberSource A H.src b t
   let G : Pt 1 (Fin H.srcArity) → Pt 1 (Fin H.dstArity) := fun p =>
@@ -161,24 +160,44 @@ private theorem PseudoContractionHead.specialOnPaperFibers {S : SortedSubstructu
     have him := mem_image_of_mem H.toTagged.liftPoint hp.2
     rw [H.toTagged.liftPoint_image, hrecover p hp] at him
     exact him.2
-  refine ⟨H.dstArity, ℓ, G, hR, code, ?_, ?_, hrecover⟩
-  · rintro _ ⟨_, ⟨p, hp, rfl⟩, rfl⟩ _ ⟨_, ⟨q, hq, rfl⟩, rfl⟩ he
+  have hcode : InjOn code (paperRawLabels '' (G '' D)) := by
+    rintro _ ⟨_, ⟨p, hp, rfl⟩, rfl⟩ _ ⟨_, ⟨q, hq, rfl⟩, rfl⟩ he
     funext i
     cases i with
     | inl i => exact (hlead p hp).trans ((congrFun he _).trans (hlead q hq).symm)
     | inr j =>
       simpa only [code, Function.comp_apply, H.dst.symm_apply_apply, paperRawLabels,
         Sum.elim_inr] using congrFun he (H.dst j)
+  obtain ⟨s, G', decode, hG', hdecode, hgraph, hagree⟩ :=
+    pseudoSpecialOfLength_exists_paperLift hF hR hD
+  refine ⟨s, G', ⟨ℓ, hG'⟩, code ∘ decode, hcode.comp hdecode ?_, ?_, ?_⟩
+  · rintro _ ⟨_, ⟨p, hp, rfl⟩, rfl⟩
+    exact (hagree p hp).2 ▸ mem_image_of_mem paperRawLabels (mem_image_of_mem G hp)
   · let finiteTargetTags := H.toTagged.target.finiteTags
-    have hgraph : MixedPred (O := O) (J := L) (P := P) (paperMixedBase S b t)
-        (GraphOn D G) := IsSpecialCovariant.mixedPred_graph hF ⟨ℓ, hR⟩ hD
-    have hW := paperRawLabels_isRVSet (O := O) (L := L) (P := P)
-      (mixedPred_image hgraph)
+    let I := Unit ⊕ Fin s
+    let R := I ⊕ H.toTagged.target.tags
+    let W := paperRawLabels '' ((G' ∘ regularize O) '' D)
+    let ρ : I ⊕ (Unit ⊕ Fin H.dstArity) → R ⊕ (Unit ⊕ Fin H.dstArity) :=
+      Sum.map Sum.inl id
+    have hd := IntegrationTCVF.Section4.mixedPred_of_isRVSet (I := Empty ⊕ Empty) hgraph ρ
+    have he := MixedPred.iInter fun j : H.toTagged.target.tags =>
+      MixedPred.eq_rv (O := O) (J := L) (P := P) (S := paperMixedBase S b t)
+        (I := Empty ⊕ Empty) (R := R ⊕ (Unit ⊕ Fin H.dstArity))
+        (Sum.inr (Sum.inr (H.dst.symm j))) (Sum.inl (.inr j))
     apply IntegrationTCVF.Section4.isRVSet_of_mixedPred (S := paperMixedBase S b t)
-    refine ((IntegrationTCVF.Section4.mixedPred_of_isRVSet (I := Empty) hW Sum.inl).and
-      (MixedPred.iInter fun j : H.toTagged.target.tags =>
-        MixedPred.eq_rv (Sum.inl (Sum.inr (H.dst.symm j))) (Sum.inr j))).congr fun _ _ => ?_
-    exact and_congr_right fun _ => ⟨funext, fun h j => congrFun h j⟩
+    refine ((hd.and he).exists_mixed (Y := Empty)).congr fun _ a => ?_
+    change (∃ (_ : Empty → K) (v : Unit ⊕ Fin H.dstArity → RV0 O),
+      ((a ∘ Sum.inl ∈ W ∧ decode (a ∘ Sum.inl) = v) ∧
+        ∀ j, code v j = a (Sum.inr j))) ↔
+        a ∘ Sum.inl ∈ W ∧ (code ∘ decode) (a ∘ Sum.inl) = a ∘ Sum.inr
+    constructor
+    · rintro ⟨_, _, ⟨hw, rfl⟩, hv⟩
+      exact ⟨hw, funext hv⟩
+    · exact fun ⟨hw, hv⟩ => ⟨Empty.elim, _, ⟨hw, rfl⟩, congrFun hv⟩
+  · intro p hp
+    have htags : decode (paperRawLabels (G' (regularize O p))) = paperRawLabels (G p) :=
+      (hagree p hp).2
+    simpa only [Function.comp_apply, (hagree p hp).1, htags] using hrecover p hp
 
 end IntegrationTCVF.Section5
 
@@ -192,8 +211,8 @@ variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E] [IsStrictO
   {K : Type u} {F : OrderedFieldTerms L} {T : L.Theory} [T.IsUniversal]
   {Tv : (convexLanguage L).Theory} {powerGraph : E → L.Formula (Fin 2)}
 
-/-- A certified pseudo head restricts to a special covariant bijection on each fiber with
-all the original RV coordinates named. Its tagged lift and contracted target are retained. -/
+/-- A certified pseudo head restricts to a lifted pseudo chain after regularizing each pinned
+fiber. The chain presents the same tagged lift and contracted target. -/
 @[expose] def PseudoContractionHead.toPaperPseudoHead (M : TCVFModel T Tv F powerGraph K) :
     letI _instField := M.d.field
     letI _instOrder := M.d.order

@@ -42,9 +42,7 @@ variable {A : RetainedFieldFamily (canonicalStructure (L := L) O hO.out P) S (n 
 private theorem rawHead_sub_eq {lift : Pt (n + 1) A.tags → Pt (n + 1) J}
     (src : Fin r ≃ A.tags)
     (special : ∀ b t, (paperFiberSource A src b t).Nonempty →
-      ∃ (s ℓ : ℕ) (G : Pt 1 (Fin r) → Pt 1 (Fin s)),
-        IsSpecialCovariantOfLength (paperMixedBase S b t) .pseudo ℓ (paperFiberSource A src b t) G ∧
-          PaperFiberPresentation A src b t lift G)
+      PaperPseudoFiberSpecial A src b t lift)
     (b : Fin n → K) (t : A.tags → RV0 O) {x z : K}
     (hx : (vfCons x b, t) ∈ A.carrier) (hz : (vfCons z b, t) ∈ A.carrier)
     (he : (lift (vfCons x b, t)).2 = (lift (vfCons z b, t)).2) :
@@ -53,7 +51,7 @@ private theorem rawHead_sub_eq {lift : Pt (n + 1) A.tags → Pt (n + 1) J}
   let q : Pt 1 (Fin r) := (fun _ => z, t ∘ src)
   have hp : p ∈ paperFiberSource A src b t := ⟨rfl, hx⟩
   have hq : q ∈ paperFiberSource A src b t := ⟨rfl, hz⟩
-  obtain ⟨_, _, G, hG, code, hcode, _, present⟩ := special b t ⟨p, hp⟩
+  obtain ⟨_, _, G, hG, code, hcode, _, present⟩ := (special b t ⟨p, hp⟩).exists_ofLength
   have ex := present p hp
   have ez := present q hq
   change lift (vfCons x b, t) = _ at ex
@@ -265,8 +263,8 @@ theorem finite_offsets (I : ContractionComparisonInputs S) (b : Fin n → K) :
       H.offset b (t ∘ Sum.inl) (t ∘ Sum.inr))).Finite :=
   rawOffset_finite I H.target.finiteTags H.graph H.keepTail (rawHead_sub_eq H.src H.special) b
 
-/-- The paper derives the finiteness of the selected target fibers from the finite source fibers
-and the unary special covariant presentations. -/
+/-- Finite source fibers and regularized pseudo fiber presentations give finite selected
+target fibers. -/
 theorem target_finite_of_raw (I : ContractionComparisonInputs S) (finiteJ : Finite J)
     (Y : Set (Pt n J)) (select : Fin (k + 1) → J)
     (lift : Pt (n + 1) A.tags → Pt (n + 1) J)
@@ -280,9 +278,7 @@ theorem target_finite_of_raw (I : ContractionComparisonInputs S) (finiteJ : Fini
       {q | (q.1 ∘ Fin.succ, q.2) ∈ Y ∧ rv O (q.1 0) = q.2 lead})
     (src : Fin r ≃ A.tags)
     (special : ∀ b t, (paperFiberSource A src b t).Nonempty →
-      ∃ (s ℓ : ℕ) (G : Pt 1 (Fin r) → Pt 1 (Fin s)),
-        IsSpecialCovariantOfLength (paperMixedBase S b t) .pseudo ℓ (paperFiberSource A src b t) G ∧
-          PaperFiberPresentation A src b t lift G)
+      PaperPseudoFiberSpecial A src b t lift)
     (b : Fin n → K) (v : Fin (k + 1) → RV0 O) :
     {q : J → RV0 O | (b, q) ∈ Y ∧ q ∘ select = v}.Finite := by
   obtain ⟨y, hy⟩ := rv_surjective O (v (Fin.last k))

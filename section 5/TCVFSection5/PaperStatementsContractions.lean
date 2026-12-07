@@ -23,10 +23,11 @@ public import TCVFSection5.Lemma523ProperCertified
 `PaperStandardContractionGeneral` (`PaperHeads`), with the measured endpoint
 `ContractionPair.measuredGeneral`. A head fixes the other field coordinates and all old `RV`
 coordinates, appends new `RV` coordinates, has a graph definable over `S`, and on every fiber over
-the other field coordinates and all old `RV` coordinates (`paperFiberSource`) is a pseudo special
-covariant bijection over the base naming them (`paperMixedBase`), of a length that may depend on the
-fiber, whose occurring `RV` data are coded injectively and definably into the target tags; its
-image is the full `RV`-pullback over the contracted family. The finiteness of the fibers of the
+the other field coordinates and all old `RV` coordinates (`paperFiberSource`) has a pseudo special
+covariant lift after initial regularization (`PaperPseudoFiberSpecial`). The lift is over the base
+naming the fixed coordinates (`paperMixedBase`), with a length that may depend on the fiber. Its
+occurring `RV` labels are coded injectively and definably into the target tags. The head image is
+the full `RV`-pullback over the contracted family. The finiteness of the fibers of the
 contracted family over its selected coordinates, which the paper derives, is recorded in its
 `RetainedFieldFamily` and derived in `PaperPseudoHead.target_finite_of_raw`.
 
@@ -155,9 +156,9 @@ theorem lemma_5_24 (M : TCVFModel T Tv F powerGraph K) :
   exact A.standardContractions_isp_general (X.base.toComparisonInputs X.cov)
     (fun a => (X.fibers a).toComparisonInputs X.cov) (fun a => (X.fibers a).mixedCharts) C D
 
-/-- **Lemma 5.21**, pseudo case: a pair with two field coordinates admits a standard contraction,
-whose heads are certified Section 4 pseudo special covariant chains on every fiber, whose terminal
-plane fibers are `2`-cells over the base with the terminal tags adjoined. -/
+/-- **Lemma 5.21**, pseudo case. A pair with two field coordinates admits a standard contraction
+whose unary head fibers are regularized before lifting pseudo special covariant chains. Its
+terminal plane fibers are `2`-cells over the base with the terminal tags adjoined. -/
 alias lemma_5_21 := IntegrationTCVF.Section5.TCVFModel.lemma_5_21_paper
 
 /-- **Lemma 5.22**: for a pair in two field coordinates whose plane fibers over the `RV` tags are

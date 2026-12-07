@@ -1,7 +1,9 @@
 module
 
 public import TCVFSection5.StandardContractions
+public import TCVFSection4.PaperSpecialChain
 public import Section5.MixedFiniteFamilies
+import TCVFSection5.PseudoLiftedChains
 
 /-! Fiberwise pseudo special covariant heads and their measured standard contractions. -/
 
@@ -56,6 +58,29 @@ RV tuples by a definable injection over the named fiber base. -/
       lift (Fin.cons (p.1 0) b, t) =
         (Fin.cons ((G p).1 0) b, code (paperRawLabels (G p)))
 
+/-- By Convention 5.1, a special covariant transformation acts on the regularization of the
+pinned fiber. Its lift, composed with that initial regularization, presents the head on the
+original fiber. -/
+@[expose] def PaperPseudoFiberSpecial {J : Type} (A : Fam (n + 1) k) (e : Fin r ≃ A.tags)
+    (b : Fin n → K) (t : A.tags → RV0 O) (lift : Pt (n + 1) A.tags → Pt (n + 1) J) : Prop :=
+  ∃ (s : ℕ) (G' : Pt 1 (Fin (1 + r)) → Pt 1 (Fin s)),
+    IsPaperSpecialCovariant (paperMixedBase S b t) .pseudo
+      (regularize O '' paperFiberSource A e b t) G' ∧
+    PaperFiberPresentation A e b t lift (G' ∘ regularize O)
+
+/-- Forgetting descent in the lifted chain gives an ordinary pseudo chain on the pinned
+fiber, including the initial regularization. -/
+theorem PaperPseudoFiberSpecial.exists_ofLength {J : Type} {A : Fam (n + 1) k}
+    {e : Fin r ≃ A.tags} {b : Fin n → K} {t : A.tags → RV0 O}
+    {lift : Pt (n + 1) A.tags → Pt (n + 1) J} (h : PaperPseudoFiberSpecial A e b t lift) :
+    ∃ (s ℓ : ℕ) (G : Pt 1 (Fin r) → Pt 1 (Fin s)),
+      IsSpecialCovariantOfLength (paperMixedBase S b t) .pseudo ℓ (paperFiberSource A e b t) G ∧
+      PaperFiberPresentation A e b t lift G := by
+  obtain ⟨s, G', ⟨ℓ, _, hG'⟩, present⟩ := h
+  refine ⟨s, ℓ, G' ∘ regularize O, ?_, present⟩
+  simpa only [Nat.zero_add] using IsSpecialCovariantOfLength.comp
+    (.regularize (kind := .pseudo) _ trivial) (pseudoAlternatingChain_toOfLength hG'.toChain)
+
 /-- The graph of a head on its source carrier. -/
 abbrev paperHeadGraph {I J : Type} (X : Set (Pt n I)) (f : Pt n I → Pt n J)
     (v : Fin n ⊕ Fin n → K) (t : I ⊕ J → RV0 O) : Prop :=
@@ -63,11 +88,10 @@ abbrev paperHeadGraph {I J : Type} (X : Set (Pt n I)) (f : Pt n I → Pt n J)
     f (v ∘ Sum.inl, t ∘ Sum.inl) = (v ∘ Sum.inr, t ∘ Sum.inr)
 
 /-- A pseudo head is a definable bijection that fixes the other field coordinates and all
-original RV coordinates and appends RV coordinates. Over each such fixed tuple, the unary
-map is a pseudo special covariant bijection onto an RV-pullback, with its own chain length
-and raw RV arity. The contracted family records the leading term in a fresh slot.
-Its `finiteFibers` field is the finiteness over the selected slots derived from the
-head-start finiteness and the special covariant maps. -/
+original RV coordinates and appends RV coordinates. On each pinned unary fiber it is
+presented by a pseudo special covariant lift after initial regularization. The contracted
+family records the leading term in a fresh slot and has finite fibers over its selected
+coordinates. -/
 structure PaperPseudoHead (A : Fam (n + 1) k) where
   target : Fam n (k + 1)
   lift : Pt (n + 1) A.tags → Pt (n + 1) target.tags
@@ -84,9 +108,7 @@ structure PaperPseudoHead (A : Fam (n + 1) k) where
   srcArity : ℕ
   src : Fin srcArity ≃ A.tags
   special : ∀ b t, (paperFiberSource A src b t).Nonempty →
-    ∃ (s ℓ : ℕ) (G : Pt 1 (Fin srcArity) → Pt 1 (Fin s)),
-      IsSpecialCovariantOfLength (paperMixedBase S b t) .pseudo ℓ (paperFiberSource A src b t) G ∧
-        PaperFiberPresentation A src b t lift G
+    PaperPseudoFiberSpecial A src b t lift
 
 namespace PaperPseudoHead
 
@@ -129,7 +151,7 @@ theorem injOn : InjOn H.lift A.carrier := by
     Prod.ext (hb ▸ Fin.cons_self_tail q.1) ht
   have hx : x ∈ paperFiberSource A H.src b p.2 := ⟨rfl, ex ▸ hp⟩
   have hy : y ∈ paperFiberSource A H.src b p.2 := ⟨rfl, ey ▸ hq⟩
-  obtain ⟨_, _, G, hG, code, hcode, _, present⟩ := H.special b p.2 ⟨x, hx⟩
+  obtain ⟨_, _, G, hG, code, hcode, _, present⟩ := (H.special b p.2 ⟨x, hx⟩).exists_ofLength
   have ep := present x hx
   have eq := present y hy
   rw [ex] at ep

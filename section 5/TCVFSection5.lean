@@ -57,6 +57,10 @@ public import TCVFSection5.PaperInputsGamma
 public import TCVFSection5.PaperHeads
 public import TCVFSection5.PaperHeadsCertified
 public import TCVFSection5.PaperStatements
+public import TCVFSection5.PseudoTwoCellObstruction
+public import TCVFSection5.PseudoHeadObstruction
+public import TCVFSection5.PseudoLiftedChains
+public import TCVFSection5.Lemma523TranslationObstruction
 public import TCVFSection5.Lemma523ProperCertified
 public import TCVFSection5.Lemma522ProperCertified
 public import TCVFSection5.Lemma521ProperCertified

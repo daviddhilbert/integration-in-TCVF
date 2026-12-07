@@ -31,6 +31,9 @@ Definitions and notations that the development encodes directly:
   (`BlowupCongruence`).
 * **Definitions 5.18, 5.19**: `IsVAffine`, `IsRVAffine`, `IsBalancedIn` and the disc-to-disc
   bijections (`TwoCells`).
+* **Definition 5.20**: `IsTwoCellWith`, `IsTwoCell` and `IsTwoCellFamily` (`TwoCells`); the
+  labels of the containing `RV`-polydisc range over `RV₀`, so a `2`-cell may lie in a polydisc with
+  a zero label.
 -/
 
 public section
@@ -300,7 +303,9 @@ theorem lemma_5_11 (M : TCVFModel T Tv F powerGraph K) :
 
 /-- **Lemma 5.11** in `μRV^db[k]`, `k > 0`: for a proper special covariant bijection `T` of
 length `ℓ` on `L(U, f)`, `U_T` is doubly bounded and isomorphic to a blowup of `U` of length `ℓ`
-in `μRV^db[k]`. -/
+in `μRV^db[k]`. The domain of a proper special covariant bijection is doubly bounded, so the
+premise holds only for presentations of `U` whose coordinates are nonzero; every object of
+`μRV^db[k]` is isomorphic to one (`exists_nonzero_presentation`). -/
 theorem lemma_5_11_db (M : TCVFModel T Tv F powerGraph K) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
@@ -331,6 +336,27 @@ alias lemma_5_11_zero := IntegrationTCVF.Section5.lemma_5_11_zero
 
 /-- **Lemma 5.11** in degree `0`, proper case. -/
 alias lemma_5_11_db_zero := IntegrationTCVF.Section5.lemma_5_11_db_zero
+
+/-- Every object of `μRV^db[k]` is isomorphic to a presentation whose coordinates are nonzero and
+doubly bounded (the note after Definition 4.16), the presentation used by Lemma 5.11 in
+`μRV^db[k]`. -/
+theorem exists_nonzero_presentation (M : TCVFModel T Tv F powerGraph K) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)},
+      M.IsPaperBase S → ∀ {k : ℕ} (U : (muRVdb (canonicalStructure (L := L) M.d.ring M.d.convex
+        M.d.rvPowers.pow) S).Obj k),
+      ∃ V : (muRVdb (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow) S).Obj k,
+        IsDoublyBoundedRV M.d.ring V.1.carrier ∧ U.1.Isomorphic V.1 := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  intro S hS k U
+  let C := M.context hS
+  obtain ⟨V, _, hV, hc, _, _, _, iso⟩ :=
+    exists_diamond_recoding C.base.rv.interpret C.base.rv.laws C.base.rv.sat U.1 U.2
+  exact ⟨⟨V, hV⟩, hc, iso⟩
 
 /-- **Lemma 5.12** in `μRV[k]`: the lift of a blowup of `U` of any length is isomorphic to the
 lift of `U` in `μVF[k]`. -/
