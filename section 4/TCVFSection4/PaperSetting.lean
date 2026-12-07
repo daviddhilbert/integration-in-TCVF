@@ -240,6 +240,7 @@ theorem covarianceInputs (M : PaperModel T Tv F powerGraph K) :
     M.residueModel M.powers M.pullback M.wilkie M.exchange M.tyne M.vanDenDries M.lit M.section2
 
 /-- The standing hypotheses of Section 2 (`Section2Standing`) hold in the paper's setting. -/
+@[expose]
 def toSection2Standing (M : PaperModel T Tv F powerGraph K) : Section2Standing M.d where
   tcvf := M.tcvf
   qe := M.qe
@@ -267,6 +268,34 @@ def toSection2Standing (M : PaperModel T Tv F powerGraph K) : Section2Standing M
   saturatedModel := M.saturatedModel
   small := M.small
   valueGroup := M.lit
+
+/-- The saturation cardinal of `toSection2Standing` is that of the model. -/
+@[simp] theorem toSection2Standing_μ (M : PaperModel T Tv F powerGraph K) :
+    M.toSection2Standing.μ = M.μ := rfl
+
+/-- The index of the presentation of `toSection2Standing` is that of the model. -/
+@[simp] theorem toSection2Standing_index (M : PaperModel T Tv F powerGraph K) :
+    M.toSection2Standing.index = M.presentationIndex := rfl
+
+/-- The presentation of `toSection2Standing` is that of the model. -/
+theorem toSection2Standing_presentation (M : PaperModel T Tv F powerGraph K) :
+    M.toSection2Standing.presentation = M.presentation := rfl
+
+/-- The universal part of `T_convex` in `toSection2Standing` is that of the model. -/
+@[simp] theorem toSection2Standing_universalPart (M : PaperModel T Tv F powerGraph K) :
+    M.toSection2Standing.universalPart = M.universalPart := rfl
+
+/-- `ℵ₀ ≤ μ` in `toSection2Standing` is the model's. -/
+theorem toSection2Standing_aleph0_le (M : PaperModel T Tv F powerGraph K) :
+    M.toSection2Standing.aleph0_le = M.aleph0_le := rfl
+
+/-- The bound on function symbols in `toSection2Standing` is the model's. -/
+theorem toSection2Standing_functions_le (M : PaperModel T Tv F powerGraph K) :
+    M.toSection2Standing.functions_le = M.functions_le := rfl
+
+/-- The smallness of `μ` in `toSection2Standing` is the model's. -/
+theorem toSection2Standing_small (M : PaperModel T Tv F powerGraph K) :
+    M.toSection2Standing.small = M.small := rfl
 
 /-- The inputs of Remark 3.5 hold in the paper's setting over any base with the inputs of the
 finite union law of `VF`-dimension (`MuVFInputs.of_smoothness`). -/
