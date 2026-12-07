@@ -10,6 +10,7 @@ public import TCVFSection3.RVCategories
 public import TCVFSection3.ValueCategories
 public import TCVFSection3.Semirings
 public import TCVFSection3.Remark35Groupoid
+public import TCVFSection3.Remark35Categories
 public import TCVFSection3.DegreeZeroCategories
 public import TCVFSection3.DegreeZeroFormed
 public import TCVFSection3.DifferentiablePieces
@@ -155,6 +156,25 @@ noncomputable def _root_.IntegrationTCVF.Section3.Standing.pd
     (Standing.hres std) (Standing.trace std S) (Standing.smooth std lit) (Standing.g d)
     (Standing.agrees d) (Standing.hmono lit)
 
+/-- **The inputs of Remark 3.5 for `μRV[k]` and `μΓRV[k]` over a small base**: those of Remark 3.9
+(`exists_rvCorrespondence_differentiable_pieces`), derived from the standing setting. -/
+theorem _root_.IntegrationTCVF.Section3.Standing.muRVInputs
+    {d : CanonicalQEModel T Tv F powerGraph K} (std : Section2Standing d) (lit : PaperLiterature d)
+    (S : canonical% d SortedSubstructure M₀[d]) (hsmall : IsSmallBase std S) :
+    canonical% d MuRVInputs S :=
+  values% d ⟨Standing.laws std lit, Standing.sat std S hsmall, Standing.tsmooth std lit,
+    Standing.induced std lit, Standing.pure std lit, Standing.hres std,
+    ⟨Standing.T d S, Standing.separate std S⟩⟩
+
+/-- **The inputs of Remark 3.5 for `μΓ[k]` over a small base**: the facts about small definable sets
+in `Γ^k`, from the semilinearity of the sets definable in `|Γ|` and Lemma 2.29. -/
+theorem _root_.IntegrationTCVF.Section3.Standing.muGammaInputs
+    {d : CanonicalQEModel T Tv F powerGraph K} (std : Section2Standing d) (lit : PaperLiterature d)
+    (S : canonical% d SortedSubstructure M₀[d]) (hsmall : IsSmallBase std S) :
+    gamma% d std lit S MuGammaInputs (J := Standing.JS d S) (Standing.A d S) E :=
+  gamma% d std lit S MuGammaInputs.of_semilinear (Standing.interpret d S) (Standing.lang std S)
+    (Standing.semi lit S) (Standing.affine std lit S hsmall)
+
 /-! ## 3.1 The categories of definable sets with volume forms -/
 
 /-! ### Definition 3.1
@@ -205,19 +225,34 @@ The categories `μVF[k]` and `μΓVF[k]`: the objects are `MuVFObject` and `MuGa
 bijections satisfying `ω = σ ∘ F · rv(jcb_VF F)` (resp. with `vv`) outside a definable set of
 `VF`-dimension less than `k` (module `VFCategories`). -/
 
-/-- **Remark 3.5** — the quotients `μVF[k]/∼` and `μΓVF[k]/∼` by the congruence `∼` (agreement
-outside a definable set of `VF`-dimension less than `k`) are groupoids, and two morphisms have the
-same class exactly when they are congruent. The congruence is taken with the inputs
-`Standing.muVFInputs` of the finite union law of `VF`-dimension and of generic smoothness. Through
-the instances `RVCat.instGroupoid` and `VFCat.instGroupoid` the categories `RV[k]` and `VF[k]`
-without volume forms are groupoids; the statement does not cover the other categories with volume
-forms of the section (`μRV`, `μΓRV`, `μRES`, `μΓRES`, the categories with volumes, `μΓ`, `Γ`). -/
+/-- **Remark 3.5** — every category of definable sets of the section is a groupoid.
+
+* `μVF[k]` and `μΓVF[k]`: their morphisms, essential bijections, are not defined everywhere, and the
+  quotients `μVF[k]/∼` and `μΓVF[k]/∼` by the congruence `∼` (agreement outside a definable set of
+  `VF`-dimension less than `k`) are groupoids, in which two morphisms have the same class exactly
+  when they are congruent. The congruence is taken with the inputs `Standing.muVFInputs`.
+* All other categories have morphisms defined everywhere, whose fields other than the bijection are
+  propositions; no quotient is needed, and each is a groupoid: `VF[k]` (`VFCat`), `VF_*`
+  (`VFStarCat`), `RV[k]` (`RVCat`), `RES[k]` (`RESCat`), `RV^db[k]` (`RVdbCat`); `μRV[k]`
+  (`MuRVCat`), `μRES[k]` (`MuRESCat`), `volRV[k]` (`VolRVCat`), `volRES[k]` (`VolRESCat`),
+  `μRV^db[k]` (`MuRVdbCat`); `μΓRV[k]` (`MuGammaRVCat`), `μΓRES[k]` (`MuGammaRESCat`),
+  `volΓRV[k]` (`VolGammaRVCat`), `volΓRES[k]` (`VolGammaRESCat`), `μΓRV^db[k]`
+  (`MuGammaRVdbCat`); `Γ[k]` (`ValueCat`), `Γ^c[k]` (`ValueCatFinite`), `μΓ[k]` (`MuGammaCat`),
+  `μΓ^c[k]` (`MuGammaCatFinite`), `μΓ^db[k]` (`MuGammaCatDB`). Their isomorphisms are those of
+  the definitions (`MuRVCat.nonempty_iso_iff` and the like). The categories with `RV`-volume forms
+  use the inputs of Remark 3.9 (`Standing.muRVInputs`), those of `μΓ` the facts about small
+  definable sets in `Γ^k` (`Standing.muGammaInputs`).
+
+The graded sums `C[≤k]` and `C[*]` are in `remark_3_5_graded`. -/
 theorem remark_3_5 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
     (hsmall : IsSmallBase std S) (k : ℕ) :
-    canonical% d
+    gamma% d std lit S
     letI : Fact (MuVFInputs S) := ⟨Standing.muVFInputs std lit S hsmall⟩
-    (IsGroupoid (CategoryTheory.Quotient (muVFRel (S := S) (k := k))) ∧
+    letI : Fact (MuRVInputs S) := ⟨Standing.muRVInputs std lit S hsmall⟩
+    letI : Fact (MuGammaInputs (J := Standing.JS d S) (Standing.A d S) E) :=
+      ⟨Standing.muGammaInputs std lit S hsmall⟩
+    ((IsGroupoid (CategoryTheory.Quotient (muVFRel (S := S) (k := k))) ∧
       ∀ {A B : MuVFObject M₀[d] S k} (G H : A ⟶ B),
         (CategoryTheory.Quotient.functor muVFRel).map G =
             (CategoryTheory.Quotient.functor muVFRel).map H ↔
@@ -226,10 +261,39 @@ theorem remark_3_5 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Sta
       ∀ {A B : MuGammaVFObject M₀[d] S k} (G H : A ⟶ B),
         (CategoryTheory.Quotient.functor muGammaVFRel).map G =
             (CategoryTheory.Quotient.functor muGammaVFRel).map H ↔
-          EssentialBijection.Congruent G.toEssential H.toEssential) :=
-  canonical% d
-  _root_.IntegrationTCVF.Section3.remark_3_5 (Standing.vfDimensionInputs std lit S hsmall)
-    (Standing.hF d) (Standing.vfGenericSmoothness std lit) k
+          EssentialBijection.Congruent G.toEssential H.toEssential)) ∧
+    (IsGroupoid (VFCat M₀[d] S k) ∧ IsGroupoid (VFStarCat M₀[d] S) ∧
+      IsGroupoid (RVCat M₀[d] S k) ∧ IsGroupoid (RESCat M₀[d] S k) ∧
+      IsGroupoid (RVdbCat M₀[d] S k)) ∧
+    (IsGroupoid (MuRVCat S k) ∧ IsGroupoid (MuRESCat S k) ∧ IsGroupoid (VolRVCat S k) ∧
+      IsGroupoid (VolRESCat S k) ∧ IsGroupoid (MuRVdbCat S k)) ∧
+    (IsGroupoid (MuGammaRVCat S k) ∧ IsGroupoid (MuGammaRESCat S k) ∧
+      IsGroupoid (VolGammaRVCat S k) ∧ IsGroupoid (VolGammaRESCat S k) ∧
+      IsGroupoid (MuGammaRVdbCat S k)) ∧
+    (IsGroupoid (ValueCat (J := Standing.JS d S) (Standing.A d S) k) ∧
+      IsGroupoid (ValueCatFinite (J := Standing.JS d S) (Standing.A d S) k) ∧
+      IsGroupoid (MuGammaCat (J := Standing.JS d S) (Standing.A d S) E k) ∧
+      IsGroupoid (MuGammaCatFinite (J := Standing.JS d S) (Standing.A d S) E k) ∧
+      IsGroupoid (MuGammaCatDB (J := Standing.JS d S) (Standing.A d S) E k)) :=
+  gamma% d std lit S
+  letI : Fact (MuVFInputs S) := ⟨Standing.muVFInputs std lit S hsmall⟩
+  letI : Fact (MuRVInputs S) := ⟨Standing.muRVInputs std lit S hsmall⟩
+  letI : Fact (MuGammaInputs (J := Standing.JS d S) (Standing.A d S) E) :=
+    ⟨Standing.muGammaInputs std lit S hsmall⟩
+  ⟨_root_.IntegrationTCVF.Section3.remark_3_5 (Standing.vfDimensionInputs std lit S hsmall)
+    (Standing.hF d) (Standing.vfGenericSmoothness std lit) k,
+    ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance⟩,
+    ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance⟩,
+    ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance⟩,
+    ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance⟩⟩
+
+/-- **Remark 3.5, the graded sums** — the paper sets `C[≤k] = ⊕_{i ≤ k} C[i]` and
+`C[*] = ⊕_k C[k]` for each category `C` of the section. As categories these are the disjoint
+unions `Σ i, C[i]`, whose morphisms are those of the summands, and they are groupoids whenever
+every `C[k]` is (`isGroupoid_sigma`), which `remark_3_5` gives for every family of the section. -/
+theorem remark_3_5_graded (C : ℕ → Type*) [∀ k, Category (C k)] [∀ k, IsGroupoid (C k)] :
+    IsGroupoid (Σ k, C k) ∧ ∀ k, IsGroupoid (Σ i : Fin (k + 1), C i) :=
+  ⟨inferInstance, fun _ => inferInstance⟩
 
 /-- **Definition 3.6** — the categories `RV[0]` and `VF[0]` are equivalent: the inclusion
 `rvToVFZero` is an equivalence of categories `RVCat M₀ S 0 ≌ VFCat M₀ S 0`. It uses the first
