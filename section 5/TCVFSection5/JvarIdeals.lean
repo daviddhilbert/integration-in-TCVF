@@ -263,7 +263,7 @@ variable (witness : ∀ {n} (D : Set (Fin n → RV0 O)),
     SeparatedSets (fun _ => True) (fun _ => True)
       {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
   (χ : EulerCharacteristic (Additive O.ValueGroupˣ) JG)
   (ordinary :
@@ -271,7 +271,7 @@ variable (witness : ∀ {n} (D : Set (Fin n → RV0 O)),
   (unitLine : ordinary (unitLineClass defSharp (ones_definable hmul 1)) = -1)
 
 include hv hs powers reps witness lang semi affine pd B g agrees units clamp primitives base qe
-  gsat pull hres trace cells smooth separate omin orient χ ordinary unitLine in
+  gsat pull hres trace cells smooth separate omin constRank χ ordinary unitLine in
 /-- The constant-aperture ideal is strictly contained in the varying-aperture ideal when the base
 contains a nonzero point of unsigned value less than one in the multiplicative order. -/
 theorem remark_5_27_Jvar_gt_twoSided {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
@@ -284,7 +284,7 @@ theorem remark_5_27_Jvar_gt_twoSided {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0
     exact SetLike.coe_ssubset_coe.mpr
       (remark_5_27_Jvar_gt hv hs powers reps interpret defSharp witness lang semi affine laws sat
         pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-        separate hmul omin orient χ hV ordinary unitLine ht ht0 hsmall)
+        separate hmul omin constRank χ hV ordinary unitLine ht ht0 hsmall)
   simpa only [TwoSidedIdeal.coe_asIdeal] using h
 
 end IntegrationTCVF.Section5

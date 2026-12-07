@@ -94,7 +94,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
       {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
   (hmul : A.Definable JS {v : Fin 3 → SignedValueGroup O | v 2 = v 0 * v 1})
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
   (χ : EulerCharacteristic (Additive O.ValueGroupˣ) JG)
   (hV : OrderedValueData JG G.toAddSubgroup)
@@ -106,11 +106,11 @@ local notation "M₀" => canonicalStructure (L := J) O hO.out P
 
 local notation "𝔼" => eulerRetraction hv hs powers reps interpret defSharp witness lang semi affine
   laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-  separate hmul omin orient χ hV ordinary unitLine
+  separate hmul omin constRank χ hV ordinary unitLine
 
 local notation "𝔼db" => eulerRetractionDB hv hs powers reps interpret defSharp witness lang semi
   affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-  smooth T separate hmul omin orient χ hV ordinary unitLine
+  smooth T separate hmul omin constRank χ hV ordinary unitLine
 
 attribute [local instance] Preorder.topology
 
@@ -247,7 +247,7 @@ theorem theorem_5_29 :
     vanishingRingCon_le_ker _ _ fun x hx => (Set.mem_singleton_iff.mp hx).symm ▸
       prop_3_23_P hv hs powers reps interpret defSharp witness lang semi affine laws sat pd
         B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-        separate hmul omin orient χ hV ordinary unitLine
+        separate hmul omin constRank χ hV ordinary unitLine
   let eval := c.lift 𝔼 hv
   refine ⟨integral, eval, RingCon.lift_comp_mk' hv, fun {_} U => ?_⟩
   have hU : integral (V.rcls (MuGammaRVObject.lift U)) = c.mk' (G.rcls U) := by
@@ -300,7 +300,7 @@ theorem theorem_5_29_diamond :
       rintro _ ⟨x, hx, rfl⟩
       exact remark_5_27_eulerDB hv hs powers reps interpret defSharp witness lang semi
         affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace
-        cells smooth T separate hmul omin orient χ hV ordinary unitLine x hx)
+        cells smooth T separate hmul omin constRank χ hV ordinary unitLine x hx)
   let eval := c.lift 𝔼db hv
   refine ⟨integral, eval, RingCon.lift_comp_mk' hv, fun {k} U => ?_⟩
   let x := V.levelPlusToSemiring k (gammaDiamondLiftLevel H cov Γ k (G.lpcls U))
@@ -313,11 +313,12 @@ theorem theorem_5_29_diamond :
 
 local notation "ordinaryFactorization" => theorem_5_29 hv hs powers reps interpret defSharp
   witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg
-  hres trace cells smooth T separate hmul omin orient χ hV ordinary unitLine H fibers cov Γ
+  hres trace cells smooth T separate hmul omin constRank χ hV ordinary unitLine H fibers cov Γ
 
 local notation "diamondFactorization" ψ => theorem_5_29_diamond hv hs powers reps interpret
   defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat
-  pull neg hres trace cells smooth T separate hmul omin orient ψ hV ordinary unitLine H fibers cov Γ
+  pull neg hres trace cells smooth T separate hmul omin constRank ψ hV ordinary unitLine H fibers cov
+  Γ
 
 /-- In degree `k`, the ordinary integral maps onto the image of the RV component,
 and evaluation takes that component into the image of the degree-`k` part of the Euler target. -/
@@ -346,7 +347,7 @@ theorem theorem_5_29_homogeneous (k : ℕ) :
       (fun U => by
         obtain ⟨b, hb, he⟩ := prop_3_23_graded hv hs powers reps interpret defSharp witness lang
           semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres
-          trace cells smooth T separate hmul omin orient χ hV ordinary unitLine U
+          trace cells smooth T separate hmul omin constRank χ hV ordinary unitLine U
         exact ⟨b, hb, he.symm⟩) hx
 
 /-- In degree `k`, the proper integral maps onto the image of the bounded RV component,
@@ -373,17 +374,17 @@ theorem theorem_5_29_diamond_homogeneous (k : ℕ) :
     (fun U => by
       obtain ⟨n, hn⟩ := prop_3_31_graded hv hs powers reps interpret defSharp witness lang semi
         affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace
-        cells smooth T separate hmul omin orient χ hV ordinary unitLine U
+        cells smooth T separate hmul omin constRank χ hV ordinary unitLine U
       exact ⟨n, hn.symm⟩) hx
 
 local notation "𝔼dbAt" ψ => eulerRetractionDB hv hs powers reps interpret defSharp witness lang
     semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace
-    cells smooth T separate hmul omin orient ψ hV ordinary unitLine
+    cells smooth T separate hmul omin constRank ψ hV ordinary unitLine
 
 local notation "𝔼poly" ψ => RingHom.comp (eulerPoly ψ hV)
   (eulerRetractionSemiring hv hs powers reps interpret defSharp witness lang semi affine laws sat pd
     B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul
-    omin orient ψ hV ordinary unitLine)
+    omin constRank ψ hV ordinary unitLine)
 
 local notation "baseG" => (fun t => base_valueCoordinate hv hs t (And.left (base t)))
 

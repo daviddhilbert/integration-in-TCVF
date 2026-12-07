@@ -319,7 +319,7 @@ variable (witness : ∀ {n} (D : Set (Fin n → RV0 O)),
     SeparatedSets (fun _ => True) (fun _ => True)
       {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
   (χ : EulerCharacteristic (Additive O.ValueGroupˣ) JG)
   (ordinary :
     ResidueSemiring (canonicalStructure (L := J) O hO.out P) S (signedLabel O hO.out) →+* ℤ)
@@ -327,13 +327,13 @@ variable (witness : ∀ {n} (D : Set (Fin n → RV0 O)),
 
 local notation "𝔼ᵣ" => eulerRetractionRing hv hs powers reps interpret defSharp witness lang semi
   affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-  smooth T separate hmul omin orient χ hV ordinary unitLine
+  smooth T separate hmul omin constRank χ hV ordinary unitLine
 
 local notation "profile" => RingHom.comp (RingHom.snd _ _)
   (RingHom.comp (Subring.subtype (lambdaTarget χ hV)) (RingHom.comp 𝔼ᵣ dbToRV))
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank
   ordinary unitLine in
 /-- The polynomial component of the Euler profile of a doubly bounded Γ-class lies in `B^db`. -/
 private theorem gammaProfile_mem_db (x : (μΓRVdb).Ring) :
@@ -349,7 +349,7 @@ private theorem gammaProfile_mem_db (x : (μΓRVdb).Ring) :
     simp only [RingHom.comp_apply, dbToRV_rcls, eulerRetractionRing_rcls]
     exact eulerRetractionSemiring_cls_mem_db hv hs powers reps interpret defSharp witness lang
       semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace
-      cells smooth T separate hmul omin orient χ hV ordinary unitLine U.2.1 U.2.2
+      cells smooth T separate hmul omin constRank χ hV ordinary unitLine U.2.1 U.2.2
   | mul a b ha hb =>
     rw [map_mul, map_mul]
     exact mul_mem ha hb
@@ -359,7 +359,7 @@ private theorem gammaProfile_mem_db (x : (μΓRVdb).Ring) :
 
 include laws sat neg in
 include hv hs powers reps witness lang semi affine pd B g agrees units clamp primitives base qe
-  gsat pull hres trace cells smooth separate omin orient χ ordinary unitLine in
+  gsat pull hres trace cells smooth separate omin constRank χ ordinary unitLine in
 /-- In the doubly bounded Γ-form ring, the constant-aperture ideal is strictly contained in the
 annular blowup ideal when the base contains a nonzero point of unsigned value less than one. -/
 theorem remark_5_27_Jvar_gt_gamma_twoSided {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
@@ -398,7 +398,7 @@ theorem remark_5_27_Jvar_gt_gamma_twoSided {t : RV0 O} (ht : t ∈ S.carrier .rv
       simp only [RingHom.comp_apply, muRVdbToGamma_PgammaMuRV,
         eulerRetractionRing_Pgamma hv hs powers reps interpret defSharp witness lang semi affine
           laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-          smooth T separate hmul omin orient χ hV ordinary unitLine]
+          smooth T separate hmul omin constRank χ hV ordinary unitLine]
       change monomial 1 _ = _
       congr 1
       unfold gGamma
@@ -410,7 +410,7 @@ theorem remark_5_27_Jvar_gt_gamma_twoSided {t : RV0 O} (ht : t ∈ S.carrier .rv
     exact theta_mul_gGamma semi _
       ((gammaProfile_mem_db laws sat neg interpret defSharp hmul hV hv hs powers reps witness
         lang semi affine pd B g agrees units clamp primitives base qe gsat pull hres trace cells
-        smooth T separate omin orient χ ordinary unitLine y).2 1) _ hG huSmall
+        smooth T separate omin constRank χ ordinary unitLine y).2 1) _ hG huSmall
   have hspan : TwoSidedIdeal.span (muRVdbToGamma S '' (PGammaIdeal interpret defSharp hmul hV :
       Set (muRVdb M₀ S).Ring)) ≤ I := by
     apply TwoSidedIdeal.span_le.mpr
@@ -429,7 +429,7 @@ theorem remark_5_27_Jvar_gt_gamma_twoSided {t : RV0 O} (ht : t ∈ S.carrier .rv
   have hx : x ∈ Jvar S :=
     (example_sub_mem_Jvar_not_mem_pGammaIdeal hv hs powers reps interpret defSharp witness lang
       semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace
-      cells smooth T separate hmul omin orient χ hV ordinary unitLine ht htb htb0 hab hsmall).1
+      cells smooth T separate hmul omin constRank χ hV ordinary unitLine ht htb htb0 hab hsmall).1
   refine lt_of_le_not_ge (pGammaIdeal_le_Jvar_gamma_twoSided interpret defSharp hmul hV) ?_
   intro hreverse
   have hm : muRVdbToGamma S x ∈ I :=
@@ -440,10 +440,10 @@ theorem remark_5_27_Jvar_gt_gamma_twoSided {t : RV0 O} (ht : t ∈ S.carrier .rv
   rw [one_mul] at hz
   have hU := profileTheta_exampleObject hv hs powers reps interpret defSharp witness lang semi
     affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-    smooth T separate hmul omin orient χ hV ordinary unitLine ht htb htb0 hab
+    smooth T separate hmul omin constRank χ hV ordinary unitLine ht htb htb0 hab
   have hUb := profileTheta_exampleBlowup hv hs powers reps interpret defSharp witness lang semi
     affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-    smooth T separate hmul omin orient χ hV ordinary unitLine ht htb htb0 hab hsmall
+    smooth T separate hmul omin constRank χ hV ordinary unitLine ht htb htb0 hab hsmall
   change thetaHom semi ((profile (muRVdbToGamma S ((muRVdb M₀ S).rcls U))).coeff 2) = _ at hU
   change thetaHom semi ((profile (muRVdbToGamma S ((muRVdb M₀ S).rcls Ub))).coeff 2) = _ at hUb
   change thetaHom semi ((profile (muRVdbToGamma S

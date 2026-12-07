@@ -101,7 +101,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
       {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
   (hmul : A.Definable JS {v : Fin 3 → SignedValueGroup O | v 2 = v 0 * v 1})
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
   (χ : EulerCharacteristic (Additive O.ValueGroupˣ) JG)
   (hV : OrderedValueData JG G.toAddSubgroup)
@@ -114,11 +114,11 @@ local notation "lab" => signedLabel O hO.out
 
 local notation "𝔼db" => eulerRetractionDB hv hs powers reps interpret defSharp witness lang semi affine laws sat
     pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate
-    hmul omin orient χ hV ordinary unitLine
+    hmul omin constRank χ hV ordinary unitLine
 
 local notation "𝔼ring" => eulerRetractionRing hv hs powers reps interpret defSharp witness lang semi
     affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth
-    T separate hmul omin orient χ hV ordinary unitLine
+    T separate hmul omin constRank χ hV ordinary unitLine
 
 local notation "𝔼rv" => RingHom.comp (eulerPoly χ hV) (RingHom.comp 𝔼ring (muRVToGammaRV S))
 
@@ -140,7 +140,7 @@ private def eulerPointFactor : MuRVObject M₀ S 1 :=
   IntegrationTCVF.Section3.RVObject.withUnitForm (oneObj (S := S)).toRVObject
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 private theorem eulerRV_fullFactor_ne_zero :
     𝔼rv ((muRV M₀ S).rcls (eulerFullFactor defSharp hmul)) ≠ 0 := by
   classical
@@ -176,7 +176,7 @@ private theorem eulerRV_fullFactor_ne_zero :
     eulerRetractionRing_rcls,
     eulerRetractionSemiring_sharp hv hs powers reps interpret defSharp witness lang semi affine laws
       sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-      separate hmul omin orient χ hV ordinary unitLine,
+      separate hmul omin constRank χ hV ordinary unitLine,
     lambdaIota_deg1 (hv := hv) (hs := hs) (base := base), eulerPoly_homogElt, map_neg,
     show (MuValueObject.single FullValueSet Set.definable_univ (fun _ => 1)
       (fullValueForm_definable hmul)).lamE hmul χ interpret hV = V.lamE hmul χ interpret hV from rfl,
@@ -187,7 +187,7 @@ private theorem eulerRV_fullFactor_ne_zero :
   omega
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 private theorem eulerRV_pointFactor_ne_zero :
     𝔼rv ((muRV M₀ S).rcls (eulerPointFactor (S := S))) ≠ 0 := by
   change eulerPoly χ hV (𝔼ring (muRVToGammaRV S
@@ -195,7 +195,7 @@ private theorem eulerRV_pointFactor_ne_zero :
   rw [muRVToGammaRV_rcls, eulerPointFactor, withUnitForm_toGamma _ (fun _ => rfl),
     eulerRetractionRing_one hv hs powers reps interpret defSharp witness lang semi affine laws sat
       pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate
-      hmul omin orient χ hV ordinary unitLine, eulerPoly_homogElt_one]
+      hmul omin constRank χ hV ordinary unitLine, eulerPoly_homogElt_one]
   simpa only [pow_one] using (Polynomial.X_ne_zero : (Polynomial.X : ℤ[X]) ≠ 0)
 
 private def totalRVWeight {k : ℕ} (U : MuRVObject M₀ S k) (x : U.carrier) : RV0 O :=
@@ -413,7 +413,7 @@ private theorem eulerRV_stabilizationIso (laws : OrdinaryRVProjectionLaws M₀)
     exact ⟨x, hx, by rwa [hxy]⟩
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 private theorem eulerRV_eq_of_definablyEquivalent {k : ℕ} (U V : MuRVObject M₀ S k)
     (h : RVDefinablyEquivalent M₀ S.carrier U.carrier V.carrier) :
     𝔼rv ((muRV M₀ S).rcls U) = 𝔼rv ((muRV M₀ S).rcls V) := by
@@ -424,10 +424,10 @@ private theorem eulerRV_eq_of_definablyEquivalent {k : ℕ} (U V : MuRVObject M�
   simp only [GradedScissors.toRing_cls] at hp
   apply mul_right_cancel₀ (eulerRV_fullFactor_ne_zero hv hs powers reps interpret defSharp witness lang
     semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-    smooth T separate hmul omin orient χ hV ordinary unitLine)
+    smooth T separate hmul omin constRank χ hV ordinary unitLine)
   exact mul_right_cancel₀ (eulerRV_pointFactor_ne_zero hv hs powers reps interpret defSharp witness lang
     semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-    smooth T separate hmul omin orient χ hV ordinary unitLine) hp
+    smooth T separate hmul omin constRank χ hV ordinary unitLine) hp
 
 private theorem definablyEquivalent_of_relation {I I' : Type} {D : Set (I → RV0 O)}
     {E : Set (I' → RV0 O)} {R : Set (I ⊕ I' → RV0 O)} (hR : isRVSet M₀ S R)
@@ -685,7 +685,7 @@ private theorem muRV_rcls_restrict_add {k : ℕ} (U : MuRVObject M₀ S k)
     MuRVObject.isomorphic_refl laws sat _⟩
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Remark 5.27**: `𝔼^db` takes the same value on `U` and on an annular elementary blowup `U♭`
 of `U` whose aperture may vary with the point. -/
 theorem eulerRetractionDB_elementaryBlowup {d : ℕ} (U Ub : (muRVdb M₀ S).Obj (d + 1))
@@ -712,7 +712,7 @@ theorem eulerRetractionDB_elementaryBlowup {d : ℕ} (U Ub : (muRVdb M₀ S).Obj
       𝔼rv ((muRV M₀ S).rcls X) = 𝔼rv ((muRV M₀ S).rcls Y) :=
     eulerRV_eq_of_definablyEquivalent hv hs powers reps interpret defSharp witness lang semi
       affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-      smooth T separate hmul omin orient χ hV ordinary unitLine X Y h
+      smooth T separate hmul omin constRank χ hV ordinary unitLine X Y h
   have h₁ : (muRV M₀ S).rcls D = (muRV M₀ S).rcls C₁ + (muRV M₀ S).rcls E := by
     refine muRV_rcls_restrict_add laws sat D hC E.definable inter_subset_left sdiff_subset
       (disjoint_sdiff_right.mono_left inter_subset_right) ?_
@@ -735,7 +735,7 @@ theorem eulerRetractionDB_elementaryBlowup {d : ℕ} (U Ub : (muRVdb M₀ S).Obj
   rw [h₂, map_add, hsame, hshell, zero_add, hmark]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Remark 5.27: `𝔼^db` vanishes on the image of `J_var`.** -/
 theorem remark_5_27_eulerDB : ∀ x ∈ Jvar S, 𝔼db (muRVdbToGamma S x) = 0 := by
   let E := (𝔼db).comp (muRVdbToGamma S)
@@ -746,7 +746,7 @@ theorem remark_5_27_eulerDB : ∀ x ∈ Jvar S, 𝔼db (muRVdbToGamma S x) = 0 :
     rw [map_sub, sub_eq_zero]
     exact eulerRetractionDB_elementaryBlowup hv hs powers reps interpret defSharp witness lang semi
       affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-      smooth T separate hmul omin orient χ hV ordinary unitLine U Ub j hj t ht hUb
+      smooth T separate hmul omin constRank χ hV ordinary unitLine U Ub j hj t ht hUb
   exact fun _ hx => RingHom.mem_ker.mp (hker hx)
 
 end IntegrationTCVF.Section5

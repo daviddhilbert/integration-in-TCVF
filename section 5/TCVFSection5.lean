@@ -54,7 +54,15 @@ public import TCVFSection5.PaperIntegration
 public import TCVFSection5.PaperBlowups
 public import TCVFSection5.Lemma511Zero
 public import TCVFSection5.PaperInputsGamma
+public import TCVFSection5.PaperHeads
+public import TCVFSection5.PaperHeadsCertified
 public import TCVFSection5.PaperStatements
+public import TCVFSection5.Lemma523Certified
+public import TCVFSection5.Lemma522Certified
+public import TCVFSection5.PaperStatementsContractions
+public import TCVFSection5.Lemma521Certified
+public import TCVFSection5.PaperHeadsComparisons
+public import TCVFSection5.PaperHeadsBridge
 public import TCVFSection5.PaperStatementsIntegrals
 public import TCVFSection5.IntegralsGammaWeightUnique
 

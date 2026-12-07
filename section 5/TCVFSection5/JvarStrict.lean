@@ -95,7 +95,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
       {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
   (hmul : A.Definable JS {v : Fin 3 → SignedValueGroup O | v 2 = v 0 * v 1})
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
   (χ : EulerCharacteristic (Additive O.ValueGroupˣ) JG)
   (hV : OrderedValueData JG G.toAddSubgroup)
@@ -108,7 +108,7 @@ local notation "lab" => signedLabel O hO.out
 
 local notation "𝔼ᵣ" => eulerRetractionRing hv hs powers reps interpret defSharp witness lang semi affine laws sat
     pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate
-    hmul omin orient χ hV ordinary unitLine
+    hmul omin constRank χ hV ordinary unitLine
 
 local notation "profilePoly" => RingHom.comp (RingHom.snd _ _)
   (RingHom.comp (Subring.subtype (lambdaTarget χ hV))
@@ -123,7 +123,7 @@ def profileTheta (k : ℕ) (x : (muRVdb M₀ S).Ring) : Additive O.ValueGroupˣ 
     MonoidAlgebra ℤ (baseSignedGroup F G) × (EulerFn χ hV)[X]).2.coeff k)
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank
   ordinary unitLine in
 private theorem profilePoly_mem_db (x : (muRVdb M₀ S).Ring) :
     profilePoly x ∈ dbTarget χ hV := by
@@ -138,7 +138,7 @@ private theorem profilePoly_mem_db (x : (muRVdb M₀ S).Ring) :
     simp only [RingHom.comp_apply, muRVdbToGamma_rcls, dbToRV_rcls, eulerRetractionRing_rcls]
     exact eulerRetractionSemiring_cls_mem_db hv hs powers reps interpret defSharp witness lang
       semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace
-      cells smooth T separate hmul omin orient χ hV ordinary unitLine U.2.1.toGamma
+      cells smooth T separate hmul omin constRank χ hV ordinary unitLine U.2.1.toGamma
       (MuRVObject.isDoublyBounded_toGamma U.2.2)
   | mul a b ha hb =>
     rw [map_mul, map_mul]
@@ -148,12 +148,12 @@ private theorem profilePoly_mem_db (x : (muRVdb M₀ S).Ring) :
     exact add_mem ha hb
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **`Θ` vanishes on `(P_Γ)`**, in every degree. -/
 theorem profileTheta_pGammaIdeal (k : ℕ) :
     ∀ x ∈ PGammaIdeal interpret defSharp hmul hV, profileTheta hv hs powers reps interpret defSharp witness lang semi affine laws sat
     pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate
-    hmul omin orient χ hV ordinary unitLine k x = 0 := by
+    hmul omin constRank χ hV ordinary unitLine k x = 0 := by
   let P : (muRVdb M₀ S).Ring → Prop := fun x => ∀ y, Theta ((profilePoly (y * x)).coeff k) = 0
   have ha (f f' : EulerFn χ hV) := theta_add_of_semilinear semi f f'
   have hz : Theta (0 : EulerFn χ hV) = 0 := map_zero (thetaHom semi)
@@ -169,7 +169,7 @@ theorem profileTheta_pGammaIdeal (k : ℕ) :
         simp only [RingHom.comp_apply, muRVdbToGamma_PgammaMuRV,
           eulerRetractionRing_Pgamma hv hs powers reps interpret defSharp witness lang semi affine
             laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-            smooth T separate hmul omin orient χ hV ordinary unitLine]
+            smooth T separate hmul omin constRank χ hV ordinary unitLine]
         change monomial 1 _ = _
         congr 1
         unfold gGamma
@@ -185,7 +185,7 @@ theorem profileTheta_pGammaIdeal (k : ℕ) :
         exact theta_mul_gGamma semi _
           ((profilePoly_mem_db hv hs powers reps interpret defSharp witness lang semi affine laws
             sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth
-            T separate hmul omin orient χ hV ordinary unitLine y).2 k)
+            T separate hmul omin constRank χ hV ordinary unitLine y).2 k)
           _ hG hsmall
     | zero =>
       intro y
@@ -960,7 +960,7 @@ private theorem exampleShell_lamE {β α : V} (hβ : β ∈ G) (hα : α ∈ G) 
     simp [hwα, hw₂α]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 private theorem exampleShellObject_coeff {β α : V} (hβ : β ∈ G) (hα : α ∈ G)
     (hβα : β < α) (hα0 : α < 0) :
     (𝔼ᵣ ((muGammaRV M₀ S).rcls (exampleShellObject interpret defSharp hmul hV hβ hα))).val.2.coeff 2 =
@@ -971,7 +971,7 @@ private theorem exampleShellObject_coeff {β α : V} (hβ : β ∈ G) (hα : α 
   dsimp only
   rw [eulerRetractionSemiring_sharp hv hs powers reps interpret defSharp witness lang semi affine
     laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-    separate hmul omin orient χ hV ordinary unitLine]
+    separate hmul omin constRank χ hV ordinary unitLine]
   unfold lambdaIotaHom
   rw [RingHom.comp_apply, lambdaInvolution_snd, lambdaHom_cls]
   change ((monomial 2 _).comp (-X)).coeff 2 = _
@@ -1008,7 +1008,7 @@ private theorem exampleObject_iso_interval {ta tb : RV0 O} (hta : ta ∈ S.carri
     simp [exampleIntervalForm]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 private theorem exampleIntervalProduct_coeff {β α : V} (hβ : β ∈ G) (hα : α ∈ G)
     (marked : Bool) :
     let n : F := if marked then 2 else 1
@@ -1031,7 +1031,7 @@ private theorem exampleIntervalProduct_coeff {β α : V} (hβ : β ∈ G) (hα :
   simp [homogElt, Polynomial.coeff_monomial]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- In **`Θ(U) = -(a + b)`**, the right-hand side equals Lean's `α + β` for
 `α = Additive.ofMul ((lab ta).2)` and `β = Additive.ofMul ((lab tb).2)` when the additive
 endpoints are written in the opposite value-group orientation as `a = −α` and `b = −β`. -/
@@ -1039,7 +1039,7 @@ theorem profileTheta_exampleObject {ta tb : RV0 O} (hta : ta ∈ S.carrier .rv)
     (htb : tb ∈ S.carrier .rv) (htb0 : tb ≠ 0) (hab : unsignedValue O tb < unsignedValue O ta) :
     profileTheta hv hs powers reps interpret defSharp witness lang semi affine laws sat
     pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate
-    hmul omin orient χ hV ordinary unitLine 2
+    hmul omin constRank χ hV ordinary unitLine 2
       ((muRVdb M₀ S).rcls ⟨exampleObject hta htb, exampleObject_isDoublyBounded hta htb htb0⟩) =
       Additive.ofMul (lab ta).2 + Additive.ofMul (lab tb).2 := by
   have hta0 : ta ≠ 0 := by
@@ -1068,7 +1068,7 @@ theorem profileTheta_exampleObject {ta tb : RV0 O} (hta : ta ∈ S.carrier .rv)
   rw [neg_neg, add_comm]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- In **`Θ(U♭) = -2b`**, the right-hand side equals Lean's `(2 : ℤ) • β` for
 `α = Additive.ofMul ((lab ta).2)` and `β = Additive.ofMul ((lab tb).2)` when the additive
 endpoints are written in the opposite value-group orientation as `a = −α` and `b = −β`.
@@ -1077,7 +1077,7 @@ theorem profileTheta_exampleBlowup {ta tb : RV0 O} (hta : ta ∈ S.carrier .rv)
     (htb : tb ∈ S.carrier .rv) (htb0 : tb ≠ 0) (hab : unsignedValue O tb < unsignedValue O ta) (hta1 : unsignedValue O ta < 1) :
     profileTheta hv hs powers reps interpret defSharp witness lang semi affine laws sat
     pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate
-    hmul omin orient χ hV ordinary unitLine 2
+    hmul omin constRank χ hV ordinary unitLine 2
       ((muRVdb M₀ S).rcls ⟨exampleBlowup hta htb hta1.le,
         exampleBlowup_isDoublyBounded hta htb htb0 hta1.le⟩) =
       (2 : ℤ) • Additive.ofMul (lab tb).2 := by
@@ -1340,8 +1340,8 @@ theorem pGammaIdeal_le_Jvar : PGammaIdeal interpret defSharp hmul hV ≤ Jvar S 
 
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient χ ordinary
-  unitLine in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank χ
+  ordinary unitLine in
 /-- **Remark 5.27: the difference `[U♭] - [U]` of the example is in `J_var` and not in `(P_Γ)`.** -/
 theorem example_sub_mem_Jvar_not_mem_pGammaIdeal {ta tb : RV0 O} (hta : ta ∈ S.carrier .rv)
     (htb : tb ∈ S.carrier .rv) (htb0 : tb ≠ 0) (hab : unsignedValue O tb < unsignedValue O ta)
@@ -1363,13 +1363,13 @@ theorem example_sub_mem_Jvar_not_mem_pGammaIdeal {ta tb : RV0 O} (hta : ta ∈ S
   intro hp
   have h := profileTheta_pGammaIdeal hv hs powers reps interpret defSharp witness lang semi affine
     laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-    separate hmul omin orient χ hV ordinary unitLine 2 _ hp
+    separate hmul omin constRank χ hV ordinary unitLine 2 _ hp
   have hU := profileTheta_exampleObject hv hs powers reps interpret defSharp witness lang semi
     affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-    smooth T separate hmul omin orient χ hV ordinary unitLine hta htb htb0 hab
+    smooth T separate hmul omin constRank χ hV ordinary unitLine hta htb htb0 hab
   have hUb := profileTheta_exampleBlowup hv hs powers reps interpret defSharp witness lang semi
     affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-    smooth T separate hmul omin orient χ hV ordinary unitLine hta htb htb0 hab hta1
+    smooth T separate hmul omin constRank χ hV ordinary unitLine hta htb htb0 hab hta1
   change thetaHom semi ((profilePoly ((muRVdb M₀ S).rcls Ub - (muRVdb M₀ S).rcls U)).coeff 2) = 0 at h
   change thetaHom semi ((profilePoly ((muRVdb M₀ S).rcls U)).coeff 2) = _ at hU
   change thetaHom semi ((profilePoly ((muRVdb M₀ S).rcls Ub)).coeff 2) = _ at hUb
@@ -1381,8 +1381,8 @@ theorem example_sub_mem_Jvar_not_mem_pGammaIdeal {ta tb : RV0 O} (hta : ta ∈ S
   rw [← signedLabel_snd htb0, ← signedLabel_snd hta0, he']
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient χ ordinary
-  unitLine in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank χ
+  ordinary unitLine in
 /-- **Remark 5.27: `J_var` contains `(P_Γ)` and is larger**, whenever the base has a point
 `t ≠ 0` with `|vrv(t)| > 0` (that is, `Γ(S)` is nontrivial): take the example with `a = |vrv(t)|`,
 `b = 2a`. -/
@@ -1394,7 +1394,7 @@ theorem remark_5_27_Jvar_gt {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 
     exact mul_lt_of_lt_one_right (pos_of_ne_zero (unsignedValue_ne_zero O ht0)) hsmall
   obtain ⟨hj, hp⟩ := example_sub_mem_Jvar_not_mem_pGammaIdeal hv hs powers reps interpret
     defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat
-    pull neg hres trace cells smooth T separate hmul omin orient χ hV ordinary unitLine ht
+    pull neg hres trace cells smooth T separate hmul omin constRank χ hV ordinary unitLine ht
     (mul_mem_base ht ht) (mul_ne_zero ht0 ht0) hab hsmall
   exact lt_of_le_of_ne (pGammaIdeal_le_Jvar interpret defSharp hmul hV) (fun he => hp (he ▸ hj))
 
