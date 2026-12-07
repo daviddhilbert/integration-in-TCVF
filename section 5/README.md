@@ -43,9 +43,11 @@ Section 4's `PaperModel`: a canonical model `M.d` of the first paper with the hy
 first paper's construction and main theorem, the results from the literature that the paper cites
 (Tyne's valuation property, van den Dries' Proposition 7.6, the literature on the value group), a
 cardinal `μ` bounding `ℵ₀` and the language, and saturation of the model over every set of at most
-`μ` names. `TCVFModel` adds the remaining hypotheses of the first paper's main theorem
-(`geometry`, `euler`, `hmono`, Macpherson–Marker–Steinhorn 4.4, 4.7, 4.12) and two results of
-o-minimality (`omCalculus`, `pureCalculus`). No field is a result of this paper. A base of the
+`μ` names. `TCVFModel` adds the literature used in Sections 2 and 3 (`literature`, Section 3's
+`PaperLiterature`: the remaining hypotheses of the first paper's main theorem, Macpherson–Marker–
+Steinhorn 4.4, 4.7, 4.12, results of o-minimality, and the Euler characteristics `χ_g`, `χ_b` of
+`|Γ|`); `TCVFModel.geometry`, `euler`, `hmono`, `mms44`, `mms47`, `mms412`, `omCalculus` and
+`pureCalculus` read them off. No field is a result of this paper. A base of the
 paper (`TCVFModel.IsPaperBase`) is `VF`-generated, has nontrivial value group (`IsStandingBase`)
 and has at most `μ` elements.
 

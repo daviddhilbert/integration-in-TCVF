@@ -40,39 +40,39 @@ variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E] [IsStrictO
 set_option hygiene false in
 local macro "euler% " f:ident ppSpace χ:term:max : term =>
   `($f (Standing.hv d) (Standing.hs d S) (Standing.powers d) (Standing.reps d S)
-    (Standing.interpret d S) (Standing.defSharp lit S) (Standing.witness std S _hStanding)
-    (Standing.lang std S) (Standing.semi lit S) (Standing.affine std lit S _hsmall)
-    (Standing.laws std lit) (Standing.sat std S _hsmall) (Standing.pd std lit S) (Standing.B d S)
+    (Standing.interpret d S) (Standing.defSharp M.literature S) (Standing.witness std S _hStanding)
+    (Standing.lang std S) (Standing.semi M.literature S) (Standing.affine std M.literature S _hsmall)
+    (Standing.laws std M.literature) (Standing.sat std S _hsmall) (Standing.pd std M.literature S) (Standing.B d S)
     (Standing.g d) (Standing.agrees d) (Standing.units d) (Standing.clamp d)
     (Standing.primitives std S) (Standing.base d S) (Standing.rvQEFin std S)
-    (Standing.gsat std lit S _hsmall) (Standing.pull lit S) (Standing.negOne_mem d S)
-    (Standing.hres std) (Standing.trace std S) (Standing.cells std lit S) (Standing.smooth std lit)
+    (Standing.gsat std M.literature S _hsmall) (Standing.pull M.literature S) (Standing.negOne_mem d S)
+    (Standing.hres std) (Standing.trace std S) (Standing.cells std M.literature S) (Standing.smooth std M.literature)
     (Standing.T d S) (Standing.separate std S) (Standing.hmul std S) (Standing.ominRes std)
-    (Standing.constRank std lit) $χ (Standing.hV std S) (Standing.ordinary std lit S)
-    (Standing.unitLine std lit S))
+    (Standing.constRank std M.literature) $χ (Standing.hV std S) (Standing.ordinary std M.literature S)
+    (Standing.unitLine std M.literature S))
 
 set_option hygiene false in
 local macro "strict% " f:ident ppSpace χ:term:max : term =>
-  `($f (Standing.laws std lit) (Standing.sat std S _hsmall) (Standing.negOne_mem d S)
-    (Standing.interpret d S) (Standing.defSharp lit S) (Standing.hmul std S) (Standing.hV std S)
+  `($f (Standing.laws std M.literature) (Standing.sat std S _hsmall) (Standing.negOne_mem d S)
+    (Standing.interpret d S) (Standing.defSharp M.literature S) (Standing.hmul std S) (Standing.hV std S)
     (Standing.hv d) (Standing.hs d S) (Standing.powers d) (Standing.reps d S)
-    (Standing.witness std S _hStanding) (Standing.lang std S) (Standing.semi lit S)
-    (Standing.affine std lit S _hsmall) (Standing.pd std lit S) (Standing.B d S)
+    (Standing.witness std S _hStanding) (Standing.lang std S) (Standing.semi M.literature S)
+    (Standing.affine std M.literature S _hsmall) (Standing.pd std M.literature S) (Standing.B d S)
     (Standing.g d) (Standing.agrees d) (Standing.units d) (Standing.clamp d)
     (Standing.primitives std S) (Standing.base d S) (Standing.rvQEFin std S)
-    (Standing.gsat std lit S _hsmall) (Standing.pull lit S) (Standing.hres std)
-    (Standing.trace std S) (Standing.cells std lit S) (Standing.smooth std lit)
-    (Standing.T d S) (Standing.separate std S) (Standing.ominRes std) (Standing.constRank std lit)
-    $χ (Standing.ordinary std lit S) (Standing.unitLine std lit S))
+    (Standing.gsat std M.literature S _hsmall) (Standing.pull M.literature S) (Standing.hres std)
+    (Standing.trace std S) (Standing.cells std M.literature S) (Standing.smooth std M.literature)
+    (Standing.T d S) (Standing.separate std S) (Standing.ominRes std) (Standing.constRank std M.literature)
+    $χ (Standing.ordinary std M.literature S) (Standing.unitLine std M.literature S))
 
 /-- **Theorem 5.29.** The geometric and bounded Euler integrals on `K μΓVF[*]`, for the Euler
-characteristics `χ_g = Standing.chiG lit` and `χ_b = Standing.chiB lit` of `|Γ|` (ray values `-1`
+characteristics `χ_g = Standing.chiG M.literature` and `χ_b = Standing.chiB M.literature` of `|Γ|` (ray values `-1`
 and `0`), factor through
 the quotient by `P` and take each degree into the corresponding part of `B / I`. The proper
 integral factors through the quotient by the image of `J_var` and evaluates degree `k` in
 `ℤ X^k`. Both the proper quotient evaluation and its composite on VF are independent of the
 Euler characteristic. -/
-theorem theorem_5_29 (M : TCVFModel T Tv F powerGraph K) (lit : PaperLiterature M.d) :
+theorem theorem_5_29 (M : TCVFModel T Tv F powerGraph K) :
     canonical% M.d
     ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
       (hS : M.IsPaperBase S),
@@ -80,7 +80,7 @@ theorem theorem_5_29 (M : TCVFModel T Tv F powerGraph K) (lit : PaperLiterature 
     let std := M.toPaperModel.toSection2Standing
     have _hStanding : IntegrationTCVF.Section2.IsStandingBase S := hS.1
     let _hsmall : IsSmallBase std S := by exact hS.2
-    gamma% d std lit S
+    gamma% d std M.literature S
     let M₀ := canonicalStructure (L := L) d.ring d.convex d.rvPowers.pow
     let C := M.context hS
     let Γ := M.gammaLiftInputs hS
@@ -105,7 +105,7 @@ theorem theorem_5_29 (M : TCVFModel T Tv F powerGraph K) (lit : PaperLiterature 
     let cdb := vanishingRingCon (muRVdbToGamma S '' (Jvar S : Set (muRVdb M₀ S).Ring))
     let Vdb := muGammaVFDiamond S
     let Rdb := muGammaRVdb M₀ S
-    factorizes (Standing.chiG lit) ∧ factorizes (Standing.chiB lit) ∧
+    factorizes (Standing.chiG M.literature) ∧ factorizes (Standing.chiB M.literature) ∧
       ∃ (eval : cdb.Quotient →+* ℤ[X]) (proper : Vdb.Ring →+* ℤ[X]),
         ∀ χ : EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E),
           ∃ integral : Vdb.Ring →+* cdb.Quotient,
@@ -127,13 +127,13 @@ theorem theorem_5_29 (M : TCVFModel T Tv F powerGraph K) (lit : PaperLiterature 
     letI instResidue := M.d.residueStructure
     letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
     intro S hS
-    let χg := Standing.chiG lit
-    let χb := Standing.chiB lit
+    let χg := Standing.chiG M.literature
+    let χb := Standing.chiB M.literature
     let d := M.d
     let std := M.toPaperModel.toSection2Standing
     have _hStanding : IntegrationTCVF.Section2.IsStandingBase S := hS.1
     have _hsmall : IsSmallBase std S := hS.2
-    exact gamma% d std lit S by
+    exact gamma% d std M.literature S by
       let C := M.context hS
       let Γ := M.gammaLiftInputs hS
       refine ⟨?_, ?_, ?_⟩
@@ -168,7 +168,7 @@ theorem theorem_5_29 (M : TCVFModel T Tv F powerGraph K) (lit : PaperLiterature 
 /-- **Remark 5.27.** The constant-aperture two-sided ideal is strictly contained in `J_var`,
 both in the doubly bounded RV ring and after passing to Γ-forms. The proper Euler retraction
 vanishes on the image of `J_var`. -/
-theorem remark_5_27_strict (M : TCVFModel T Tv F powerGraph K) (lit : PaperLiterature M.d) :
+theorem remark_5_27_strict (M : TCVFModel T Tv F powerGraph K) :
     canonical% M.d
     ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)}
       (hS : M.IsPaperBase S),
@@ -176,16 +176,16 @@ theorem remark_5_27_strict (M : TCVFModel T Tv F powerGraph K) (lit : PaperLiter
     let std := M.toPaperModel.toSection2Standing
     have _hStanding : IntegrationTCVF.Section2.IsStandingBase S := hS.1
     let _hsmall : IsSmallBase std S := by exact hS.2
-    gamma% d std lit S
+    gamma% d std M.literature S
     let M₀ := canonicalStructure (L := L) d.ring d.convex d.rvPowers.pow
     let neg := Standing.negOne_mem d S
     let hmul := Standing.hmul std S
     let hV := Standing.hV std S
-    pGammaTwoSided (Standing.laws std lit) (Standing.sat std S _hsmall) neg
-        (Standing.interpret d S) (Standing.defSharp lit S) hmul hV <
-      jvarTwoSided S (Standing.laws std lit) (Standing.sat std S _hsmall) neg ∧
+    pGammaTwoSided (Standing.laws std M.literature) (Standing.sat std S _hsmall) neg
+        (Standing.interpret d S) (Standing.defSharp M.literature S) hmul hV <
+      jvarTwoSided S (Standing.laws std M.literature) (Standing.sat std S _hsmall) neg ∧
     TwoSidedIdeal.span (muRVdbToGamma S '' (↑(PGammaIdeal (S := S) (Standing.interpret d S)
-        (Standing.defSharp lit S) hmul hV) : Set (muRVdb M₀ S).Ring)) <
+        (Standing.defSharp M.literature S) hmul hV) : Set (muRVdb M₀ S).Ring)) <
       TwoSidedIdeal.span (muRVdbToGamma S '' (Jvar S : Set (muRVdb M₀ S).Ring)) ∧
     ∀ χ : EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E),
       ∀ x ∈ Jvar S, (euler% eulerRetractionDB χ) (muRVdbToGamma S x) = 0 := by
@@ -196,7 +196,7 @@ theorem remark_5_27_strict (M : TCVFModel T Tv F powerGraph K) (lit : PaperLiter
     letI instResidue := M.d.residueStructure
     letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
     intro S hS
-    let χ := Standing.chiG lit
+    let χ := Standing.chiG M.literature
     let d := M.d
     let std := M.toPaperModel.toSection2Standing
     have _hStanding : IntegrationTCVF.Section2.IsStandingBase S := hS.1
@@ -211,7 +211,7 @@ theorem remark_5_27_strict (M : TCVFModel T Tv F powerGraph K) (lit : PaperLiter
         refine ⟨t.val⁻¹, hinv, inv_ne_zero (G₀ := RV0 d.ring) ht0, ?_⟩
         rw [unsignedValue_inv]
         exact inv_lt_one_of_one_lt₀ hgt
-    exact gamma% d std lit S ⟨(strict% remark_5_27_Jvar_gt_twoSided χ) ht ht0 hlt,
+    exact gamma% d std M.literature S ⟨(strict% remark_5_27_Jvar_gt_twoSided χ) ht ht0 hlt,
       (strict% remark_5_27_Jvar_gt_gamma_twoSided χ) ht ht0 hlt,
       fun χ' => (euler% remark_5_27_eulerDB χ')⟩
 
