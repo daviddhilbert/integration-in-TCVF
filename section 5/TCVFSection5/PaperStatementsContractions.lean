@@ -7,6 +7,10 @@ public import TCVFSection5.PaperHeadsComparisons
 public import TCVFSection5.Lemma521Certified
 public import TCVFSection5.Lemma522Certified
 public import TCVFSection5.Lemma523Certified
+public import TCVFSection5.PaperProperHeads
+public import TCVFSection5.PaperProperLift
+public import TCVFSection5.PaperProperComparisons
+public import TCVFSection5.PaperProperCounterexample
 
 /-!
 # Standard contractions in the paper's form
@@ -28,6 +32,19 @@ statements for the encoded contractions through
 certified contractions of the existence statements (`PaperStandardContraction`) are paper
 contractions with the same terminal and composite (`PaperStandardContraction.toGeneral`,
 `ContractionPair.measuredGeneral_toGeneral`).
+
+For a proper invariant pair, **Definition 5.13** is encoded by `PaperProperHead`,
+`PaperProperRun` and `PaperProperStandardContraction` (`PaperProperHeads`), with the measured
+component `ContractionPair.measuredPaperProperDb` in `μRV^db`: the head is in addition continuous
+and proper covariant, and on each fiber its chain is special covariant of either kind
+(`PaperUnarySpecial`; Section 4's `IsPaperProperSpecialCovariant` puts the preparation of
+Remark 4.9 on a partition in front of a proper chain). A proper paper contraction need not have
+an encoded proper contraction with an isomorphic measured component
+(`paperProper_twoDisc_counterexample`), so the proper statements are transferred through the
+diamond lift: the lift of the measured component of every proper paper contraction is related
+to the sharp source by a diamond morphism (`PaperProperStandardContraction.lift_diamond`,
+`diamondLiftClass_measuredPaperProperDb`), and Proposition 5.25 gives `μD_sp` with any encoded
+proper contraction (`ispDb_paper_legacy`).
 -/
 
 public section
@@ -152,5 +169,25 @@ field coordinate and fixing both field coordinates on its essential domain, to a
 standard contractions in the two orders whose measured components have equal classes in
 `K₊ μRV[2]`. -/
 alias lemma_5_23 := IntegrationTCVF.Section5.TCVFModel.lemma_5_23_paper
+
+/-- **Lemma 5.15**, proper version, for all proper paper contractions. -/
+alias lemma_5_15_db := IntegrationTCVF.Section5.TCVFModel.lemma_5_15_db_paperProper
+
+/-- **Lemma 5.16**, proper version, for all proper paper contractions. -/
+alias lemma_5_16_db := IntegrationTCVF.Section5.TCVFModel.lemma_5_16_db_paperProper
+
+/-- **Corollary 5.17**, proper version, for a relatively unary diamond step. -/
+alias corollary_5_17_db := IntegrationTCVF.Section5.TCVFModel.corollary_5_17_db_paperProper
+
+/-- **Corollary 5.17**, proper version, for a diamond morphism whose composite is relatively
+unary. -/
+alias corollary_5_17_db_hom := IntegrationTCVF.Section5.TCVFModel.corollary_5_17_db_hom_paperProper
+
+/-- **Lemma 5.24**, proper version, for all proper paper contractions in two orders exchanging
+the first two coordinates. -/
+alias lemma_5_24_db := IntegrationTCVF.Section5.TCVFModel.lemma_5_24_db_paperProper
+
+/-- **Lemma 5.24**, proper version, for all proper paper contractions in any two orders. -/
+alias standardContractions_ispDb := IntegrationTCVF.Section5.TCVFModel.standardContractions_ispDb_paperProper
 
 end IntegrationTCVF.Section5.Paper
