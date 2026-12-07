@@ -17,6 +17,8 @@ public import TCVFSection4.PrescribedDerivative
 public import TCVFSection4.RelativePaperRecoding
 public import TCVFSection4.Remark412Paper
 public import TCVFSection4.Remark49SingleRadius
+public import TCVFSection4.Lemma431PaperPseudo
+public import TCVFSection4.PaperSettingCharts
 public import TCVFSection4.ValuativeComposition
 import all TCVFSection4.DiamondHomCovariance
 import all TCVFSection4.DiamondMorphisms
@@ -1847,6 +1849,51 @@ theorem lemma_4_30 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   obtain ⟨B', hB', hforget, hg⟩ := IntegrationTCVF.Section4.lemma_4_30_hom
     M.covarianceInputs (M.muVFInputs dim) (M.baseVFPoints hS) f A' (hiff.mpr hA') hover
   exact ⟨B', hiff.mp hB', hforget, hg⟩
+
+/-- **Lemma 4.31**, first part. For a definable bijection `f : A → B` between objects of `VF[1]`
+(one field coordinate, finite `RV`-fibers) there are special covariant bijections `T_A`, `T_B`
+in the sense of Definition 4.8 (pseudo, descending) such that `T_A(A)`, `T_B(B)` are
+`RV`-pullbacks and the induced map `f^♭_↓` of their `RV`-polydisc labels is a definable
+bijection commuting with `f`, a degree-preserving isomorphism of the objects of `RV[≤1]`. -/
+theorem lemma_4_31 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → IsSmallBase M.toSection2Standing S →
+    ∀ {r q : ℕ} {A : Set Pts[1, r]} {B : Set Pts[1, q]},
+      (∀ a : Fin 1 → K, {t | (a, t) ∈ A}.Finite) →
+      (∀ b : Fin 1 → K, {t | (b, t) ∈ B}.Finite) →
+      ∀ {f : Pts[1, r] → Pts[1, q]}, InjOn f A → f '' A = B →
+      MixedPred (J := L) S (GraphOn A f) →
+      ∃ (ra rb : ℕ) (TA : Pts[1, r] → Pts[1, ra]) (TB : Pts[1, q] → Pts[1, rb]),
+        (∃ len J, IsDescendingSpecialOfLength S .pseudo (fun {_} _ _ => True)
+          len A (fun _ => Finset.univ) TA J) ∧
+        (∃ len J, IsDescendingSpecialOfLength S .pseudo (fun {_} _ _ => True)
+          len B (fun _ => Finset.univ) TB J) ∧
+        rvHull 𝒪 (TA '' A) = TA '' A ∧ rvHull 𝒪 (TB '' B) = TB '' B ∧
+        ∃ (hU : isRVSet M₀ S (polydiscTuple '' (TA '' A)))
+          (hV : isRVSet M₀ S (polydiscTuple '' (TB '' B)))
+          (hUfin : ∀ s : Fin 1 → RV0 𝒪,
+            {z ∈ polydiscTuple '' (TA '' A) | z ∘ Fin.castAdd ra = s}.Finite)
+          (hVfin : ∀ s : Fin 1 → RV0 𝒪,
+            {z ∈ polydiscTuple '' (TB '' B) | z ∘ Fin.castAdd rb = s}.Finite),
+          let U := RVLeObject.ofProj (Nat.le_add_right 1 ra) _ hU hUfin
+          let V := RVLeObject.ofProj (Nat.le_add_right 1 rb) _ hV hVfin
+          ∃ φ : U.carrier ≃ V.carrier,
+            SortedDefinableOver M₀ S.carrier (rvGraph (fun x => (φ x).val)) ∧
+            (∀ u, {v | ∃ x : U.carrier, U.label x = u ∧ V.label (φ x) = v}.Finite) ∧
+            (∀ v, {u | ∃ x : U.carrier, U.label x = u ∧ V.label (φ x) = v}.Finite) ∧
+            (∀ x, U.label x 0 = 0 ↔ V.label (φ x) 0 = 0) ∧
+            RVTaggedObject.Iso U.toTagged V.toTagged ∧
+            ∀ x (hx : x ∈ A),
+              (φ ⟨polydiscTuple (TA x), TA x, mem_image_of_mem TA hx, rfl⟩).val =
+                polydiscTuple (TB (f x)) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  intro S hS hSmall r q A B hAfin hBfin f hinj himg hf
+  exact IntegrationTCVF.Section4.lemma_4_31_paper_rvLabels M.d.orderedTerms
+    (M.preparationInputs hS hSmall) (M.positioningCharts lit hSmall) hAfin hBfin hinj himg hf
 
 section StandingBase
 
