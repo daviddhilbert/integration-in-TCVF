@@ -7,6 +7,7 @@ public import TCVFSection3.CanonicalVFSmoothness
 public import Section5.CanonicalPreparation
 public import TCVFSection2.Standing
 public import TCVFSection3.Standing
+public import TCVFSection3.StandingModel
 public import TCVFSection4.LiftSurjective
 public import Section5.SaturatedFixedBase
 public import Section5.CanonicalUnconditionalIntegration
@@ -93,73 +94,23 @@ end Base
 variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E] [IsStrictOrderedRing E]
   {K : Type u} {F : OrderedFieldTerms L} {powerGraph : E → L.Formula (Fin 2)}
 
-/-- **The setting of the paper.** A canonical model `d` of the first paper, with the hypotheses
-under which the first paper and Sections 2 and 3 prove the results used in §4: quantifier
-elimination for `T` and `T_convex`, o-minimality of `T`, the hypotheses of the first paper's
-canonical construction (`presentation`, `pair`, `residueModel`, `powers`, `pullback`, `wilkie`,
-`exchange`), Tyne's valuation property and van den Dries' Proposition 7.6 (for the Holly normal
-form), the literature on the value group, the first paper's facts about the field sort used in
-Section 2 (`section2`), generic smoothness of definable maps of `VF` (`smooth`, which holds in
-canonical models by `CanonicalQEModel.vfGenericSmoothness` under o-minimal generic smoothness and
-calculus), and the first paper's Hypothesis 5.11 on `VF`-generated bases (`Tc`, `qeSorted`,
-`model`, `residues`, `bases`), which makes such bases elementary (Remark 2.8), and the
-axiomatization of `T_convex`, the calculus input and the saturation hypotheses of Section 2
-(`universalPart` to `small`; `toSection2Standing` gives Section 2's `Section2Standing`). -/
+/-- **The setting of the paper.** A canonical model `d` of the first paper with the standing
+hypotheses of Section 2 (`std : Section2Standing d`: quantifier elimination and o-minimality for
+`T`, the axiomatization of `T_convex` and the hypotheses of the first paper's canonical
+construction, Tyne's valuation property and van den Dries' Proposition 7.6, the calculus input,
+the saturation hypotheses, among them saturation of the model in its own cardinality
+(`saturatedModel`, the paper's "sufficiently saturated" model), and the literature on the value
+group), together with the first paper's Hypothesis 5.11 on `VF`-generated bases (`Tc`,
+`qeSorted`, `model`, `residues`, `bases`), which makes such bases elementary (Remark 2.8). The
+former fields of this structure are kept as projections from `std` (`PaperModel.tcvf`, …,
+`PaperModel.small`); the first paper's facts on the field sort (`section2`) and generic
+smoothness of definable maps of `VF` (`smooth`, from the literature of Section 3) are derived. -/
 structure PaperModel (T : L.Theory) [T.IsUniversal] (Tv : (convexLanguage L).Theory)
     (F : OrderedFieldTerms L) (powerGraph : E → L.Formula (Fin 2)) (K : Type u) where
   /-- The canonical model. -/
   d : CanonicalQEModel T Tv F powerGraph K
-  /-- The model is `T`-convex with the paper's conventions. -/
-  tcvf : d.satisfiesTCVF
-  /-- Quantifier elimination for `T`. -/
-  qe : EliminatesQuantifiers T
-  /-- Quantifier elimination for `T_convex`. -/
-  qev : EliminatesQuantifiers Tv
-  /-- `T` is an o-minimal theory of ordered fields. -/
-  omin : IsOMinimalFieldTheory.{u,u,u} T
-  /-- The index of the continuous presentation. -/
-  presentationIndex : ℕ → Type u
-  /-- A continuous presentation of `T` (first paper). -/
-  presentation : ContinuousFieldPresentation.{u,u,u,u} T F presentationIndex
-  /-- Proper `T`-convex pairs (first paper). -/
-  pair : ∀ (N : Type u) (V : (convexLanguage L).Structure N),
-    letI := V; N ⊨ Tv → Nonempty (ProperTConvexPair T F N V)
-  /-- Residue models (first paper). -/
-  residueModel : ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N]
-    [L.Structure N] (O : ValuationSubring N),
-    letI := Preorder.topology N
-    ∀ hO : IsTConvex L O, InterpretsOrderedFieldTerms (A := N) F → N ⊨ T →
-      O.valuation.IsNontrivial → Nonempty (TConvexResidueModel T F O hO.isOrderConvex)
-  /-- Continuous named powers (first paper). -/
-  powers : ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N] [L.Structure N],
-    letI := Preorder.topology N
-    InterpretsOrderedFieldTerms (A := N) F → N ⊨ T → ∃ powers : NamedFieldPowers N powerGraph,
-      ∀ e, Continuous (fun x : PositiveField N => (powers.pow e x : N))
-  /-- Residue sections on elementary pullbacks (first paper). -/
-  pullback : ResidueSectionsOnElementaryPullbacks.{u,u,u} T
-  /-- Wilkie's bounds for one generator (first paper). -/
-  wilkie : OneGeneratorWilkieBounds.{u,u,u,u} qe F powerGraph
-  /-- Exchange for definable closure in models of `T`. -/
-  exchange : ∀ (N : Type u) [L.Structure N] [N ⊨ T], HasDefinableClosureExchange L N
-  /-- Tyne's valuation property. -/
-  tyne : ∀ {N : Type u} (c : CanonicalQEModel T Tv F powerGraph N), c.satisfiesTCVF →
-    letI := c.field; letI := c.order; letI := c.languageStructure
-    HasTyneAdjunctionProperties F c.orderedTerms c.ring
-  /-- van den Dries' Proposition 7.6. -/
-  vanDenDries : VanDenDries1997Proposition76.{u,u,u} T F
-  /-- The literature on the value group. -/
-  lit : ValueGroupLiterature d
-  /-- The first paper's facts about the field sort used in Section 2. -/
-  section2 : letI := d.field; letI := d.order; letI := d.orderedRing
-    letI := d.languageStructure; letI := d.residueStructure
-    letI : Fact (IsOrderConvex d.ring) := ⟨d.convex⟩
-    letI := Preorder.topology K
-    Section2Inputs K L d.ring d.convex d.rvPowers.pow F
-  /-- Generic smoothness of definable maps of `VF`. -/
-  smooth : letI := d.field; letI := d.order; letI := d.orderedRing
-    letI := d.languageStructure; letI := d.residueStructure
-    letI : Fact (IsOrderConvex d.ring) := ⟨d.convex⟩
-    VFGenericSmoothness d.ring (canonicalStructure (L := L) d.ring d.convex d.rvPowers.pow)
+  /-- The standing hypotheses of Section 2. -/
+  std : Section2Standing d
   /-- The sorted theory of the first paper's Hypothesis 5.11. -/
   Tc : SortedTheory L E
   /-- Quantifier elimination for `Tc`. -/
@@ -169,9 +120,6 @@ structure PaperModel (T : L.Theory) [T.IsUniversal] (Tv : (convexLanguage L).The
   model : letI := d.field; letI := d.order; letI := d.orderedRing
     letI := d.languageStructure; letI := d.residueStructure
     ∀ ψ ∈ Tc, ψ.realize d.structureOn
-  /-- The valuation is nontrivial. -/
-  nontrivial : letI := d.field; letI := d.order; letI := d.orderedRing
-    d.ring.valuation.IsNontrivial
   /-- Residue fields of field substructures embed (first paper, Hypothesis 5.11). -/
   residues : letI := d.field; letI := d.order; letI := d.orderedRing
     letI := d.languageStructure; letI := d.residueStructure
@@ -187,40 +135,6 @@ structure PaperModel (T : L.Theory) [T.IsUniversal] (Tv : (convexLanguage L).The
     ∀ S : SortedSubstructure d.structureOn, S.structureOn.IsVFGenerated →
       (∃ t : S.carrier .rv, t.val ≠ 0 ∧ unsignedValue d.ring t.val ≠ 1) →
       ∀ ψ ∈ Tc, ψ.realize S.structureOn
-  /-- A universal theory axiomatizing `T_convex` together with properness. -/
-  universalPart : (convexLanguage L).Theory
-  /-- `universalPart` is universal. -/
-  universal : universalPart.IsUniversal
-  /-- The models of `T_convex` are the proper models of `universalPart`. -/
-  axioms : ∀ (A : Type u) [(convexLanguage L).Structure A],
-    A ⊨ Tv ↔ A ⊨ insert (properValuationSentence L) universalPart
-  /-- The only relation symbol of `L` is the order. -/
-  only : ∀ {n} (r : L.Relations n), ∃ e : n = 2, e ▸ r = F.le
-  /-- The o-minimal calculus input of the first paper: smooth partitions of definable unary
-  functions. -/
-  calculus : letI := d.field; letI := d.order; letI := d.orderedRing
-    letI := d.languageStructure; letI := d.residueStructure
-    letI := Preorder.topology K
-    ∀ (B : SortedSubstructure d.structureOn) (g : K → K),
-      (B.carrier .vf).DefinableFun L (fun v : Unit → K => g (v ())) → PureSmoothPartition B g
-  /-- The saturation cardinal. -/
-  μ : Cardinal.{u}
-  /-- `μ` is infinite. -/
-  aleph0_le : Cardinal.aleph0 ≤ μ
-  /-- `μ` bounds the number of function symbols. -/
-  functions_le : Cardinal.mk (Σ i, L.Functions i) ≤ μ
-  /-- Saturation of the field sort over every set of at most `μ` names. -/
-  saturated : letI := d.field; letI := d.order; letI := d.orderedRing
-    letI := d.languageStructure
-    letI := convexStructure d.ring L
-    ∀ Names : Type u, Cardinal.mk Names ≤ μ →
-      RealizesFinitelySatisfiableFieldTypes (convexLanguage L) K Names
-  /-- The model is saturated in its own cardinality. -/
-  saturatedModel : letI := d.field; letI := d.languageStructure
-    letI := convexStructure d.ring L
-    SaturatedExtension.IsSat (L := convexLanguage L) K (Cardinal.mk K)
-  /-- `μ` is small. -/
-  small : μ < Cardinal.mk K
 
 set_option linter.style.haveILetI false
 set_option linter.unusedSectionVars false
@@ -228,6 +142,131 @@ set_option linter.unusedSectionVars false
 namespace PaperModel
 
 variable {T : L.Theory} [T.IsUniversal] {Tv : (convexLanguage L).Theory}
+
+/-! #### The standing hypotheses, projected from `std` -/
+
+/-- The model is `T`-convex with the paper's conventions. -/
+theorem tcvf (M : PaperModel T Tv F powerGraph K) : M.d.satisfiesTCVF := M.std.tcvf
+/-- Quantifier elimination for `T`. -/
+theorem qe (M : PaperModel T Tv F powerGraph K) : EliminatesQuantifiers T := M.std.qe
+/-- Quantifier elimination for `T_convex`. -/
+theorem qev (M : PaperModel T Tv F powerGraph K) : EliminatesQuantifiers Tv := M.std.qeConvex
+/-- `T` is an o-minimal theory of ordered fields. -/
+theorem omin (M : PaperModel T Tv F powerGraph K) : IsOMinimalFieldTheory.{u,u,u} T :=
+  M.std.omin
+/-- The index of the continuous presentation. -/
+@[expose, reducible]
+def presentationIndex (M : PaperModel T Tv F powerGraph K) : ℕ → Type u := M.std.index
+/-- A continuous presentation of `T` (first paper). -/
+@[expose, reducible]
+def presentation (M : PaperModel T Tv F powerGraph K) :
+    ContinuousFieldPresentation.{u,u,u,u} T F M.presentationIndex :=
+  M.std.presentation
+/-- Proper `T`-convex pairs (first paper). -/
+theorem pair (M : PaperModel T Tv F powerGraph K) :
+    ∀ (N : Type u) (V : (convexLanguage L).Structure N),
+      letI := V; N ⊨ Tv → Nonempty (ProperTConvexPair T F N V) := M.std.pair
+set_option linter.overlappingInstances false in
+/-- Residue models (first paper). -/
+theorem residueModel (M : PaperModel T Tv F powerGraph K) :
+    ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N]
+      [L.Structure N] (O : ValuationSubring N),
+      letI := Preorder.topology N
+      ∀ hO : IsTConvex L O, InterpretsOrderedFieldTerms (A := N) F → N ⊨ T →
+        O.valuation.IsNontrivial → Nonempty (TConvexResidueModel T F O hO.isOrderConvex) :=
+  M.std.residueModel
+set_option linter.overlappingInstances false in
+/-- Continuous named powers (first paper). -/
+theorem powers (M : PaperModel T Tv F powerGraph K) :
+    ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N] [L.Structure N],
+      letI := Preorder.topology N
+      InterpretsOrderedFieldTerms (A := N) F → N ⊨ T → ∃ powers : NamedFieldPowers N powerGraph,
+        ∀ e, Continuous (fun x : PositiveField N => (powers.pow e x : N)) := M.std.powers
+/-- Residue sections on elementary pullbacks (first paper). -/
+theorem pullback (M : PaperModel T Tv F powerGraph K) :
+    ResidueSectionsOnElementaryPullbacks.{u,u,u} T := M.std.pullback
+/-- Wilkie's bounds for one generator (first paper). -/
+theorem wilkie (M : PaperModel T Tv F powerGraph K) :
+    OneGeneratorWilkieBounds.{u,u,u,u} M.qe F powerGraph := M.std.wilkie
+/-- Exchange for definable closure in models of `T`. -/
+theorem exchange (M : PaperModel T Tv F powerGraph K) :
+    ∀ (N : Type u) [L.Structure N] [N ⊨ T], HasDefinableClosureExchange L N := M.std.exchange
+/-- Tyne's valuation property. -/
+theorem tyne (M : PaperModel T Tv F powerGraph K) :
+    ∀ {N : Type u} (c : CanonicalQEModel T Tv F powerGraph N), c.satisfiesTCVF →
+      letI := c.field; letI := c.order; letI := c.languageStructure
+      HasTyneAdjunctionProperties F c.orderedTerms c.ring := M.std.tyne
+/-- van den Dries' Proposition 7.6. -/
+theorem vanDenDries (M : PaperModel T Tv F powerGraph K) :
+    VanDenDries1997Proposition76.{u,u,u} T F := M.std.vanDenDries
+/-- The literature on the value group. -/
+theorem lit (M : PaperModel T Tv F powerGraph K) : ValueGroupLiterature M.d := M.std.valueGroup
+/-- The first paper's facts about the field sort used in Section 2. -/
+theorem section2 (M : PaperModel T Tv F powerGraph K) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    Section2Inputs K L M.d.ring M.d.convex M.d.rvPowers.pow F :=
+  M.std.section2Inputs
+/-- The valuation is nontrivial. -/
+theorem nontrivial (M : PaperModel T Tv F powerGraph K) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    M.d.ring.valuation.IsNontrivial :=
+  IntegrationTCVF.Section3.Standing.valuation_nontrivial M.std
+/-- A universal theory axiomatizing `T_convex` together with properness. -/
+@[expose, reducible]
+def universalPart (M : PaperModel T Tv F powerGraph K) : (convexLanguage L).Theory :=
+  M.std.universalPart
+/-- `universalPart` is universal. -/
+theorem universal (M : PaperModel T Tv F powerGraph K) : M.universalPart.IsUniversal :=
+  M.std.universal
+/-- The models of `T_convex` are the proper models of `universalPart`. -/
+theorem axioms (M : PaperModel T Tv F powerGraph K) :
+    ∀ (A : Type u) [(convexLanguage L).Structure A],
+      A ⊨ Tv ↔ A ⊨ insert (properValuationSentence L) M.universalPart := M.std.axioms
+/-- The only relation symbol of `L` is the order. -/
+theorem only (M : PaperModel T Tv F powerGraph K) :
+    ∀ {n} (r : L.Relations n), ∃ e : n = 2, e ▸ r = F.le := M.std.only
+/-- The o-minimal calculus input of the first paper. -/
+theorem calculus (M : PaperModel T Tv F powerGraph K) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI := Preorder.topology K
+    ∀ (B : SortedSubstructure M.d.structureOn) (g : K → K),
+      (B.carrier .vf).DefinableFun L (fun v : Unit → K => g (v ())) → PureSmoothPartition B g :=
+  M.std.calculus
+/-- The saturation cardinal. -/
+@[expose, reducible]
+def μ (M : PaperModel T Tv F powerGraph K) : Cardinal.{u} := M.std.μ
+/-- `μ` is infinite. -/
+theorem aleph0_le (M : PaperModel T Tv F powerGraph K) : Cardinal.aleph0 ≤ M.μ := M.std.aleph0_le
+/-- `μ` bounds the number of function symbols. -/
+theorem functions_le (M : PaperModel T Tv F powerGraph K) :
+    Cardinal.mk (Σ i, L.Functions i) ≤ M.μ := M.std.functions_le
+/-- Saturation of the field sort over every set of at most `μ` names. -/
+theorem saturated (M : PaperModel T Tv F powerGraph K) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure
+    letI := convexStructure M.d.ring L
+    ∀ Names : Type u, Cardinal.mk Names ≤ M.μ →
+      RealizesFinitelySatisfiableFieldTypes (convexLanguage L) K Names := M.std.saturated
+/-- The model is saturated in its own cardinality: the paper's sufficiently saturated model. -/
+theorem saturatedModel (M : PaperModel T Tv F powerGraph K) :
+    letI := M.d.field; letI := M.d.languageStructure
+    letI := convexStructure M.d.ring L
+    SaturatedExtension.IsSat (L := convexLanguage L) K (Cardinal.mk K) := M.std.saturatedModel
+/-- `μ` is small. -/
+theorem small (M : PaperModel T Tv F powerGraph K) : M.μ < Cardinal.mk K := M.std.small
+/-- **Generic smoothness of definable maps of `VF`** in the paper's setting (Section 3's
+`vfGenericSmoothness`, from the literature bundled in `PaperLiterature`). -/
+theorem smooth (M : PaperModel T Tv F powerGraph K) (lit : PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+    VFGenericSmoothness M.d.ring
+      (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow) :=
+  IntegrationTCVF.Section3.Standing.vfGenericSmoothness M.std lit
 
 /-- The inputs of §4.1 hold in the paper's setting (Lemmas 2.31, 2.33, 2.35, the Holly normal form
 and the one-sorted translation, by `CanonicalQEModel.covarianceInputs`). -/
@@ -239,35 +278,9 @@ theorem covarianceInputs (M : PaperModel T Tv F powerGraph K) :
   CanonicalQEModel.covarianceInputs M.d M.tcvf M.qe M.qev M.omin M.presentation M.pair
     M.residueModel M.powers M.pullback M.wilkie M.exchange M.tyne M.vanDenDries M.lit M.section2
 
-/-- The standing hypotheses of Section 2 (`Section2Standing`) hold in the paper's setting. -/
+/-- The standing hypotheses of Section 2 (`Section2Standing`) of the paper's setting. -/
 @[expose]
-def toSection2Standing (M : PaperModel T Tv F powerGraph K) : Section2Standing M.d where
-  tcvf := M.tcvf
-  qe := M.qe
-  qeConvex := M.qev
-  universalPart := M.universalPart
-  universal := M.universal
-  axioms := M.axioms
-  omin := M.omin
-  index := M.presentationIndex
-  presentation := M.presentation
-  pair := M.pair
-  residueModel := M.residueModel
-  powers := M.powers
-  pullback := M.pullback
-  wilkie := M.wilkie
-  exchange := M.exchange
-  tyne := M.tyne
-  vanDenDries := M.vanDenDries
-  only := M.only
-  calculus := M.calculus
-  μ := M.μ
-  aleph0_le := M.aleph0_le
-  functions_le := M.functions_le
-  saturated := M.saturated
-  saturatedModel := M.saturatedModel
-  small := M.small
-  valueGroup := M.lit
+def toSection2Standing (M : PaperModel T Tv F powerGraph K) : Section2Standing M.d := M.std
 
 /-- The saturation cardinal of `toSection2Standing` is that of the model. -/
 @[simp] theorem toSection2Standing_μ (M : PaperModel T Tv F powerGraph K) :
@@ -298,8 +311,8 @@ theorem toSection2Standing_small (M : PaperModel T Tv F powerGraph K) :
     M.toSection2Standing.small = M.small := rfl
 
 /-- The inputs of Remark 3.5 hold in the paper's setting over any base with the inputs of the
-finite union law of `VF`-dimension (`MuVFInputs.of_smoothness`). -/
-theorem muVFInputs (M : PaperModel T Tv F powerGraph K) :
+finite union law of `VF`-dimension (`MuVFInputs.of_smoothness`, with `smooth`). -/
+theorem muVFInputs (M : PaperModel T Tv F powerGraph K) (lit : PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
@@ -308,7 +321,7 @@ theorem muVFInputs (M : PaperModel T Tv F powerGraph K) :
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
-  exact fun {_} I => MuVFInputs.of_smoothness I M.d.orderedTerms M.smooth
+  exact fun {_} I => MuVFInputs.of_smoothness I M.d.orderedTerms (M.smooth lit)
 
 /-- **Remark 2.8 in the paper's setting.** A base satisfying the standing assumption is an
 elementary substructure (`canonical_elementary_field_bases`, the first paper's Hypothesis 5.11). -/
@@ -504,7 +517,7 @@ theorem muVFInputs_of_standing (lit : PaperLiterature M.d) :
   letI instResidue := M.d.residueStructure
   letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
   intro S hS hSmall
-  exact M.muVFInputs (M.vfDimensionInputs lit hS hSmall)
+  exact M.muVFInputs lit (M.vfDimensionInputs lit hS hSmall)
 
 /-- **The inputs of preparation** (`PreparationInputs`) over a small base satisfying the standing
 assumption: the field terms, saturation, and agreement of unary types. -/

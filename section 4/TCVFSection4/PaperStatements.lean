@@ -788,7 +788,7 @@ theorem lemma_4_11 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   have dim := M.vfDimensionInputs lit hS hSmall
   have Pin := M.preparationInputs hS hSmall
   obtain ⟨tags, finiteTags, R, hchain, hsteps, _, hdef, hinj, hwhole, hconst⟩ :=
-    IntegrationTCVF.Section4.lemma_4_11 Pin dim (M.muVFInputs dim).reg A f hG
+    IntegrationTCVF.Section4.lemma_4_11 Pin dim (M.muVFInputs lit dim).reg A f hG
   exact ⟨tags, finiteTags, R, hchain, hsteps, hdef, hinj, hwhole, hconst⟩
 
 /-- Remark 4.12. A descending pseudo special covariant preparation of the RV-hull
@@ -818,7 +818,8 @@ theorem remark_4_12 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   intro S hS hSmall n r R _ A label hG
   have dim := M.vfDimensionInputs lit hS hSmall
   exact IntegrationTCVF.Section4.remark_4_12_pseudo M.d.orderedTerms
-    (M.preparationInputs hS hSmall) dim (vfRegularity dim M.d.orderedTerms M.smooth) A label hG
+    (M.preparationInputs hS hSmall) dim (vfRegularity dim M.d.orderedTerms (M.smooth lit))
+    A label hG
 
 /-- Remark 4.12 in one field coordinate. A finite definable proper invariant cover
 of an RV-pullback has a common proper special covariant preparation. On the centripetal loci
@@ -993,7 +994,7 @@ theorem definition_4_16_measured_classes (lit : IntegrationTCVF.Section3.PaperLi
   obtain ⟨τ, separate⟩ := M.exists_valueSection hS hSmall
   have rdi := M.residueDifferentialInputs lit hS hSmall
   have Gin := M.gammaLiftInputs lit hS hSmall
-  exact IntegrationTCVF.Section4.measuredLift_graded (M.muVFInputs dim)
+  exact IntegrationTCVF.Section4.measuredLift_graded (M.muVFInputs lit dim)
     Pin Lin laws smooth τ separate rdi M.d.orderedTerms Gin
 
 /-- The note after Definition 4.16. The lift of a doubly bounded RV object with nonzero carrier
@@ -1203,7 +1204,7 @@ theorem remark_4_17_measured (lit : IntegrationTCVF.Section3.PaperLiterature M.d
   have hiff {B : MuVFObject M₀ S k} :=
     IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver
       M.covarianceInputs (M.baseVFPoints hS) (A := B)
-  exact ⟨⟨IntegrationTCVF.Section4.MuVFObject.formGraphHom (M.muVFInputs dim) A⟩, fun h =>
+  exact ⟨⟨IntegrationTCVF.Section4.MuVFObject.formGraphHom (M.muVFInputs lit dim) A⟩, fun h =>
     hiff.mp (IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_formGraphObject
       M.covarianceInputs A (hiff.mpr h))⟩
 
@@ -1379,13 +1380,13 @@ theorem lemma_4_19 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   refine ⟨?_, ?_⟩
   · intro d m U V hU hnz f _ hmaps hf
     obtain ⟨g, hg, hrv, hdiff⟩ :=
-      IntegrationTCVF.Section4.exists_strict_completion Lin (M.muVFInputs dim) hU hnz f hf
+      IntegrationTCVF.Section4.exists_strict_completion Lin (M.muVFInputs lit dim) hU hnz f hf
     refine ⟨g, hg, hrv, fun a ha => ?_, hdiff⟩
     change rv 𝒪 ∘ g a ∈ V
     rw [hrv a ha]
     exact hmaps ha
   · intro k U V hU hV hUnz hVnz e he
-    exact IntegrationTCVF.Section4.exists_strict_lift Lin (M.muVFInputs dim)
+    exact IntegrationTCVF.Section4.exists_strict_lift Lin (M.muVFInputs lit dim)
       ⟨F.minusOne, M.d.orderedTerms.realize_minusOne⟩
       ⟨fieldTermsToConvex F.toFieldTerms,
         interpretsFieldTerms_toConvex M.d.orderedTerms.toInterpretsFieldTerms 𝒪⟩
@@ -1808,7 +1809,7 @@ theorem definition_4_26 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   letI := Preorder.topology K
   intro S hS hSmall k A B _ _ f hun hcont hi himg hf
   have dim := M.vfDimensionInputs lit hS hSmall
-  have hJ := IntegrationTCVF.Section4.diamond_jacobian_iff_preserves (M.muVFInputs dim) (rv 𝒪)
+  have hJ := IntegrationTCVF.Section4.diamond_jacobian_iff_preserves (M.muVFInputs lit dim) (rv 𝒪)
     A.definable B.definable hi himg hf (IntegrationTCVF.Section4.MuVFObject.formExt A)
     (IntegrationTCVF.Section4.MuVFObject.formExt B)
   have hiff := IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
@@ -1849,7 +1850,7 @@ theorem definition_4_26_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.
   letI := Preorder.topology K
   intro S hS hSmall k A B _ _ f hun hcont hi himg hf
   have dim := M.vfDimensionInputs lit hS hSmall
-  have hJ := IntegrationTCVF.Section4.diamond_jacobian_iff_preserves (M.muVFInputs dim)
+  have hJ := IntegrationTCVF.Section4.diamond_jacobian_iff_preserves (M.muVFInputs lit dim)
     (signedValuation 𝒪 M.d.convex) A.definable B.definable hi himg hf
     (IntegrationTCVF.Section4.MuGammaVFObject.formExt A)
     (IntegrationTCVF.Section4.MuGammaVFObject.formExt B)
@@ -1900,7 +1901,7 @@ theorem corollary_4_28 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   have rdi := M.residueDifferentialInputs lit hS hSmall
   dsimp only
   have I := M.covarianceInputs
-  have Idim := M.muVFInputs dim
+  have Idim := M.muVFInputs lit dim
   obtain ⟨lift, hlift, hsurj⟩ := IntegrationTCVF.Section4.corollary_4_28
     Idim Pin Lin laws smooth τ separate rdi M.d.orderedTerms k
   obtain ⟨liftDb, hliftDb, hsurjDb⟩ := IntegrationTCVF.Section4.corollary_4_28_diamond
@@ -1951,7 +1952,7 @@ theorem remark_4_29 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   obtain ⟨τ, separate⟩ := M.exists_valueSection hS hSmall
   have rdi := M.residueDifferentialInputs lit hS hSmall
   have Gin := M.gammaLiftInputs lit hS hSmall
-  exact IntegrationTCVF.Section4.remark_4_29 (M.muVFInputs dim)
+  exact IntegrationTCVF.Section4.remark_4_29 (M.muVFInputs lit dim)
     Pin Lin laws smooth τ separate rdi M.d.orderedTerms Gin k
 
 /-- Remark 4.29 for the doubly bounded and proper invariant categories. All four maps are
@@ -2012,7 +2013,7 @@ theorem remark_4_29_diamond (lit : IntegrationTCVF.Section3.PaperLiterature M.d)
   have Gin := M.gammaLiftInputs lit hS hSmall
   dsimp only
   obtain ⟨lift, liftG, FR, FV, hL, hG, hFR, hFV, hsL, hsG, hsFR, hsFV, hsq⟩ :=
-    IntegrationTCVF.Section4.remark_4_29_diamond M.covarianceInputs (M.muVFInputs dim)
+    IntegrationTCVF.Section4.remark_4_29_diamond M.covarianceInputs (M.muVFInputs lit dim)
       Pin Lin laws smooth τ separate rdi Gin k
   have hrep (U : (muRVdb M₀ S).Obj k) :
       ∃ W : (muRVdb M₀ S).Obj k, (muRVdb M₀ S).Iso U W ∧ IsDoublyBoundedRV 𝒪 W.1.carrier := by
@@ -2072,7 +2073,7 @@ theorem lemma_4_30 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver
       M.covarianceInputs (M.baseVFPoints hS) (A := X)
   obtain ⟨B', hB', hforget, hg⟩ := IntegrationTCVF.Section4.lemma_4_30_hom
-    M.covarianceInputs (M.muVFInputs dim) (M.baseVFPoints hS) f A' (hiff.mpr hA') hover
+    M.covarianceInputs (M.muVFInputs lit dim) (M.baseVFPoints hS) f A' (hiff.mpr hA') hover
   exact ⟨B', hiff.mp hB', hforget, hg⟩
 
 /-- **Lemma 4.31**, first part. For a definable bijection `f : A → B` between objects of `VF[1]`
@@ -2307,7 +2308,7 @@ theorem remark_4_25 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
       (∀ {A B C : MuVFObject M₀ S k} (f : A.Hom B) (g : B.Hom C),
         let e := f.toEssential
         let e' := g.toEssential
-        let h := (f.comp (M.muVFInputs dim) g).toEssential
+        let h := (f.comp (M.muVFInputs lit dim) g).toEssential
         let mf := IntegrationTCVF.Section4.EssentialBijection.mapExt e
         let mg := IntegrationTCVF.Section4.EssentialBijection.mapExt e'
         let mh := IntegrationTCVF.Section4.EssentialBijection.mapExt h
@@ -2373,7 +2374,7 @@ theorem remark_4_25 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
       IntegrationTCVF.Section4.measured_eq_interior I e.symm (himg ▸ hR)⟩
   · intro A B C f g hf hg
     have hgraph := IntegrationTCVF.Section4.measured_mapExt_graph
-      (f.comp (M.muVFInputs dim) g).toEssential
+      (f.comp (M.muVFInputs lit dim) g).toEssential
     obtain ⟨c, hc0, hc⟩ := I.section2.nontrivial
     have hcont {r r' : ℕ} {D : Set Pts[k, r]} {m : Pts[k, r] → Pts[k, r']}
         (h : ∀ s t, ∀ a ∈ fiberDom D m s t, ∃ l, HasValDerivAt 𝒪 (fiberMap m s) l a) :
@@ -2445,7 +2446,7 @@ theorem remark_4_27 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
         let idA := IntegrationTCVF.Section4.DiamondMor.id A (proper.mpr hA)
         let idB := IntegrationTCVF.Section4.DiamondMor.id B (proper.mpr hB)
         let g := IntegrationTCVF.Section4.DiamondMor.symm
-          M.covarianceInputs (M.muVFInputs dim) (proper.mpr hB) f
+          M.covarianceInputs (M.muVFInputs lit dim) (proper.mpr hB) f
         IntegrationTCVF.Section4.DiamondMor.comp idA f = f ∧
           IntegrationTCVF.Section4.DiamondMor.comp f idB = f ∧
           IntegrationTCVF.Section4.DiamondMor.comp f g = idA ∧
@@ -2462,7 +2463,7 @@ theorem remark_4_27 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   dsimp only
   have dim := M.vfDimensionInputs lit hS hSmall
   have I := M.covarianceInputs
-  have Idim := M.muVFInputs dim
+  have Idim := M.muVFInputs lit dim
   have proper {A : MuVFObject M₀ S k} :=
     IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver
       I (M.baseVFPoints hS) (A := A)
@@ -2544,7 +2545,7 @@ theorem remark_4_27_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
         let idA := IntegrationTCVF.Section4.GammaDiamondMor.id A (proper.mpr hA)
         let idB := IntegrationTCVF.Section4.GammaDiamondMor.id B (proper.mpr hB)
         let g := IntegrationTCVF.Section4.GammaDiamondMor.symm
-          M.covarianceInputs (M.muVFInputs dim) (proper.mpr hB) f
+          M.covarianceInputs (M.muVFInputs lit dim) (proper.mpr hB) f
         IntegrationTCVF.Section4.GammaDiamondMor.comp idA f = f ∧
           IntegrationTCVF.Section4.GammaDiamondMor.comp f idB = f ∧
           IntegrationTCVF.Section4.GammaDiamondMor.comp f g = idA ∧
@@ -2562,7 +2563,7 @@ theorem remark_4_27_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   dsimp only
   have dim := M.vfDimensionInputs lit hS hSmall
   have I := M.covarianceInputs
-  have Idim := M.muVFInputs dim
+  have Idim := M.muVFInputs lit dim
   have proper {A : MuGammaVFObject M₀ S k} :=
     IntegrationTCVF.Section4.MuGammaVFObject.isProperInvariantObject_iff_pairOver
       I (M.baseVFPoints hS) (A := A)
