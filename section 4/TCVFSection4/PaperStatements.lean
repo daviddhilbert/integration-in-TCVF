@@ -795,12 +795,13 @@ theorem remark_4_10 :
 /-- Lemma 4.11. A definable map into RV becomes constant on the RV-polydiscs of its
 prepared domain, which is an RV-pullback. The steps of the preparation are definable over the
 base. -/
-theorem lemma_4_11 :
+theorem lemma_4_11 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
-      VFDimensionInputs S → PreparationInputs S → ∀ {n : ℕ} {I J : Type} [Finite I] [Finite J]
+      IsSmallBase M.toSection2Standing S →
+      ∀ {n : ℕ} {I J : Type} [Finite I] [Finite J]
         (A : Set ((Fin n → K) × (I → RV0 𝒪)))
         (f : (Fin n → K) × (I → RV0 𝒪) → J → RV0 𝒪),
       PointTestsDefinable M₀ S {q | q.1 ∈ A ∧ q.2 = f q.1} →
@@ -813,7 +814,9 @@ theorem lemma_4_11 :
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
-  intro S _ dim Pin n I J _ _ A f hG
+  intro S hS hSmall n I J _ _ A f hG
+  have dim := M.vfDimensionInputs lit hS hSmall
+  have Pin := M.preparationInputs hS hSmall
   obtain ⟨tags, finiteTags, R, hchain, hsteps, _, hdef, hinj, hwhole, hconst⟩ :=
     IntegrationTCVF.Section4.lemma_4_11 Pin dim (M.muVFInputs dim).reg A f hG
   exact ⟨tags, finiteTags, R, hchain, hsteps, hdef, hinj, hwhole, hconst⟩
@@ -841,12 +844,14 @@ def question_4_15 : Prop :=
 
 /-- Definition 4.16 on unmeasured classes. Lifting the finite graded sum agrees with the sum
 of the homogeneous lifts, including the filtered presentation in each bound on the degree. -/
-theorem definition_4_16_unmeasured_classes :
+theorem definition_4_16_unmeasured_classes (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → ∀ liftIso : LiftsRVIsomorphisms M₀ S,
+    ∀ {S : SortedSubstructure M₀},
+      ∀ (hS : IsStandingBase S) (hSmall : IsSmallBase M.toSection2Standing S),
+      let liftIso : LiftsRVIsomorphisms M₀ S := M.liftsRVIsomorphisms lit hS hSmall
       (∀ U : List (GradedObject M₀ S),
         IntegrationTCVF.Section4.unmeasuredLiftClassHom liftIso
           (U.map fun W => (IntegrationTCVF.Section3.rvScissors M₀ S).cls W.2).sum =
@@ -858,26 +863,22 @@ theorem definition_4_16_unmeasured_classes :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S _ liftIso
+  intro S hS hSmall
+  dsimp only
+  have liftIso : LiftsRVIsomorphisms M₀ S := M.liftsRVIsomorphisms lit hS hSmall
   exact ⟨IntegrationTCVF.Section4.unmeasuredLiftClassHom_class liftIso,
     fun {_} => IntegrationTCVF.Section4.liftGradedLE_class liftIso⟩
 
 open scoped DirectSum in
 /-- Definition 4.16 on measured classes. The direct-sum lift maps the class of a finite
 family of homogeneous objects to the sum of the classes of their lifts, for both volume forms. -/
-theorem definition_4_16_measured_classes :
+theorem definition_4_16_measured_classes (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → VFDimensionInputs S →
-      PreparationInputs S → LiftInputs S → OrdinaryRVProjectionLaws M₀ →
-      TorsorGenericSmoothness 𝒪 M₀ → ∀ τ : RVValueSection 𝒪,
-      (∀ {I : Type} [Finite I] (D : Set (I → RV0 𝒪)), isRVSet M₀ S D →
-        SeparatedSets (fun _ => True) (fun _ => True)
-          {w : (I → (𝒪).ValueGroupˣ) × (I → Residue 𝒪) |
-            (fun i => τ.join (w.1 i) (w.2 i)) ∈ D}) →
-      ResidueDifferentialInputs (L := L) 𝒪 𝒫 → GammaLiftInputs S →
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
       let R := muRV M₀ S
       let V := muVFLevels 𝒪 L 𝒫 S
       let RG := muGammaRV M₀ S
@@ -897,18 +898,27 @@ theorem definition_4_16_measured_classes :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S _ dim Pin Lin laws smooth τ separate rdi Gin
+  intro S hS hSmall
+  have dim := M.vfDimensionInputs lit hS hSmall
+  have Pin := M.preparationInputs hS hSmall
+  have Lin := M.liftInputs lit hS hSmall
+  have laws := M.ordinaryRVProjectionLaws lit hS hSmall
+  have smooth : TorsorGenericSmoothness 𝒪 M₀ := M.torsorGenericSmoothness lit hS hSmall
+  obtain ⟨τ, separate⟩ := M.exists_valueSection hS hSmall
+  have rdi := M.residueDifferentialInputs lit hS hSmall
+  have Gin := M.gammaLiftInputs lit hS hSmall
   exact IntegrationTCVF.Section4.measuredLift_graded (M.muVFInputs dim)
     Pin Lin laws smooth τ separate rdi M.d.orderedTerms Gin
 
 /-- The note after Definition 4.16. The lift of a doubly bounded RV object with nonzero carrier
 coordinates is proper invariant and doubly bounded. -/
-theorem definition_4_16_bounded :
+theorem definition_4_16_bounded (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → RVCountableSaturation S →
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
       ∀ {k : ℕ} (U : RVObject M₀ S k),
         RVObject.IsDoublyBounded U → (∀ t ∈ U.carrier, ∀ j, t j ≠ 0) →
       IsProperInvariant 𝒪 (fromSorted (liftFieldObject U).carrier) ∧
@@ -917,19 +927,21 @@ theorem definition_4_16_bounded :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S _ sat k U hU hnz
+  intro S hS hSmall k U hU hnz
+  have Lin := M.liftInputs lit hS hSmall
   exact IntegrationTCVF.Section4.RVObject.isProperInvariant_lift_of_nonzero
-    M.covarianceInputs sat U hU hnz
+    M.covarianceInputs (IntegrationTCVF.Section4.LiftInputs.rvCountableSaturation Lin) U hU hnz
 
 /-- The note after Definition 4.16. A doubly bounded RV object admits an isomorphic
 representative whose carrier coordinates are nonzero. -/
-theorem definition_4_16_nonzero_representative :
+theorem definition_4_16_nonzero_representative
+    (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
     ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
-      OrdinaryRVProjectionLaws M₀ → RVCountableSaturation S →
+      IsSmallBase M.toSection2Standing S →
       ∀ {k : ℕ} (U : RVObject M₀ S k), RVObject.IsDoublyBounded U →
       ∃ V : RVObject M₀ S k, RVObject.IsDoublyBounded V ∧
         U.Isomorphic M₀ S V ∧ ∀ t ∈ V.carrier, ∀ j, t j ≠ 0 := by
@@ -937,7 +949,9 @@ theorem definition_4_16_nonzero_representative :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S _ laws sat k U hU
+  intro S hS hSmall k U hU
+  have laws := M.ordinaryRVProjectionLaws lit hS hSmall
+  have sat : RVCountableSaturation S := M.rvCountableSaturation hS hSmall
   obtain ⟨V, e, hV, hc, he, _, _, _⟩ := IntegrationTCVF.Section4.exists_diamond_recoding
     M.d.orderedTerms laws sat (RVObject.withUnitForm U) hU
   refine ⟨V.toRVObject, hV, ⟨e, he⟩, fun t ht j hz => ?_⟩
@@ -1064,34 +1078,37 @@ theorem remark_4_17 :
 
 /-- Remark 4.17 for measured objects. Adjoining the volume form gives an isomorphic object.
 Proper invariance also passes to the form graph. -/
-theorem remark_4_17_measured :
+theorem remark_4_17_measured (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → VFDimensionInputs S →
-    ∀ {k : ℕ} (A : MuVFObject M₀ S k),
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∀ {k : ℕ} (A : MuVFObject M₀ S k),
       Nonempty (A.Hom (IntegrationTCVF.Section4.MuVFObject.formGraphObject A)) ∧
-      (MuVFObject.IsProperInvariantObject A →
-        MuVFObject.IsProperInvariantObject (IntegrationTCVF.Section4.MuVFObject.formGraphObject A))
-    := by
+        (MuVFObject.IsProperInvariantObject A →
+          MuVFObject.IsProperInvariantObject
+            (IntegrationTCVF.Section4.MuVFObject.formGraphObject A)) := by
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S _ dim k A
+  intro S hS hSmall k A
+  have dim := M.vfDimensionInputs lit hS hSmall
   exact ⟨⟨IntegrationTCVF.Section4.MuVFObject.formGraphHom (M.muVFInputs dim) A⟩,
     IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_formGraphObject
       M.covarianceInputs A⟩
 
 /-- Lemma 4.19. A definable surjection of RV-sets lifts to a definable differentiable map of
 their sharp sets. In equal arity a bijection admits a bijective differentiable lift. -/
-theorem lemma_4_19 :
+theorem lemma_4_19 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → VFDimensionInputs S → LiftInputs S →
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
     ((∀ {d m : ℕ} {U : Set (Fin d → RV0 𝒪)} {V : Set (Fin m → RV0 𝒪)},
       isRVSet M₀ S U → (∀ u ∈ U, ∀ i, u i ≠ 0) →
       ∀ f : (Fin d → RV0 𝒪) → Fin m → RV0 𝒪, SurjOn f U V → MapsTo f U V →
@@ -1118,7 +1135,9 @@ theorem lemma_4_19 :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S _ dim Lin
+  intro S hS hSmall
+  have dim := M.vfDimensionInputs lit hS hSmall
+  have Lin := M.liftInputs lit hS hSmall
   refine ⟨?_, ?_⟩
   · intro d m U V hU hnz f _ hmaps hf
     obtain ⟨g, hg, hrv, hdiff⟩ :=
@@ -1136,19 +1155,13 @@ theorem lemma_4_19 :
 
 /-- Lemma 4.20. Outside a definable RV-set of dimension less than the degree, the RV of the
 field determinant of a lift equals the normalized RV Jacobian on the entire sharp polydisc. -/
-theorem lemma_4_20 :
+theorem lemma_4_20 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
     ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
-      OrdinaryRVProjectionLaws M₀ → RVCountableSaturation S →
-      TorsorGenericSmoothness 𝒪 M₀ → ∀ τ : RVValueSection 𝒪,
-      (∀ {I : Type} [Finite I] (D : Set (I → RV0 𝒪)), isRVSet M₀ S D →
-        SeparatedSets (fun _ => True) (fun _ => True)
-          {w : (I → (𝒪).ValueGroupˣ) × (I → Residue 𝒪) |
-            (fun i => τ.join (w.1 i) (w.2 i)) ∈ D}) →
-      ResidueDifferentialInputs (L := L) 𝒪 𝒫 → ResidueUnaryCalculus (L := L) 𝒪 →
+      IsSmallBase M.toSection2Standing S →
       ∀ {k : ℕ} {U : Set (Fin k → RV0 𝒪)}, isRVSet M₀ S U → (∀ u ∈ U, ∀ i, u i ≠ 0) →
       ∀ (f : (Fin k → RV0 𝒪) → Fin k → RV0 𝒪),
         isRVSet M₀ S {w : Fin k ⊕ Fin k → RV0 𝒪 |
@@ -1168,7 +1181,13 @@ theorem lemma_4_20 :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S _ laws sat smooth τ separate rdi pure k U hU hUnz f hf hinj hfnz g hg hlift _
+  intro S hS hSmall k U hU hUnz f hf hinj hfnz g hg hlift _
+  have laws := M.ordinaryRVProjectionLaws lit hS hSmall
+  have sat : RVCountableSaturation S := M.rvCountableSaturation hS hSmall
+  have smooth : TorsorGenericSmoothness 𝒪 M₀ := M.torsorGenericSmoothness lit hS hSmall
+  obtain ⟨τ, separate⟩ := M.exists_valueSection hS hSmall
+  have rdi := M.residueDifferentialInputs lit hS hSmall
+  have pure : ResidueUnaryCalculus (L := L) 𝒪 := M.residueUnaryCalculus lit hS hSmall
   let A : Set Pts[k, 0] := {x | rv 𝒪 ∘ x.1 ∈ U}
   let G (x : Pts[k, 0]) : Pts[k, 0] := (g x.1, Fin.elim0)
   have hG : MixedPred (J := L) S (GraphOn A G) := by
@@ -1225,12 +1244,13 @@ theorem remark_4_23 :
 /-- Definition 4.26 for RV volume forms. A continuous proper covariant relatively unary
 bijection gives a diamond step precisely when it preserves the volume forms as a measured
 morphism. -/
-theorem definition_4_26 :
+theorem definition_4_26 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → VFDimensionInputs S →
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
       ∀ {k : ℕ} {A B : MuVFObject M₀ S k},
         MuVFObject.IsProperInvariantObject A → MuVFObject.IsProperInvariantObject B →
       ∀ (f : Pts[k, A.rvArity] → Pts[k, B.rvArity]),
@@ -1249,7 +1269,8 @@ theorem definition_4_26 :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S hS dim k A B hA hB f hun hcont hi himg hf
+  intro S hS hSmall k A B hA hB f hun hcont hi himg hf
+  have dim := M.vfDimensionInputs lit hS hSmall
   have hJ := IntegrationTCVF.Section4.diamond_jacobian_iff_preserves (M.muVFInputs dim) (rv 𝒪)
     A.definable B.definable hi himg hf (IntegrationTCVF.Section4.MuVFObject.formExt A)
     (IntegrationTCVF.Section4.MuVFObject.formExt B)
@@ -1261,12 +1282,13 @@ theorem definition_4_26 :
 
 /-- Definition 4.26 for signed value group volume forms. The Jacobian condition on a diamond
 step agrees with preservation of the signed volume forms by the measured morphism. -/
-theorem definition_4_26_gamma :
+theorem definition_4_26_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → VFDimensionInputs S →
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
       ∀ {k : ℕ} {A B : MuGammaVFObject M₀ S k},
         IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject A →
         IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject B →
@@ -1286,7 +1308,8 @@ theorem definition_4_26_gamma :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S hS dim k A B hA hB f hun hcont hi himg hf
+  intro S hS hSmall k A B hA hB f hun hcont hi himg hf
+  have dim := M.vfDimensionInputs lit hS hSmall
   have hJ := IntegrationTCVF.Section4.diamond_jacobian_iff_preserves (M.muVFInputs dim)
     (signedValuation 𝒪 M.d.convex) A.definable B.definable hi himg hf
     (IntegrationTCVF.Section4.MuGammaVFObject.formExt A)
@@ -1300,19 +1323,14 @@ theorem definition_4_26_gamma :
 /-- Corollary 4.28. The measured lifts induce surjections in every degree in the ordinary and
 doubly bounded categories. Every proper class formula can be evaluated on an isomorphic
 representative with doubly bounded carrier coordinates. -/
-theorem corollary_4_28 :
+theorem corollary_4_28 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → VFDimensionInputs S →
-      PreparationInputs S → LiftInputs S → OrdinaryRVProjectionLaws M₀ →
-      TorsorGenericSmoothness 𝒪 M₀ → ∀ τ : RVValueSection 𝒪,
-      (∀ {I : Type} [Finite I] (D : Set (I → RV0 𝒪)), isRVSet M₀ S D →
-        SeparatedSets (fun _ => True) (fun _ => True)
-          {w : (I → (𝒪).ValueGroupˣ) × (I → Residue 𝒪) |
-            (fun i => τ.join (w.1 i) (w.2 i)) ∈ D}) →
-      ResidueDifferentialInputs (L := L) 𝒪 𝒫 → ∀ k : ℕ,
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+       ∀ k : ℕ,
       let R := muRV M₀ S
       let V := muVFLevels 𝒪 L 𝒫 S
       let Rdb := muRVdb M₀ S
@@ -1327,7 +1345,14 @@ theorem corollary_4_28 :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S _ dim Pin Lin laws smooth τ separate rdi k
+  intro S hS hSmall k
+  have dim := M.vfDimensionInputs lit hS hSmall
+  have Pin := M.preparationInputs hS hSmall
+  have Lin := M.liftInputs lit hS hSmall
+  have laws := M.ordinaryRVProjectionLaws lit hS hSmall
+  have smooth : TorsorGenericSmoothness 𝒪 M₀ := M.torsorGenericSmoothness lit hS hSmall
+  obtain ⟨τ, separate⟩ := M.exists_valueSection hS hSmall
+  have rdi := M.residueDifferentialInputs lit hS hSmall
   dsimp only
   have I := M.covarianceInputs
   have Idim := M.muVFInputs dim
@@ -1345,19 +1370,14 @@ theorem corollary_4_28 :
 
 /-- Remark 4.29. The ordinary measured lifting maps commute with forgetting to signed forms.
 Both lifts and both forgetful maps are surjective. -/
-theorem remark_4_29 :
+theorem remark_4_29 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → VFDimensionInputs S →
-      PreparationInputs S → LiftInputs S → OrdinaryRVProjectionLaws M₀ →
-      TorsorGenericSmoothness 𝒪 M₀ → ∀ τ : RVValueSection 𝒪,
-      (∀ {I : Type} [Finite I] (D : Set (I → RV0 𝒪)), isRVSet M₀ S D →
-        SeparatedSets (fun _ => True) (fun _ => True)
-          {w : (I → (𝒪).ValueGroupˣ) × (I → Residue 𝒪) |
-            (fun i => τ.join (w.1 i) (w.2 i)) ∈ D}) →
-      ResidueDifferentialInputs (L := L) 𝒪 𝒫 → GammaLiftInputs S → ∀ k : ℕ,
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∀ k : ℕ,
       let R := muRV M₀ S
       let V := muVFLevels 𝒪 L 𝒫 S
       let RG := muGammaRV M₀ S
@@ -1374,26 +1394,29 @@ theorem remark_4_29 :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S _ dim Pin Lin laws smooth τ separate rdi Gin k
+  intro S hS hSmall k
+  have dim := M.vfDimensionInputs lit hS hSmall
+  have Pin := M.preparationInputs hS hSmall
+  have Lin := M.liftInputs lit hS hSmall
+  have laws := M.ordinaryRVProjectionLaws lit hS hSmall
+  have smooth : TorsorGenericSmoothness 𝒪 M₀ := M.torsorGenericSmoothness lit hS hSmall
+  obtain ⟨τ, separate⟩ := M.exists_valueSection hS hSmall
+  have rdi := M.residueDifferentialInputs lit hS hSmall
+  have Gin := M.gammaLiftInputs lit hS hSmall
   exact IntegrationTCVF.Section4.remark_4_29 (M.muVFInputs dim)
     Pin Lin laws smooth τ separate rdi M.d.orderedTerms Gin k
 
 /-- Remark 4.29 for the doubly bounded and proper invariant categories. All four maps are
 surjective and commute, with the lifts evaluated on any isomorphic representative with
 doubly bounded carrier coordinates. -/
-theorem remark_4_29_diamond :
+theorem remark_4_29_diamond (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → VFDimensionInputs S →
-      PreparationInputs S → LiftInputs S → OrdinaryRVProjectionLaws M₀ →
-      TorsorGenericSmoothness 𝒪 M₀ → ∀ τ : RVValueSection 𝒪,
-      (∀ {I : Type} [Finite I] (D : Set (I → RV0 𝒪)), isRVSet M₀ S D →
-        SeparatedSets (fun _ => True) (fun _ => True)
-          {w : (I → (𝒪).ValueGroupˣ) × (I → Residue 𝒪) |
-            (fun i => τ.join (w.1 i) (w.2 i)) ∈ D}) →
-      ResidueDifferentialInputs (L := L) 𝒪 𝒫 → GammaLiftInputs S → ∀ k : ℕ,
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∀ k : ℕ,
       let R := muRVdb M₀ S
       let V := muVFDiamondLevels 𝒪 L 𝒫 S
       let RG := muGammaRVdb M₀ S
@@ -1416,7 +1439,15 @@ theorem remark_4_29_diamond :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S _ dim Pin Lin laws smooth τ separate rdi Gin k
+  intro S hS hSmall k
+  have dim := M.vfDimensionInputs lit hS hSmall
+  have Pin := M.preparationInputs hS hSmall
+  have Lin := M.liftInputs lit hS hSmall
+  have laws := M.ordinaryRVProjectionLaws lit hS hSmall
+  have smooth : TorsorGenericSmoothness 𝒪 M₀ := M.torsorGenericSmoothness lit hS hSmall
+  obtain ⟨τ, separate⟩ := M.exists_valueSection hS hSmall
+  have rdi := M.residueDifferentialInputs lit hS hSmall
+  have Gin := M.gammaLiftInputs lit hS hSmall
   dsimp only
   obtain ⟨lift, liftG, FR, FV, hL, hG, hFR, hFV, hsL, hsG, hsFR, hsFV, hsq⟩ :=
     IntegrationTCVF.Section4.remark_4_29_diamond M.covarianceInputs (M.muVFInputs dim)
@@ -1443,12 +1474,13 @@ theorem remark_4_29_diamond :
 
 /-- Lemma 4.30. A signed diamond arrow out of the signed image of a proper invariant RV-form
 object gives a diamond arrow to an RV-form object over its target. -/
-theorem lemma_4_30 :
+theorem lemma_4_30 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → VFDimensionInputs S →
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
       ∀ {k : ℕ} {A B : MuGammaVFObject M₀ S k}, GammaDiamondHom A B →
       ∀ A' : MuVFObject M₀ S k, MuVFObject.IsProperInvariantObject A' →
       IntegrationTCVF.Section4.MuVFObject.toGamma A' = A →
@@ -1458,7 +1490,8 @@ theorem lemma_4_30 :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S hS dim k A B f A' hA' hover
+  intro S hS hSmall k A B f A' hA' hover
+  have dim := M.vfDimensionInputs lit hS hSmall
   exact IntegrationTCVF.Section4.lemma_4_30_hom M.covarianceInputs (M.muVFInputs dim)
       (M.baseVFPoints hS) f A' hA' hover
 
@@ -1502,12 +1535,14 @@ end StandingBase
 and ranges given by the interiors of the carrier fibers. Composition matches the middle
 essential sets, retains the outer ones, and preserves proper covariance and fiberwise
 continuity or valuative differentiability in the sense of Definition 2.39. -/
-theorem remark_4_25 :
+theorem remark_4_25 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → ∀ k : ℕ,
+    ∀ {S : SortedSubstructure M₀},
+      ∀ (hS : IsStandingBase S) (hSmall : IsSmallBase M.toSection2Standing S), ∀ k : ℕ,
+      let dim := M.vfDimensionInputs lit hS hSmall
       (∀ {A B : MuVFObject M₀ S k} (f : A.Hom B),
         let e := f.toEssential
         let m := IntegrationTCVF.Section4.EssentialBijection.mapExt e
@@ -1516,7 +1551,7 @@ theorem remark_4_25 :
         IsProperInvariant 𝒪 (fromSorted e.domain) ∧ IsProperInvariant 𝒪 (fromSorted e.range) ∧
           (∀ s, vfFiber (fromSorted e.domain) s = interior (vfFiber (fromSorted A.carrier) s)) ∧
           (∀ t, vfFiber (fromSorted e.range) t = interior (vfFiber (fromSorted B.carrier) t))) ∧
-      (∀ (dim : VFDimensionInputs S) {A B C : MuVFObject M₀ S k} (f : A.Hom B) (g : B.Hom C),
+      (∀ {A B C : MuVFObject M₀ S k} (f : A.Hom B) (g : B.Hom C),
         let e := f.toEssential
         let e' := g.toEssential
         let h := (f.comp (M.muVFInputs dim) g).toEssential
@@ -1543,14 +1578,14 @@ theorem remark_4_25 :
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
   letI : OrderTopology K := ⟨rfl⟩
-  intro S hS k
+  intro S hS hSmall k
+  dsimp only
+  have dim := M.vfDimensionInputs lit hS hSmall
   have I := M.covarianceInputs
   refine ⟨fun f hf =>
     IntegrationTCVF.Section4.EssentialBijection.properInvariant_fiberInteriors I f.toEssential hf,
     ?_⟩
-  intro dim A B C f g
-  dsimp only
-  intro hf hg
+  intro A B C f g hf hg
   have hgraph := IntegrationTCVF.Section4.measured_mapExt_graph
     (f.comp (M.muVFInputs dim) g).toEssential
   constructor
@@ -1572,12 +1607,14 @@ theorem remark_4_25 :
 /-- Remark 4.27 for `μVF^◇[k]`. Diamond morphisms are continuous proper covariant
 bijections of the carriers and have inverse diamond morphisms. The carrier maps satisfy
 the groupoid laws, and in every positive degree there is a nonidentity endomorphism. -/
-theorem remark_4_27 :
+theorem remark_4_27 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → ∀ (dim : VFDimensionInputs S) (k : ℕ),
+    ∀ {S : SortedSubstructure M₀},
+      ∀ (hS : IsStandingBase S) (hSmall : IsSmallBase M.toSection2Standing S), ∀ k : ℕ,
+      let dim := M.vfDimensionInputs lit hS hSmall
       (∀ {A B : MuVFObject M₀ S k},
         IntegrationTCVF.Section4.MuVFObject.IsProperInvariantObject B →
         ∀ f : DiamondHom A B,
@@ -1614,7 +1651,9 @@ theorem remark_4_27 :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S hS dim k
+  intro S hS hSmall k
+  dsimp only
+  have dim := M.vfDimensionInputs lit hS hSmall
   have I := M.covarianceInputs
   have Idim := M.muVFInputs dim
   refine ⟨?_, fun f g h => IntegrationTCVF.Section4.DiamondMor.comp_assoc f g h, ?_, ?_⟩
@@ -1654,12 +1693,14 @@ theorem remark_4_27 :
 /-- Remark 4.27 for `μΓVF^◇[k]`. Diamond morphisms are continuous proper covariant
 bijections of the carriers and have inverse diamond morphisms. The carrier maps satisfy
 the groupoid laws, and in every positive degree there is a nonidentity endomorphism. -/
-theorem remark_4_27_gamma :
+theorem remark_4_27_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S → ∀ (dim : VFDimensionInputs S) (k : ℕ),
+    ∀ {S : SortedSubstructure M₀},
+      ∀ (hS : IsStandingBase S) (hSmall : IsSmallBase M.toSection2Standing S), ∀ k : ℕ,
+      let dim := M.vfDimensionInputs lit hS hSmall
       (∀ {A B : MuGammaVFObject M₀ S k},
         IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject B →
         ∀ f : GammaDiamondHom A B,
@@ -1696,7 +1737,9 @@ theorem remark_4_27_gamma :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S hS dim k
+  intro S hS hSmall k
+  dsimp only
+  have dim := M.vfDimensionInputs lit hS hSmall
   have I := M.covarianceInputs
   have Idim := M.muVFInputs dim
   refine ⟨?_, fun f g h => IntegrationTCVF.Section4.GammaDiamondMor.comp_assoc f g h, ?_, ?_⟩

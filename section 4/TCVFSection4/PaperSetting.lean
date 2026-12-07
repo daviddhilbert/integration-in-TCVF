@@ -10,6 +10,13 @@ public import TCVFSection3.Standing
 public import TCVFSection4.LiftSurjective
 public import Section5.SaturatedFixedBase
 public import Section5.CanonicalUnconditionalIntegration
+public import TCVFSection4.GammaFormLifts
+public import TCVFSection4.ResidueDifferential
+public import TCVFSection3.StandingBase
+public import TCVFSection3.StandingModel
+public import Section4.BaseAndDimension
+public import Section4.Objects
+import all TCVFSection4.GammaFormLifts
 import all Section2.ResidueTopology
 import all Section3.FieldCalculusDefinability
 import all Section3.TorsorRegularity
@@ -595,6 +602,240 @@ theorem liftInputs (lit : PaperLiterature M.d) :
       interpretedQE N hN
   exact canonical_rv_boundary_dimension_lt M.omin M.qe Tc extend M.d instRVDense noMin noMax
     interpretedModel induced residueTame (fun s (a : S.carrier s) => a.val)
+
+end PaperModel
+
+/-! ### Inputs for the RV dimension, Jacobian, and lifting statements -/
+
+namespace PaperModel
+
+open scoped IntegrationTCVF.Section3.Standing
+open GeneralizedEuler.Section4 (isRVSet)
+
+variable {T : L.Theory} [T.IsUniversal] {Tv : (convexLanguage L).Theory}
+variable (M : PaperModel T Tv F powerGraph K)
+
+local notation "𝒪" => M.d.ring
+local notation "𝒫" => M.d.rvPowers.pow
+local notation "M₀" => canonicalStructure (L := L) 𝒪 M.d.convex 𝒫
+
+/-- The RV projection dimension laws used in Lemma 4.20 and Corollary 4.28, from
+Macpherson–Marker–Steinhorn, Corollary 4.4 and Theorem 4.7. -/
+theorem ordinaryRVProjectionLaws (lit : PaperLiterature M.d) :
+    canonical% M.d ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S → OrdinaryRVProjectionLaws M₀ := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  intro _ _ _
+  exact Standing.laws M.toSection2Standing lit
+
+/-- The countable saturation used in Definition 4.16 and Lemma 4.20: a descending sequence of
+nonempty RV-sets definable over a small standing base has a common point. -/
+theorem rvCountableSaturation :
+    canonical% M.d ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S → RVCountableSaturation S := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  intro S _ hSmall
+  exact Standing.sat M.toSection2Standing S hSmall
+
+/-- Generic smoothness on residue torsors, used in Lemma 4.20, follows from the induced residue
+structure and o-minimal generic smoothness (first paper, Remark 3.29). -/
+theorem torsorGenericSmoothness (lit : PaperLiterature M.d) :
+    canonical% M.d ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S → TorsorGenericSmoothness 𝒪 M₀ := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  intro _ _ _
+  exact Standing.tsmooth M.toSection2Standing lit
+
+/-- The value section used in Lemma 4.20 and Corollary 4.28 separates definable RV-sets over the
+base into finite unions of products in value and residue coordinates. -/
+theorem exists_valueSection :
+    canonical% M.d ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∃ τ : RVValueSection 𝒪,
+        ∀ {I : Type} [Finite I] (D : Set (I → RV0 𝒪)), isRVSet M₀ S D →
+          SeparatedSets (fun _ => True) (fun _ => True)
+            {w : (I → (𝒪).ValueGroupˣ) × (I → Residue 𝒪) |
+              (fun i => τ.join (w.1 i) (w.2 i)) ∈ D} := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  intro S _ _
+  exact ⟨Standing.T M.d S, fun D hD => Standing.separate M.toSection2Standing S D hD⟩
+
+/-- The first paper's Corollary 3.32 supplies the residue differential inputs of Lemma 4.20:
+iterated differentiation commutes with reduction off a definable lower-dimensional set. -/
+theorem residueDifferentialInputs (lit : PaperLiterature M.d) :
+    canonical% M.d ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S → ResidueDifferentialInputs (L := L) 𝒪 𝒫 := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  letI := residueLinearOrder 𝒪 M.d.convex
+  letI := residue_isOrderedRing 𝒪 M.d.convex
+  letI := residueOrderTopology 𝒪 M.d.convex
+  letI : OrderTopology (Residue 𝒪) := ⟨rfl⟩
+  intro S _ hSmall
+  obtain ⟨induced, residueTame, _, smoothPartition⟩ := lit.geometry M.d M.tcvf
+  have generic (n : ℕ) : HasGenericResidueContinuity (L := L) 𝒪 n := by
+    intro g hg
+    let f (x : Fin n → Residue 𝒪) (_ : Fin 1) := g x
+    have df : (univ : Set (Residue 𝒪)).DefinableMap L f := fun _ => hg
+    obtain ⟨U, hU, ho, ht, ⟨J⟩⟩ := Standing.smooth M.toSection2Standing lit 0 f df
+    refine ⟨U, hU, ho, residueTame n Uᶜ hU.compl ht, ?_⟩
+    have hc := J.continuous [] (by simp)
+    rw [J.base] at hc
+    exact (continuous_apply (0 : Fin 1)).comp_continuousOn hc
+  exact CanonicalQEModel.residueDifferentialInputs M.d M.tcvf M.qe M.qev M.omin M.presentation
+    M.pair M.residueModel M.powers M.pullback M.wilkie M.exchange M.tyne M.only
+    (Standing.weak M.toSection2Standing)
+    (lit.pureCalculus K M.tcvf.1.fieldModel M.d.orderedTerms) induced residueTame
+    (canonical_continuity_cells M.d M.omin smoothPartition) generic
+    (canonical_uniform_finiteness M.d M.aleph0_le (fieldSaturation M) (quotientRealizer M) S hSmall)
+
+/-- The residue-field one-variable calculus used in Lemma 4.20 follows from o-minimal
+one-variable calculus in models of the field theory. -/
+theorem residueUnaryCalculus (lit : PaperLiterature M.d) :
+    canonical% M.d ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S → ResidueUnaryCalculus (L := L) 𝒪 := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  intro _ _ _
+  exact Standing.pure M.toSection2Standing lit
+
+/-- The first paper's Lemma 5.12 supplies the lifting of RV isomorphisms used in
+Definition 4.16 over a small standing base. -/
+theorem liftsRVIsomorphisms (lit : PaperLiterature M.d) :
+    canonical% M.d ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S → LiftsRVIsomorphisms M₀ S := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := convexStructure 𝒪 L
+  letI := rvLinearOrder 𝒪 M.d.convex
+  letI := rvOrderTopology 𝒪 M.d.convex
+  letI := residueLinearOrder 𝒪 M.d.convex
+  letI := residueOrderTopology 𝒪 M.d.convex
+  letI := M.universal
+  letI : Residue 𝒪 ⊨ T := Standing.residue_models M.toSection2Standing
+  intro S hS hSmall
+  obtain ⟨R, _, rep, models⟩ := M.d.realizes_interpretedTheory M.tcvf M.presentation
+  obtain ⟨induced, tame, cells, _⟩ := lit.geometry M.d M.tcvf
+  obtain ⟨noMin, noMax⟩ := rv_noEndpoints 𝒪 M.d.convex
+  let Tc := interpretedValuedTheory (M.presentation.interpretation powerGraph) F.minusOne Tv
+  have qe {W : TCsort → Type u} (φ : SortedFormula L E W) :
+      ∃ ψ : SortedFormula L E W, ψ.IsQF ∧
+        ∀ Q : Tc.PointedModel W, Q.realizes φ ↔ Q.realizes ψ :=
+    exists_qf_equivalent_of_proper_tconvex_inputs M.qe M.qev M.omin M.presentation M.pair
+      M.residueModel M.powers M.pullback M.wilkie M.exchange φ
+  have extend {X : TCsort → Type u} (N : SortedStructure L E X) (_ : ∀ s, Nonempty (X s))
+      (hN : ∀ φ ∈ Tc, φ.realize N) :
+      Nonempty (CanonicalBoundaryExtension T Tv F powerGraph N) :=
+    canonical_boundary_extension_of_interpreted_model M.presentation M.pair M.residueModel
+      M.powers M.qe M.pullback M.wilkie M.exchange (fun c hc => detectNewRV M c hc) qe N hN
+  have proper := models_interpretedValuedTheory_of_universal_and_proper 𝒪 M.d.convex 𝒫 F
+    M.d.orderedTerms F.minusOne M.d.orderedTerms.realize_minusOne
+    (M.presentation.interpretation powerGraph) Tv M.universalPart M.qev M.axioms models
+  intro k U V h
+  exact canonical_liftsRVIsomorphisms M.d M.omin M.qe M.tcvf Tc qe extend
+    (adjunctionInputs M) M.aleph0_le (rv_denselyOrdered 𝒪 M.d.convex) noMin noMax
+    M.nontrivial models M.residues proper (fieldSaturation M) induced tame
+    (Standing.weak M.toSection2Standing) (M.d.residueOrderedTerms M.tcvf)
+    (canonical_powers_continuous M.d M.powers) (M.exchange (Residue 𝒪)) cells R rep
+    S hSmall hS.vfGenerated hS.nontrivial U V h
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Signed volume forms lift to RV forms in Definition 4.16 and Remark 4.29 using the
+fixed-base coordinates and signed affine partitions of the first paper and Section 3. -/
+theorem gammaLiftInputs (lit : PaperLiterature M.d) :
+    canonical% M.d ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S → GammaLiftInputs S := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI rvModule := positiveRVModule 𝒪 M.d.powers.pow 𝒫 M.d.rvPowers.agrees
+    M.d.powers.zero M.d.powers.one M.d.powers.add M.d.powers.mul
+  letI valueModule := unsignedValueModule 𝒪 M.d.powers.pow 𝒫 M.d.rvPowers.agrees
+    M.d.powers.zero M.d.powers.one M.d.powers.add M.d.powers.mul M.d.rvPowers.units
+  intro S hS hSmall
+  let std := M.toSection2Standing
+  letI := Standing.signedStructure M.d S
+  -- The bundle places both kinds of language symbols in universe u.
+  let J := orderedValueLanguage E
+  let JG : Language.{u, u} := ⟨J.Functions, fun n => ULift.{u} (J.Relations n)⟩
+  let up : J →ᴸ JG := ⟨fun _ f => f, fun _ r => ULift.up r⟩
+  let down : JG →ᴸ J := ⟨fun _ f => f, fun _ r => r.down⟩
+  let V := Additive (𝒪).ValueGroupˣ
+  letI : J.Structure V := inferInstanceAs ((orderedValueLanguage E).Structure V)
+  letI liftedValueStructure : JG.Structure (𝒪).ValueGroupˣ := down.reduct V
+  letI : JG.Structure V := liftedValueStructure
+  letI : up.IsExpansionOn V := ⟨fun _ _ => rfl, fun _ _ => rfl⟩
+  letI : down.IsExpansionOn V := ⟨fun _ _ => rfl, fun _ _ => rfl⟩
+  let G := Standing.G M.d S
+  let params : Set V := G
+  have sat (m : ℕ) (Δ : Set (JG[[params]].Formula (Fin m)))
+      (hΔ : ∀ t : Finset (JG[[params]].Formula (Fin m)), (↑t : Set _) ⊆ Δ →
+        ∃ x : Fin m → V, ∀ φ ∈ t, φ.Realize x) :
+      ∃ x : Fin m → V, ∀ φ ∈ Δ, φ.Realize x := by
+    classical
+    let lower : JG[[params]] →ᴸ J[[params]] := down.addConstants params
+    have finite (t : Finset (J[[params]].Formula (Fin m)))
+        (ht : (↑t : Set _) ⊆ lower.onFormula '' Δ) :
+        ∃ x : Fin m → V, ∀ ψ ∈ t, ψ.Realize x := by
+      have witness (ψ : t) : ∃ φ ∈ Δ, lower.onFormula φ = ψ.val := ht ψ.property
+      let preimage := t.attach.image (fun ψ => (witness ψ).choose)
+      obtain ⟨x, hx⟩ := hΔ preimage (by
+        intro φ hφ
+        obtain ⟨ψ, _, rfl⟩ := Finset.mem_image.mp hφ
+        exact (witness ψ).choose_spec.1)
+      refine ⟨x, fun ψ hψ => ?_⟩
+      let p : t := ⟨ψ, hψ⟩
+      have eq : lower.onFormula (witness p).choose = ψ := (witness p).choose_spec.2
+      rw [← eq]
+      exact (lower.realize_onFormula _ (v := x)).mpr (hx _ (Finset.mem_image.mpr
+        ⟨p, Finset.mem_attach _ _, rfl⟩))
+    obtain ⟨x, hx⟩ := Standing.gsat std lit S hSmall m (lower.onFormula '' Δ) finite
+    exact ⟨x, fun φ hφ => (lower.realize_onFormula φ (v := x)).mp (hx _ ⟨φ, hφ, rfl⟩)⟩
+  refine ⟨?_, Standing.negOne_mem M.d S⟩
+  refine ⟨inferInstance, rvModule, valueModule, JG, Standing.JS M.d S,
+    L, liftedValueStructure, inferInstance, inferInstance,
+    Standing.v M.d, Standing.s M.d S, G, Standing.A M.d S, Standing.B M.d S, Standing.g M.d, ?_⟩
+  refine {
+    hv := Standing.hv M.d
+    hs := Standing.hs M.d S
+    powers := Standing.powers M.d
+    reps := Standing.reps M.d S
+    interpret := fun D => (Standing.interpret M.d S D).trans
+      ⟨fun hd b => (hd b).map_expansion up, fun hd b => (hd b).map_expansion down⟩
+    defSharp := Standing.defSharp lit S
+    witness := fun D hD hn => GeneralizedEuler.Section4.rv_base_witness _ S S
+      (fun _ => subset_rfl) subset_rfl (fun φ a => M.elementary hS φ a) hD hn
+    affine := ?_
+    agrees := Standing.agrees M.d
+    units := Standing.units M.d
+    clamp := Standing.clamp M.d
+    primitives := ?_
+    base := Standing.base M.d S
+    qe := Standing.rvQEFin std S
+    gsat := sat
+    pull := fun hD => Standing.pull lit S (hD.map_expansion down) }
+  · intro k D C hD hC e he
+    obtain ⟨p⟩ := Standing.affine std lit S hSmall D C hD hC e he
+    exact ⟨⟨p.count, p.inputSign, p.outputSign, p.domain,
+      fun i => (p.definable i).map_expansion up, p.matrix, p.intercept,
+      p.cover, p.disjoint, p.action⟩⟩
+  · have p := Standing.primitives std S
+    exact ⟨p.value_one, p.residue_zero, p.residue_one, p.value_mul.map_expansion up,
+      p.value_inv.map_expansion up, p.value_lt.map_expansion up,
+      fun e => (p.value_power e).map_expansion up, p.residue_mul, p.residue_inv, p.residue_lt,
+      p.residue_pos, p.residue_neg, p.residue_power, p.residue_function⟩
 
 end PaperModel
 
