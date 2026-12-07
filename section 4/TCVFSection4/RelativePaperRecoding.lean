@@ -10,10 +10,9 @@ import all TCVFSection4.SpecialCovariantChain
 # Relative decomposition up to RV recoding
 
 Definition 4.21 decomposes paper special covariant bijections into relatively special
-covariant steps. The two-coordinate counterexamples in `RelativePaperSpecial` show
-why the decomposition is stated up to recoding: the steps can require different
-numbers of RV coordinates. The field coordinates agree, and the original RV tuple
-is recovered from the final polydisc label.
+covariant steps. The recoded decomposition preserves the field coordinates and recovers
+the original RV tuple from the final polydisc label. In the pseudo case it starts on
+the regularized source of Convention 4.7.
 -/
 
 public section
@@ -52,175 +51,6 @@ private theorem recoding_graph_id {S : SortedSubstructure M₀} {A : Set Pt[n + 
   exact ((hA.comap Sum.inl Sum.inl).and (hV.and hR)).congr fun _ _ =>
     and_congr_right fun _ => by simp [funext_iff, Prod.ext_iff]
 
-private theorem pseudoLiftOnFiber {S : SortedSubstructure M₀}
-    {A : Set Pt[n + 1, r]} {T : Centripetal O n r} (hT : T.Valid .pseudo A)
-    (hd : CentripetalDefinable S T) (hA : MixedPred (J := L) S (fun v t => (v, t) ∈ A))
-    (a : Fin n → K) :
-    ∃ U : Centripetal O 0 r, U.Valid .pseudo (Fiber[r, T.coord, A, a]) ∧
-      CentripetalDefinable Base[S, a] U ∧
-      EqOn U.lift (fun z => let w := T.lift (T.coord.insertNth (z.1 0) a, z.2)
-        ((fun _ => w.1 T.coord), w.2)) (Fiber[r, T.coord, A, a]) := by
-  classical
-  let i := T.coord
-  let vname (j : Fin n) : Base[S, a].carrier .vf :=
-    ⟨a j, ⟨.var (.inr j), rfl⟩⟩
-  let rname (j : Fin n) : Base[S, a].carrier .rv :=
-    ⟨rv O (a j), by
-      simpa only [canonicalStructure_rvMap] using
-        (Base[S, a]).rvMap_mem (vname j).property⟩
-  let av (x : K) : Fin (n + 1) → K := i.insertNth x a
-  let ar (x : RV0 O) : Fin (n + 1) → RV0 O := i.insertNth x (rv O ∘ a)
-  have hrv (x : K) : rv O ∘ av x = ar (rv O x) := by
-    funext j
-    refine Fin.succAboveCases i ?_ (fun k => ?_) j
-    · simp [av, ar]
-    · simp [av, ar]
-  let B : Set Pt[1, r] := {z | (av (z.1 0), z.2) ∈ A}
-  let e : ((Fin 1 → RV0 O) × (Fin r → RV0 O)) → Label[r] := fun u => (ar (u.1 0), u.2)
-  have he (z : Pt[1, r]) :
-      e (polydiscRVMap O z) = polydiscRVMap O (av (z.1 0), z.2) :=
-    Prod.ext (hrv (z.1 0)).symm rfl
-  let U : Centripetal O 0 r :=
-    { coord := 0
-      lead := T.lead
-      locus := {u | e u ∈ T.locus} ∩ polydiscRVMap O '' B
-      focus := fun z => T.focus (av (z.1 0), z.2)
-      radiusOther := T.radiusOther ∘ e
-      radiusFocus := T.radiusFocus ∘ e
-      aperture := T.aperture
-      center := T.center
-      liftPoint := T.liftPoint }
-  have hloc (z : Pt[1, r]) (hz : z ∈ B) :
-      Centripetal.InLocus U z ↔ Centripetal.InLocus T (av (z.1 0), z.2) := by
-    change (e (polydiscRVMap O z) ∈ T.locus ∧ polydiscRVMap O z ∈ _) ↔ _
-    rw [he, and_iff_left (mem_image_of_mem _ hz)]
-    rfl
-  have hfocus (s : Fin r → RV0 O) (x y : K) : T.focus (av x, s) = T.focus (av y, s) := by
-    simpa only [av, i, Fin.update_insertNth] using hT.focus_update (av y, s) x
-  have hU : Centripetal.Valid U .pseudo B := {
-    regular := fun z hz => by
-      simpa only [U, av, i, Fin.insertNth_apply_same] using hT.regular _ hz
-    locus_subset := fun _ hu => hu.2
-    focus_update := fun z x => by
-      simp only [U, Function.update_self]
-      exact hfocus z.2 x (z.1 0)
-    focus_rv := fun z hz hu => by
-      simpa only [U, av, i, Fin.insertNth_apply_same] using hT.focus_rv
-        (av (z.1 0), z.2) hz ((hloc z hz).mp hu)
-    invariant := fun u hu => by
-      simpa only [U, (hT.kind_spec.2 (e u) hu.1).1, (hT.kind_spec.2 (e u) hu.1).2,
-        Section4.Centripetal.polydiscPart, Function.comp_apply, ite_self] using
-        Section4.isInvariant_infty (O := O) (Centripetal.polydiscPart B u)
-    covariant := fun u hu => by
-      simpa only [U, (hT.kind_spec.2 (e u) hu.1).1, Section4.Centripetal.polydiscPart,
-        Function.comp_apply, ite_self] using
-        Section4.isCovariant_infty (O := O) (fun _ : Unit => U.radiusFocus u)
-          (Centripetal.polydiscPart B u) (fun w _ => U.focus (w, u.2))
-    aperture_le := hT.aperture_le
-    aperture_radius := fun u hu => by
-      simpa only [U, e, ar, i, Fin.insertNth_apply_same, Function.comp_apply] using
-        hT.aperture_radius (e u) hu.1
-    center_value := hT.center_value
-    liftPoint_rv := hT.liftPoint_rv
-    kind_spec := ⟨hT.kind_spec.1, fun u hu => hT.kind_spec.2 (e u) hu.1⟩ }
-  let fv : Fin (n + 1) → (Base[S, a].carrier .vf : Type u) ⊕ Fin 1 :=
-    i.insertNth (.inr 0) (Sum.inl ∘ vname)
-  let fr : Fin (n + 1) → (Base[S, a].carrier .rv : Type u) ⊕ (Fin 1 ⊕ Fin r) :=
-    i.insertNth (.inr (.inl 0)) (Sum.inl ∘ rname)
-  have hv {J : Type} (v : J → K) (g : Fin 1 → J) :
-      Sum.elim Subtype.val (v ∘ g) ∘ fv = av (v (g 0)) := by
-    funext j
-    refine Fin.succAboveCases i ?_ (fun k => ?_) j <;> simp [fv, av, vname]
-  have hr {J : Type} (t : J → RV0 O) (g : Fin 1 ⊕ Fin r → J) :
-      Sum.elim Subtype.val (t ∘ g) ∘ fr = ar (t (g (.inl 0))) := by
-    funext j
-    refine Fin.succAboveCases i ?_ (fun k => ?_) j <;> simp [fr, ar, rname]
-  have hBd : MixedPred (J := L) Base[S, a] (fun v t => (v, t) ∈ B) :=
-    (mixedPred_relabelWithParameters (mem_centerBase a) hA fv Sum.inr).congr fun v t => by
-      change (Sum.elim Subtype.val v ∘ fv, t) ∈ A ↔ (av (v 0), t) ∈ A
-      rw [show Sum.elim Subtype.val v ∘ fv = av (v 0) from hv v id]
-  have hLd := Section4.Centripetal.mixedPred_mem_polydiscImage (n := 0) hBd
-  let lr := Sum.elim fr (fun j => Sum.inr (Sum.inr j))
-  have hlD : MixedPred (J := L) Base[S, a] (I := Empty) (R := Fin 1 ⊕ Fin r)
-      (fun _ t => e (t ∘ Sum.inl, t ∘ Sum.inr) ∈ T.locus) :=
-    (mixedPred_relabelWithParameters (mem_centerBase a) hd.locus
-      (fun j => Sum.inr j) lr).congr fun _ t => by
-        change ((Sum.elim Subtype.val t ∘ fr, t ∘ Sum.inr) ∈ T.locus) ↔ _
-        rw [show Sum.elim Subtype.val t ∘ fr = ar (t (.inl 0)) from hr t id]
-        rfl
-  have hFocus (v : Fin 1 ⊕ Unit → K) :
-      Sum.elim Subtype.val v ∘ (Sum.map id Sum.inl ∘ fv) = av (v (.inl 0)) := by
-    rw [← hv v Sum.inl]
-    funext j
-    cases h : fv j <;> simp [Function.comp_apply, h]
-  let fRadius : Fin (n + 1) →
-      (Base[S, a].carrier .rv : Type u) ⊕ ((Fin 1 ⊕ Fin r) ⊕ Unit) :=
-    Sum.map id Sum.inl ∘ fr
-  have hRadius (t : (Fin 1 ⊕ Fin r) ⊕ Unit → RV0 O) :
-      Sum.elim Subtype.val t ∘ fRadius = ar (t (.inl (.inl 0))) := by
-    rw [← hr t Sum.inl]
-    funext j
-    cases h : fr j <;> simp [fRadius, Function.comp_apply, h]
-  have hradD (ρ : Label[r] → O.ValueGroup)
-      (hρ : MixedPred (J := L) S (I := Empty) (R := (Fin (n + 1) ⊕ Fin r) ⊕ Unit)
-        (fun _ t => (t ∘ Sum.inl ∘ Sum.inl, t ∘ Sum.inl ∘ Sum.inr) ∈ T.locus ∧
-          unsignedValue O (t (.inr ())) =
-            ρ (t ∘ Sum.inl ∘ Sum.inl, t ∘ Sum.inl ∘ Sum.inr))) :
-      MixedPred (J := L) Base[S, a] (I := Empty) (R := (Fin 1 ⊕ Fin r) ⊕ Unit)
-        (fun _ t => (t ∘ Sum.inl ∘ Sum.inl, t ∘ Sum.inl ∘ Sum.inr) ∈ U.locus ∧
-          unsignedValue O (t (.inr ())) =
-            ρ (e (t ∘ Sum.inl ∘ Sum.inl, t ∘ Sum.inl ∘ Sum.inr))) := by
-    refine ((mixedPred_relabelWithParameters (mem_centerBase a) hρ
-      (fun j => Sum.inr j)
-      (Sum.elim (Sum.elim fRadius (fun j => Sum.inr (.inl (.inr j))))
-        (fun j => Sum.inr (Sum.inr j)))).and (hLd.comap id Sum.inl)).congr fun _ t => ?_
-    change (((Sum.elim Subtype.val t ∘ fRadius, t ∘ Sum.inl ∘ Sum.inr) ∈ T.locus ∧
-      unsignedValue O (t (.inr ())) =
-        ρ (Sum.elim Subtype.val t ∘ fRadius, t ∘ Sum.inl ∘ Sum.inr)) ∧ _) ↔ _
-    rw [hRadius]
-    exact ⟨fun ⟨⟨ha, hb⟩, hc⟩ => ⟨⟨ha, hc⟩, hb⟩,
-      fun ⟨⟨ha, hc⟩, hb⟩ => ⟨⟨ha, hb⟩, hc⟩⟩
-  have huD : CentripetalDefinable Base[S, a] U := {
-    locus := hlD.and hLd
-    focus := (mixedPred_relabelWithParameters (mem_centerBase a) hd.focus
-      (Sum.elim (Sum.map id Sum.inl ∘ fv) (fun j => Sum.inr (Sum.inr j)))
-      Sum.inr).congr fun v t => by
-        change (v (.inr ()) = T.focus (Sum.elim Subtype.val v ∘
-          (Sum.map id Sum.inl ∘ fv), t)) ↔ _
-        rw [hFocus]
-        rfl
-    radiusOther := hradD _ hd.radiusOther
-    radiusFocus := hradD _ hd.radiusFocus
-    center := mem_centerBase a .rv hd.center
-    liftPoint := mem_centerBase a .vf hd.liftPoint }
-  have hcol (z : Pt[1, r]) (hz : z ∈ B) :
-      Centripetal.Collapsed U z ↔ Centripetal.Collapsed T (av (z.1 0), z.2) := by
-    rw [Centripetal.Collapsed, Centripetal.Collapsed, hloc z hz]
-    simp only [Centripetal.collapseRadius, U, av, i, Fin.insertNth_apply_same]
-  refine ⟨U, hU, huD, ?_⟩
-  intro z hz
-  refine Prod.ext (funext fun j => ?_) ?_
-  · rw [Fin.fin_one_eq_zero j]
-    simp only [Centripetal.lift, U, Function.update_self, av, i, Fin.insertNth_apply_same,
-      hcol z hz, hloc z hz]
-  · simp only [Centripetal.lift, hcol z hz, av, i]
-
-private theorem pseudoPair {S : SortedSubstructure M₀} {A : Set Pt[1, r]} {U : Centripetal O 0 r}
-    (hU : U.Valid .pseudo A) (hd : CentripetalDefinable S U) :
-    Section4.IsPaperSpecialCovariant S .pseudo A (Section4.regularize O ∘ U.lift) := by
-  classical
-  let J (z : Pt[1, 1 + (r + 1)]) : Finset (Fin 1) :=
-    if z.2 (Fin.natAdd 1 (Fin.last r)) = rv O 2 then ∅ else Finset.univ
-  refine ⟨1, J, .cons (Section4.IsLiftedSpecialChain.nil (kind := .pseudo) A _ trivial)
-    U ?_ hd trivial ?_ J ?_⟩
-  · simpa only [image_id] using hU
-  · simpa only [image_id] using Section4.centripetal_descends_all_live (S := S) U A
-  · intro x _
-    simp only [J, Section4.regularize, Fin.append_right, Section4.Centripetal.lift, Fin.snoc_last]
-    by_cases hx : U.Collapsed x
-    · simp [hx, Fin.fin_one_eq_zero U.coord]
-    · simp only [hx, ite_false, Ne.symm (Section4.rv_two_ne_rv_one O)]
-
 private theorem pseudoRelativeStep {S : SortedSubstructure M₀}
     {F : OrderedFieldTerms L} (hF : InterpretsOrderedFieldTerms (A := K) F)
     {A : Set Pt[n + 1, r]} {T : Centripetal O n r} (hT : T.Valid .pseudo A)
@@ -229,58 +59,16 @@ private theorem pseudoRelativeStep {S : SortedSubstructure M₀}
       Section4.IsRelativelyPaperPseudoSpecialChain (S := S) A g ∧
       EqOn g (Section4.regularizeSelected (S := S) (fun _ : Fin 1 => T.coord) ∘ T.lift) A ∧
       MixedPred (J := L) S (Section4.GraphOn A g) := by
-  classical
-  let i := T.coord
-  let y (x : Pt[n + 1, r]) : Pt[1, r] := (fun _ => x.1 i, x.2)
-  let f := Section4.regularizeSelected (S := S) (fun _ : Fin 1 => i) ∘ T.lift
-  have hv (x : Pt[n + 1, r]) : i.insertNth ((y x).1 0) (i.removeNth x.1) = x.1 := by
-    simp [y, Fin.insertNth_removeNth]
-  have hw (a : Fin n → K) (z : Pt[1, r]) :
-      y (i.insertNth (z.1 0) a, z.2) = z := by
-    exact Prod.ext (funext fun j => by rw [Fin.fin_one_eq_zero j]; simp [y]) rfl
-  -- The unary witness specifies a total map, including its values off the fiber domain.
-  choose U hU hUd hEq using Section4.pseudoLiftOnFiber hT hd hA
-  let g (x : Pt[n + 1, r]) : Pt[n + 1, 1 + (r + 1)] :=
-    let z := Section4.regularize O ((U (i.removeNth x.1)).lift (y x))
-    (i.insertNth (z.1 0) (i.removeNth x.1), z.2)
-  have he : EqOn g f A := by
-    intro x hx
-    have h := @hEq (i.removeNth x.1) (y x) (by change (_, _) ∈ A; rwa [hv])
-    have h₂ : (U (i.removeNth x.1)).lift (y x) =
-        ((fun _ => (T.lift x).1 i), (T.lift x).2) := by
-      change _ = ((fun _ => (T.lift (i.insertNth ((y x).1 0) (i.removeNth x.1), (y x).2)).1 i),
-        (T.lift (i.insertNth ((y x).1 0) (i.removeNth x.1), (y x).2)).2) at h
-      rw [hv] at h
-      exact h
-    simp only [g, f, h₂, Function.comp_apply, Section4.regularize,
-      Section4.regularizeSelected]
-    refine Prod.ext ?_ rfl
-    rw [Fin.insertNth_removeNth]
-    refine funext fun j => ?_
-    by_cases hj : j = i
-    · subst j
-      simp
-    · simp [Section4.Centripetal.lift, i, hj]
-  have hgDef : MixedPred (J := L) S (Section4.GraphOn A g) := by
-    have hTDef := Section4.IsSpecialCovariant.mixedPred_graph hF
-      (Section4.IsSpecialCovariant.centripetal A T hT hd trivial) hA
-    exact (Section4.mixedPred_graph_comp hTDef
-      (Section4.mixedPred_regularizeSelected_graph _ (Section4.mixedPred_image hTDef))).congr
-      fun _ _ => and_congr_right fun hx => by rw [he hx]
-  refine ⟨g, .step i ⟨?_, ?_⟩ hgDef, he, hgDef⟩
-  · intro x _ j hj
-    simp [g, Fin.insertNth_removeNth, Function.update_of_ne hj]
-  · intro a _
-    have heq : (fun z : Pt[1, r] => let w := g (i.insertNth (z.1 0) a, z.2)
-          ((fun _ : Fin 1 => w.1 i), w.2)) = Section4.regularize O ∘ (U a).lift := by
-      funext z
-      simp only [g, Fin.removeNth_insertNth, hw, Function.comp_apply, Fin.insertNth_apply_same]
-      exact Prod.ext (funext fun j => congrArg (Section4.regularize O ((U a).lift z)).1
-        (Fin.fin_one_eq_zero j).symm) rfl
-    change Section4.IsPaperSpecialCovariant Base[S, a] .pseudo (Fiber[r, i, A, a])
-      (fun z => let w := g (i.insertNth (z.1 0) a, z.2); ((fun _ => w.1 i), w.2))
-    rw [heq]
-    exact Section4.pseudoPair (hU a) (hUd a)
+  let p : Fin 1 → Fin (n + 1) := fun _ => T.coord
+  have hLift : Section4.IsSpecialCovariantOfLength S .pseudo 1 A T.lift :=
+    .centripetal A T hT hd trivial
+  have hLiftDef := Section4.IsSpecialCovariant.mixedPred_graph hF ⟨1, hLift⟩ hA
+  have hImage := Section4.mixedPred_image hLiftDef
+  exact ⟨Section4.regularizeSelected (S := S) p ∘ T.lift,
+    .comp (Section4.paper_pseudo_direct_chain hF hLift hA)
+      (Section4.paper_regularizeSelected_chain (kind := .pseudo) p trivial hImage),
+    fun _ _ => rfl,
+    Section4.mixedPred_graph_comp hLiftDef (Section4.mixedPred_regularizeSelected_graph p hImage)⟩
 
 private theorem pseudoExtend {S : SortedSubstructure M₀}
     {F : OrderedFieldTerms L} (hF : InterpretsOrderedFieldTerms (A := K) F)

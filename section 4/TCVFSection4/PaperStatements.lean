@@ -45,8 +45,11 @@ import all Section4.Objects
   `MuRVObject.lift`, `MuGammaRVObject.lift`, `muLiftGraded`, and `muGammaLiftGraded`.
 * Definition 4.21 uses `IsRelativelyPaperProperSpecialOn` and
   `IsRelativelyPaperPseudoSpecialOn` on unary fibers over the base with the fixed coordinates
-  adjoined. `IsRelativelyPaperSpecialChain`, `IsRelativelyPaperProperSpecialChain`, and
-  `IsRelativelyPaperPseudoSpecialChain` encode compositions of definable relative steps.
+  adjoined. A descending pseudo certificate allows initial regularization on each fiber,
+  and `IsRelativelyPaperPseudoSpecialOn.exists_fiber_liftedChain` gives the alternating form
+  on the regularized fiber up to RV recoding. `IsRelativelyPaperSpecialChain`,
+  `IsRelativelyPaperProperSpecialChain`, and `IsRelativelyPaperPseudoSpecialChain` encode
+  compositions of definable relative steps.
 * Definition 4.26 is encoded by `DiamondStep`, `GammaDiamondStep`, `DiamondHom`, and
   `GammaDiamondHom`, with proper invariant objects in the two diamond presentations.
 
@@ -1496,7 +1499,7 @@ theorem definition_4_21_exact :
     exact Section4.IsPaperProperSpecialCovariant.exists_relativelyPaperProperSpecialChain_unary
       M.d.orderedTerms hf hA
   · intro r r' A f hf hA
-    exact Section4.IsPaperSpecialCovariant.exists_relativelyPaperPseudoSpecialChain_unary
+    exact Section4.IsPaperSpecialCovariant.exists_relativelyPaperPseudoSpecialChain_exact
       M.d.orderedTerms hf hA
 
 /-- Definition 4.21. Proper and pseudo special covariant bijections decompose into
@@ -1526,11 +1529,13 @@ theorem definition_4_21 :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   intro S _
-  exact ⟨fun hf hA =>
-    Section4.IsPaperProperSpecialCovariant.exists_relativelyPaperProperSpecialChain
-      M.d.orderedTerms hf hA, fun hf hA =>
-    Section4.IsPaperSpecialCovariant.exists_relativelyPaperPseudoSpecialChain
-      M.d.orderedTerms hf hA⟩
+  refine ⟨?_, ?_⟩
+  · intro n r r' good A f hf hA
+    exact Section4.IsPaperProperSpecialCovariant.exists_relativelyPaperProperSpecialChain
+      M.d.orderedTerms hf hA
+  · intro n r r' A f hf hA
+    exact Section4.IsPaperSpecialCovariant.exists_relativelyPaperPseudoSpecialChain
+      M.d.orderedTerms hf hA
 
 /-- Remark 4.23. Two definable RV-discs admit a definable affine bijection whose derivative
 is the prescribed signed field element of the required value. -/

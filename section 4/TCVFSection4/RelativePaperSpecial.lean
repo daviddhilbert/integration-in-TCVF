@@ -9,7 +9,8 @@ import all TCVFSection4.DiamondPreparation
 # Relatively special covariant bijections and lifting in degree zero
 
 Definition 4.21 tests special covariance on unary fibers over the base with the fixed
-coordinates adjoined. The relative chains record definability at each step. In degree zero,
+coordinates adjoined, allowing the initial regularization of Convention 4.7. The relative
+chains record definability at each step. In degree zero,
 Lemma 4.18 uses the identity on form graphs to obtain lifts with doubly bounded labels.
 -/
 
@@ -49,14 +50,100 @@ def IsRelativelyPaperProperSpecialOn {S : SortedSubstructure M₀}
       Section4.IsPaperProperSpecialCovariant Base[S, a] (fun _ _ => True)
         (Fiber[r, i, A, a]) (FiberMap[r, i, G, a])
 
-/-- **Definition 4.21.** The map fixes the other field coordinates, and on every nonempty
-unary fiber it is pseudo special covariant over the base with the fixed coordinates adjoined. -/
+/-- **Definition 4.21.** The map fixes the other field coordinates. On every nonempty unary
+fiber it has a descending pseudo special certificate over the base with the fixed coordinates
+adjoined, allowing the regularization of Convention 4.7 before the first centripetal step. -/
 @[expose]
 def IsRelativelyPaperPseudoSpecialOn {S : SortedSubstructure M₀}
     (i : Fin (n + 1)) (A : Set Pt[n + 1, r]) (G : Pt[n + 1, r] → Pt[n + 1, r']) : Prop :=
   Section4.RelativelyUnaryOn i A G ∧
     ∀ a ∈ (fun y : Pt[n + 1, r] => i.removeNth y.1) '' A,
-      Section4.IsPaperSpecialCovariant Base[S, a] .pseudo (Fiber[r, i, A, a]) (FiberMap[r, i, G, a])
+      ∃ ℓ J', Section4.IsDescendingSpecialOfLength Base[S, a] .pseudo (fun _ _ => True) ℓ
+        (Fiber[r, i, A, a]) (fun _ => Finset.univ) (FiberMap[r, i, G, a]) J'
+
+/-- **Definition 4.8.** An alternating pseudo special chain gives a descending certificate with
+the same length and live masks, by treating each lift and regularization as separate steps. -/
+theorem IsLiftedSpecialChain.toDescendingPseudo {S : SortedSubstructure M₀}
+    {ℓ : ℕ} {A : Set Pt[n + 1, r]}
+    {J : Pt[n + 1, r] → Finset (Fin (n + 1))} {f : Pt[n + 1, r] → Pt[n + 1, r']}
+    {J' : Pt[n + 1, r'] → Finset (Fin (n + 1))}
+    (h : Section4.IsLiftedSpecialChain S .pseudo ℓ A J f J') :
+    Section4.IsDescendingSpecialOfLength S .pseudo (fun _ _ => True) ℓ A J f J' := by
+  induction h with
+  | nil A _ hA => exact .id A hA (fun _ _ => rfl)
+  | @cons _ _ _ B _ g _ _ T hT hd hA hdesc J'' hmask ih =>
+    have hlift : Section4.IsDescendingSpecialOfLength S .pseudo (fun _ _ => True) 1
+        (g '' B) _ T.lift (J'' ∘ Section4.regularize O) :=
+      .centripetal _ T hT hd hA trivial hdesc hmask
+    have hreg : Section4.IsDescendingSpecialOfLength S .pseudo (fun _ _ => True) 0
+        (T.lift '' (g '' B)) (J'' ∘ Section4.regularize O) (Section4.regularize O) J'' :=
+      .regularize _ trivial (fun _ _ => rfl)
+    simpa only [Nat.add_zero, Function.comp_assoc] using
+      Section4.IsDescendingSpecialOfLength.comp ih
+        (Section4.IsDescendingSpecialOfLength.comp hlift hreg)
+
+private theorem liftedChain_congr_input_mask {S : SortedSubstructure M₀}
+    {kind : Section4.SpecialKind} {ℓ : ℕ} {A : Set Pt[n + 1, r]}
+    {J : Pt[n + 1, r] → Finset (Fin (n + 1))} {f : Pt[n + 1, r] → Pt[n + 1, r']}
+    {J' : Pt[n + 1, r'] → Finset (Fin (n + 1))}
+    (h : Section4.IsLiftedSpecialChain S kind ℓ A J f J') :
+    ∀ {I}, EqOn I J A → ∃ I', Section4.IsLiftedSpecialChain S kind ℓ A I f I' ∧
+      EqOn I' J' (f '' A) := by
+  induction h with
+  | nil A _ hA =>
+    intro I hI
+    exact ⟨I, .nil A I hA, by simpa only [image_id] using hI⟩
+  | cons _ T hT hd hA hdesc J'' hmask ih =>
+    intro I hI
+    obtain ⟨I', hi, he⟩ := ih hI
+    refine ⟨J'', .cons hi T hT hd hA ⟨?_, ?_⟩ J'' ?_, fun _ _ => rfl⟩
+    · intro y hy hl
+      rw [he hy]
+      exact hdesc.live_coord y hy hl
+    · intro y hy z hz hl hm hu
+      rw [he hy, he hz] at hm hu
+      exact hdesc.focus_eq y hy z hz hl hm hu
+    · intro y hy
+      rw [he hy]
+      exact hmask y hy
+
+/-- **Definition 4.8.** A descending certificate with all field coordinates live at the
+input agrees, up to RV recoding, with a paper special covariant map on the regularized source. -/
+theorem IsDescendingSpecialOfLength.exists_paperSpecialCovariant {S : SortedSubstructure M₀}
+    {kind : Section4.SpecialKind} {good : ∀ {s}, Centripetal O n s → Set Pt[n + 1, s] → Prop}
+    {ℓ : ℕ} {A : Set Pt[n + 1, r]} {f : Pt[n + 1, r] → Pt[n + 1, r']}
+    {J' : Pt[n + 1, r'] → Finset (Fin (n + 1))}
+    (hf : Section4.IsDescendingSpecialOfLength S kind (@good) ℓ A (fun _ => Finset.univ) f J') :
+    ∃ (r'' : ℕ) (g : Pt[n + 1, n + 1 + r] → Pt[n + 1, r''])
+      (ρ : ((Fin (n + 1) → RV0 O) × (Fin r'' → RV0 O)) → Fin r' → RV0 O),
+      Section4.IsPaperSpecialCovariantOfLength S kind ℓ (Section4.regularize O '' A) g ∧
+      ∀ z ∈ A, let y := g (Section4.regularize O z)
+        f z = (y.1, ρ (polydiscRVMap O y)) := by
+  obtain ⟨r'', J₀, g, J'', ρ, hg, he⟩ :=
+    Section4.IsDescendingSpecialOfLength.exists_liftedChain hf
+  have hJ₀ : EqOn (fun _ => Finset.univ) J₀ (Section4.regularize O '' A) := by
+    rintro _ ⟨z, hz, rfl⟩
+    exact (he z hz).1.symm
+  obtain ⟨Jg, hg', _⟩ := Section4.liftedChain_congr_input_mask hg hJ₀
+  exact ⟨r'', g, ρ, ⟨Jg, hg'⟩, fun z hz => (he z hz).2.1⟩
+
+/-- **Definition 4.21.** On each nonempty unary fiber, a relatively pseudo special map
+agrees with an alternating pseudo special chain on the regularized fiber up to RV recoding. -/
+theorem IsRelativelyPaperPseudoSpecialOn.exists_fiber_liftedChain {S : SortedSubstructure M₀}
+    {i : Fin (n + 1)} {A : Set Pt[n + 1, r]} {G : Pt[n + 1, r] → Pt[n + 1, r']}
+    (hG : Section4.IsRelativelyPaperPseudoSpecialOn (S := S) i A G)
+    {a : Fin n → K} (ha : a ∈ (fun y : Pt[n + 1, r] => i.removeNth y.1) '' A) :
+    ∃ (r'' : ℕ) (g : Pt[1, 1 + r] → Pt[1, r''])
+      (ρ : ((Fin 1 → RV0 O) × (Fin r'' → RV0 O)) → Fin r' → RV0 O),
+      Section4.IsPaperSpecialCovariant Base[S, a] .pseudo
+        (Section4.regularize O '' Fiber[r, i, A, a]) g ∧
+      ∀ z ∈ Fiber[r, i, A, a],
+        let y := g (Section4.regularize O z)
+        FiberMap[r, i, G, a] z = (y.1, ρ (polydiscRVMap O y)) := by
+  obtain ⟨ℓ, _, hf⟩ := hG.2 a ha
+  obtain ⟨r'', g, ρ, hg, he⟩ :=
+    Section4.IsDescendingSpecialOfLength.exists_paperSpecialCovariant hf
+  exact ⟨r'', g, ρ, ⟨ℓ, hg⟩, he⟩
 
 set_option linter.unusedVariables false in
 private theorem fiber_eq_of_saturated {S : SortedSubstructure M₀}
@@ -116,7 +203,7 @@ theorem IsRelativelyPaperPseudoSpecialOn.id {S : SortedSubstructure M₀}
     Section4.IsRelativelyPaperPseudoSpecialOn (S := S) i A _root_.id := by
   refine ⟨fun _ _ _ _ => rfl, fun a _ => ?_⟩
   rw [Section4.fiberMap_id (S := S)]
-  exact ⟨0, _, .nil _ _ trivial⟩
+  exact ⟨0, _, .id _ trivial (fun _ _ => rfl)⟩
 
 /-- **Definition 4.21.** Relative pseudo special covariance restricts to unions of whole fibers. -/
 theorem IsRelativelyPaperPseudoSpecialOn.restrict {S : SortedSubstructure M₀}
@@ -290,14 +377,12 @@ private theorem centripetal_descends_all_live {S : SortedSubstructure M₀}
   rw [Prod.ext hf (Section4.snd_eq_of_unliftPoint he)]
 
 private theorem unary_direct_special {S : SortedSubstructure M₀} {ℓ : ℕ}
+    {kind : Section4.SpecialKind}
     {A : Set Pt[1, r]} {f : Pt[1, r] → Pt[1, r']}
-    (h : Section4.IsSpecialCovariantOfLength S .proper ℓ A f) (hr : r' ≤ r + 1) :
-    Section4.IsPaperProperSpecialCovariant S (fun _ _ => True) A f := by
+    (h : Section4.IsSpecialCovariantOfLength S kind ℓ A f) (hr : r' ≤ r + 1) :
+    ∃ m J', Section4.IsDescendingSpecialOfLength S kind (fun _ _ => True)
+      m A (fun _ => Finset.univ) f J' := by
   classical
-  suffices ∃ m J', Section4.IsDescendingSpecialOfLength S .proper (fun _ _ => True)
-      m A (fun _ => Finset.univ) f J' by
-    obtain ⟨_, _, hJ⟩ := this
-    exact .special hJ
   induction h with
   | id A hA => exact ⟨0, fun _ => Finset.univ, .id A hA (fun _ _ => rfl)⟩
   | regularize A hA => exact ⟨0, fun _ => Finset.univ, .regularize A hA (fun _ _ => rfl)⟩
@@ -338,25 +423,36 @@ private theorem unary_direct_step {S : SortedSubstructure M₀}
     Section4.IsRelativelyPaperProperSpecialOn (S := S) i A g := by
   refine ⟨h.1, fun a ha => ?_⟩
   obtain ⟨_, hlen⟩ := h.2 a ha
+  obtain ⟨_, _, hd⟩ := Section4.unary_direct_special hlen hr
+  exact .special hd
+
+private theorem unary_direct_pseudo_step {S : SortedSubstructure M₀}
+    {i : Fin (n + 1)} {A : Set Pt[n + 1, r]} {g : Pt[n + 1, r] → Pt[n + 1, r']}
+    (h : Section4.IsRelativelySpecialCovariantOn (S := S) .pseudo i A g) (hr : r' ≤ r + 1) :
+    Section4.IsRelativelyPaperPseudoSpecialOn (S := S) i A g := by
+  refine ⟨h.1, fun a ha => ?_⟩
+  obtain ⟨_, hlen⟩ := h.2 a ha
   exact Section4.unary_direct_special hlen hr
 
-private theorem paper_proper_castArity {S : SortedSubstructure M₀}
+private theorem paper_relative_castArity {S : SortedSubstructure M₀}
+    {kind : Section4.SpecialKind}
     {a b : ℕ} {A : Set Pt[n + 1, r]} {u : Pt[n + 1, r] → Pt[n + 1, a]}
-    (hab : a = b) (hu : Section4.IsRelativelyPaperProperSpecialChain (S := S) A u) :
-    Section4.IsRelativelyPaperProperSpecialChain (S := S) A
+    (hab : a = b) (hu : Section4.IsRelativelyPaperSpecialChain (S := S) kind A u) :
+    Section4.IsRelativelyPaperSpecialChain (S := S) kind A
       (fun x => ((u x).1, (u x).2 ∘ Fin.cast hab.symm)) := by
   subst b
   exact .congr hu (fun _ _ => rfl)
 
 private theorem paper_regularizeSelected_chain {S : SortedSubstructure M₀} {k : ℕ}
+    {kind : Section4.SpecialKind}
     (p : Fin k → Fin (n + 1)) {A : Set Pt[n + 1, r]}
-    (hA : Section4.SpecialKind.Domain O .proper A)
+    (hA : Section4.SpecialKind.Domain O kind A)
     (hAdef : MixedPred (J := L) S (fun v t => (v, t) ∈ A)) :
-    Section4.IsRelativelyPaperProperSpecialChain (S := S) A
+    Section4.IsRelativelyPaperSpecialChain (S := S) kind A
       (Section4.regularizeSelected (S := S) p) := by
   induction k generalizing r with
   | zero =>
-    refine .congr (Section4.paper_proper_castArity (Nat.zero_add r).symm (.nil A)) ?_
+    refine .congr (Section4.paper_relative_castArity (Nat.zero_add r).symm (.nil A)) ?_
     exact fun x _ => Prod.ext rfl
       (Fin.append_left_nil (fun j : Fin 0 => rv O (x.1 (p j))) x.2 rfl).symm
   | succ k ih =>
@@ -364,14 +460,19 @@ private theorem paper_regularizeSelected_chain {S : SortedSubstructure M₀} {k 
     let f := Section4.regularizeSelected (S := S) q (r := r)
     let g := Section4.regularizeSelected (S := S) (fun _ : Fin 1 => p 0) (r := k + r)
     have hf := ih q hA hAdef
-    have hi := Section4.regularizeOne_relative (S := S) (p 0)
-      (Section4.regularizeSelected_domain (S := S) q hA)
-    have hg : Section4.IsRelativelyPaperProperSpecialChain (S := S) (f '' A) g :=
-      .step (p 0) (Section4.unary_direct_step hi (by omega))
-        (Section4.mixedPred_regularizeSelected_graph _ (Section4.mixedPred_image
-          (Section4.mixedPred_regularizeSelected_graph q hAdef)))
+    have hDom : kind.Domain O (f '' A) := by
+      cases kind with
+      | proper => exact Section4.regularizeSelected_domain (S := S) q hA
+      | pseudo => trivial
+    have hi := Section4.regularizeOne_relative (S := S) (p 0) hDom
+    have hg : Section4.IsRelativelyPaperSpecialChain (S := S) kind (f '' A) g := by
+      refine .step (p 0) ?_ (Section4.mixedPred_regularizeSelected_graph _
+        (Section4.mixedPred_image (Section4.mixedPred_regularizeSelected_graph q hAdef)))
+      cases kind with
+      | proper => exact Section4.unary_direct_step hi (by omega)
+      | pseudo => exact Section4.unary_direct_pseudo_step hi (by omega)
     have he : 1 + (k + r) = k + 1 + r := by omega
-    exact .congr (Section4.paper_proper_castArity he (.comp hf hg))
+    exact .congr (Section4.paper_relative_castArity he (.comp hf hg))
       (fun x _ => Prod.ext rfl (Section4.regularizeSelected_succ (S := S) p he x))
 
 private theorem paper_proper_direct_chain {S : SortedSubstructure M₀}
@@ -382,7 +483,8 @@ private theorem paper_proper_direct_chain {S : SortedSubstructure M₀}
     Section4.IsRelativelyPaperProperSpecialChain (S := S) A f := by
   induction hf with
   | id A _ => exact .nil A
-  | regularize _ hDom => exact Section4.paper_regularizeSelected_chain _root_.id hDom hA
+  | regularize _ hDom =>
+    exact Section4.paper_regularizeSelected_chain (kind := .proper) _root_.id hDom hA
   | centripetal _ T hT hd hDom =>
     exact .step T.coord
       (Section4.unary_direct_step (Section4.centripetal_relativelySpecial hT hd hA) (by omega))
@@ -546,34 +648,75 @@ theorem IsLiftedSpecialChain.rvArity {S : SortedSubstructure M₀}
   | nil => simp
   | cons _ _ _ _ _ _ _ _ ih => rw [Nat.mul_succ]; omega
 
-/-- **Definition 4.21.** Every relatively pseudo special chain on a nonempty source adds
-an even number of RV slots. -/
-theorem IsRelativelyPaperPseudoSpecialChain.rvArity_mod_two {S : SortedSubstructure M₀}
+/-- **Definition 4.21.** A relatively pseudo special chain on a nonempty source can only
+increase the number of RV coordinates. -/
+theorem IsRelativelyPaperPseudoSpecialChain.rvArity_mono {S : SortedSubstructure M₀}
     {A : Set Pt[n + 1, r]} {f : Pt[n + 1, r] → Pt[n + 1, r']}
     (h : Section4.IsRelativelyPaperPseudoSpecialChain (S := S) A f) (hA : A.Nonempty) :
-    r' % 2 = r % 2 := by
+    r ≤ r' := by
   induction h with
-  | nil => rfl
+  | nil => exact le_rfl
   | step i h _ =>
     obtain ⟨x, hx⟩ := hA
-    obtain ⟨l, _, hl⟩ := h.2 _ (mem_image_of_mem (fun y => i.removeNth y.1) hx)
-    have he := Section4.IsLiftedSpecialChain.rvArity hl
-    omega
-  | comp _ _ ihf ihg => exact (ihg (hA.image _)).trans (ihf hA)
+    obtain ⟨_, _, hl⟩ := h.2 _ (mem_image_of_mem (fun y => i.removeNth y.1) hx)
+    exact Section4.specialCovariantOfLength_arity_mono
+      (Section4.IsDescendingSpecialOfLength.toOfLength hl)
+  | comp _ _ ihf ihg => exact (ihf hA).trans (ihg (hA.image _))
   | congr _ _ ih => exact ih hA
 
-/-- **Definitions 4.8 and 4.21.** In two field coordinates a length-one pseudo special
-bijection on a nonempty source adds three RV slots, which excludes a relative pseudo chain
-with that output arity. -/
-theorem IsPaperSpecialCovariantOfLength.no_relativelyPaperPseudoSpecialChain_two
-    {S : SortedSubstructure M₀} {A : Set Pt[2, r]} {f : Pt[2, r] → Pt[2, r']}
-    (h : Section4.IsPaperSpecialCovariantOfLength S .pseudo 1 A f) (hA : A.Nonempty) :
-    ¬ Section4.IsRelativelyPaperPseudoSpecialChain (S := S) A f := by
-  obtain ⟨_, hl⟩ := h
-  have he := Section4.IsLiftedSpecialChain.rvArity hl
-  intro hc
-  have hp := Section4.IsRelativelyPaperPseudoSpecialChain.rvArity_mod_two hc hA
-  omega
+/-- **Definition 4.21.** For a unary source with one RV coordinate, the identity on its
+regularization can be recoded to drop that coordinate, even on a singleton. The resulting
+map has no descending pseudo special certificate because RV arity cannot decrease. -/
+theorem exists_unaryPseudo_recode_without_descending {S : SortedSubstructure M₀}
+    (z : Pt[1, 1]) :
+    let A : Set Pt[1, 1] := {z}
+    let f : Pt[1, 1] → Pt[1, 0] := fun x => (x.1, Fin.elim0)
+    (∃ (s : ℕ) (g : Pt[1, 2] → Pt[1, s])
+      (ρ : ((Fin 1 → RV0 O) × (Fin s → RV0 O)) → Fin 0 → RV0 O),
+      Section4.IsPaperSpecialCovariant S .pseudo (Section4.regularize O '' A) g ∧
+      ∀ x ∈ A, f x =
+        ((g (Section4.regularize O x)).1, ρ (polydiscRVMap O (g (Section4.regularize O x))))) ∧
+    ¬ ∃ ℓ J', Section4.IsDescendingSpecialOfLength S .pseudo (fun _ _ => True)
+      ℓ A (fun _ => Finset.univ) f J' := by
+  refine ⟨⟨2, _root_.id, fun _ => Fin.elim0, ⟨0, _, .nil _ _ trivial⟩, ?_⟩, ?_⟩
+  · exact fun _ _ => rfl
+  · rintro ⟨_, _, h⟩
+    exact Nat.not_succ_le_zero 0 (Section4.specialCovariantOfLength_arity_mono
+      (Section4.IsDescendingSpecialOfLength.toOfLength h))
+
+private theorem paper_pseudo_direct_chain {S : SortedSubstructure M₀}
+    {F : OrderedFieldTerms L} (hF : InterpretsOrderedFieldTerms (A := K) F) {ℓ : ℕ}
+    {A : Set Pt[n + 1, r]} {f : Pt[n + 1, r] → Pt[n + 1, r']}
+    (hf : Section4.IsSpecialCovariantOfLength S .pseudo ℓ A f)
+    (hA : MixedPred (J := L) S (fun v t => (v, t) ∈ A)) :
+    Section4.IsRelativelyPaperPseudoSpecialChain (S := S) A f := by
+  induction hf with
+  | id A _ => exact .nil A
+  | regularize _ hDom =>
+    exact Section4.paper_regularizeSelected_chain (kind := .pseudo) _root_.id hDom hA
+  | centripetal _ T hT hd hDom =>
+    exact .step T.coord
+      (Section4.unary_direct_pseudo_step (Section4.centripetal_relativelySpecial hT hd hA) le_rfl)
+      (Section4.IsSpecialCovariant.mixedPred_graph hF
+        (Section4.IsSpecialCovariant.centripetal _ T hT hd hDom) hA)
+  | comp hf _ ihf ihg =>
+    exact .comp (ihf hA) (ihg (Section4.mixedPred_image
+      (Section4.IsSpecialCovariant.mixedPred_graph hF ⟨_, hf⟩ hA)))
+  | congr _ he ih => exact .congr (ih hA) he
+
+/-- **Definition 4.21.** A pseudo special covariant bijection on a definable source of
+positive field arity factors exactly into definable relative pseudo special steps. -/
+theorem IsPaperSpecialCovariant.exists_relativelyPaperPseudoSpecialChain_exact
+    {S : SortedSubstructure M₀} {F : OrderedFieldTerms L}
+    (hF : InterpretsOrderedFieldTerms (A := K) F)
+    {A : Set Pt[n + 1, r]} {f : Pt[n + 1, r] → Pt[n + 1, r']}
+    (hf : Section4.IsPaperSpecialCovariant S .pseudo A f)
+    (hA : MixedPred (J := L) S (fun v t => (v, t) ∈ A)) :
+    Section4.IsRelativelyPaperPseudoSpecialChain (S := S) A f := by
+  obtain ⟨_, _, h⟩ := hf
+  exact Section4.paper_pseudo_direct_chain hF
+    (Section4.IsDescendingSpecialOfLength.toOfLength
+      (Section4.IsLiftedSpecialChain.toDescendingPseudo h)) hA
 
 end PseudoDecomposition
 
@@ -593,82 +736,16 @@ private theorem fiberMap_unary {S : SortedSubstructure M₀} (i : Fin 1) (a : Fi
   rw [h]
   exact Prod.ext (funext fun j => congrArg (f x).1 (Subsingleton.elim i j)) rfl
 
-private theorem liftedSpecial_mono_base {S B : SortedSubstructure M₀}
-    (hSB : ∀ s, S.carrier s ⊆ B.carrier s) {ℓ : ℕ} {A : Set Pt[1, r]}
-    {f : Pt[1, r] → Pt[1, r']} {J : Pt[1, r] → Finset (Fin 1)}
-    {J' : Pt[1, r'] → Finset (Fin 1)}
-    (h : Section4.IsLiftedSpecialChain S .pseudo ℓ A J f J') :
-    Section4.IsLiftedSpecialChain B .pseudo ℓ A J f J' := by
-  induction h with
-  | nil A J hA => exact .nil A J hA
-  | cons _ T hT hd hA hdesc J' hmask ih =>
-    exact .cons ih T hT
-      ⟨SortedDefinableOver.mono hd.locus hSB, SortedDefinableOver.mono hd.focus hSB,
-        SortedDefinableOver.mono hd.radiusOther hSB, SortedDefinableOver.mono hd.radiusFocus hSB,
-        hSB _ hd.center, hSB _ hd.liftPoint⟩ hA hdesc J' hmask
-
-private theorem liftedPseudo_toOfLength {S : SortedSubstructure M₀}
-    {ℓ : ℕ} {A : Set Pt[n + 1, r]} {f : Pt[n + 1, r] → Pt[n + 1, r']}
-    {J : Pt[n + 1, r] → Finset (Fin (n + 1))} {J' : Pt[n + 1, r'] → Finset (Fin (n + 1))}
-    (h : Section4.IsLiftedSpecialChain S .pseudo ℓ A J f J') :
-    Section4.IsSpecialCovariantOfLength S .pseudo ℓ A f := by
-  induction h with
-  | nil A _ hA => exact .id A hA
-  | cons _ T hT hd hA _ _ _ ih =>
-    simpa only [Nat.add_zero, Function.comp_assoc] using
-      Section4.IsSpecialCovariantOfLength.comp ih
-        (.comp (.centripetal _ T hT hd hA) (.regularize _ trivial))
-
-private theorem paperPseudo_unary_relative {S : SortedSubstructure M₀}
-    {A : Set Pt[1, r]} {f : Pt[1, r] → Pt[1, r']}
-    (hf : Section4.IsPaperSpecialCovariant S .pseudo A f) :
-    Section4.IsRelativelyPaperPseudoSpecialOn (S := S) 0 A f := by
-  obtain ⟨ℓ, J', hl⟩ := hf
-  refine ⟨fun _ _ j hj => (hj (Fin.fin_one_eq_zero j)).elim, fun a _ => ?_⟩
-  have he : (Fiber[r, (0 : Fin 1), A, a]) = A := by
-    ext z
-    change ((0 : Fin 1).insertNth (z.1 0) a, z.2) ∈ A ↔ z ∈ A
-    rw [Section4.insert_unary (S := S)]
-  rw [he, Section4.fiberMap_unary (S := S)]
-  exact ⟨ℓ, J', Section4.liftedSpecial_mono_base (Section4.mem_centerBase a) hl⟩
-
 /-- **Definition 4.21.** A pseudo special covariant bijection on a definable unary source
-factors into relative steps, each a lift followed by its regularization. -/
+factors into definable relative pseudo special steps. -/
 theorem IsPaperSpecialCovariant.exists_relativelyPaperPseudoSpecialChain_unary
     {S : SortedSubstructure M₀} {F : OrderedFieldTerms L}
     (hF : InterpretsOrderedFieldTerms (A := K) F)
     {A : Set Pt[1, r]} {f : Pt[1, r] → Pt[1, r']}
     (hf : Section4.IsPaperSpecialCovariant S .pseudo A f)
     (hA : MixedPred (J := L) S (fun v t => (v, t) ∈ A)) :
-    Section4.IsRelativelyPaperPseudoSpecialChain (S := S) A f := by
-  obtain ⟨ℓ, J', hl⟩ := hf
-  generalize (fun _ : Pt[1, r] => (Finset.univ : Finset (Fin 1))) = J at hl
-  induction hl with
-  | nil B _ _ => exact .nil B
-  | @cons m a b B _ g _ hg T hT hd hDom _ _ _ ih =>
-    classical
-    let Jnext (z : Pt[1, 1 + (b + 1)]) : Finset (Fin 1) :=
-      if z.2 (Fin.natAdd 1 (Fin.last b)) = rv O 2 then ∅ else Finset.univ
-    have hpair : Section4.IsLiftedSpecialChain S .pseudo 1 (g '' B) (fun _ => Finset.univ)
-        (Section4.regularize O ∘ Section4.Centripetal.lift T) Jnext := by
-      refine .cons (.nil _ _ hDom) T (by simpa only [image_id] using hT) hd
-        (by simpa only [image_id] using hDom)
-        (by simpa only [image_id] using Section4.centripetal_descends_all_live (S := S) T (g '' B))
-        Jnext (fun x _ => ?_)
-      simp only [Jnext, Section4.regularize, Fin.append_right, Section4.Centripetal.lift,
-        Fin.snoc_last]
-      by_cases hc : T.Collapsed x
-      · simp [hc, Fin.fin_one_eq_zero T.coord]
-      · simp only [hc, ite_false, Ne.symm (Section4.rv_two_ne_rv_one O)]
-    have hB := Section4.mixedPred_image (Section4.IsSpecialCovariant.mixedPred_graph hF
-      ⟨m, Section4.liftedPseudo_toOfLength hg⟩ hA)
-    have hs : Section4.IsRelativelyPaperPseudoSpecialChain (S := S) (g '' B)
-        (Section4.regularize O ∘ Section4.Centripetal.lift T) :=
-      .step 0 (Section4.paperPseudo_unary_relative ⟨1, Jnext, hpair⟩)
-        (Section4.IsSpecialCovariant.mixedPred_graph hF
-          ⟨1, Section4.liftedPseudo_toOfLength hpair⟩ hB)
-    simpa only [Section4.IsRelativelyPaperPseudoSpecialChain, Function.comp_assoc] using
-      Section4.IsRelativelyPaperSpecialChain.comp (ih hA) hs
+    Section4.IsRelativelyPaperPseudoSpecialChain (S := S) A f :=
+  Section4.IsPaperSpecialCovariant.exists_relativelyPaperPseudoSpecialChain_exact hF hf hA
 
 private theorem partitionPreparation_unary_step {S : SortedSubstructure M₀}
     {N : ℕ} {A : Set Pt[1, r]} (D : Section4.ProperPreparationPartition (S := S) A N) :
@@ -708,48 +785,6 @@ theorem IsPaperProperSpecialCovariant.exists_relativelyPaperProperSpecialChain_u
 end Unary
 
 section Examples
-
-/-- **Definitions 4.8 and 4.21.** An empty centripetal locus on a regularized two-coordinate
-source gives a definable pseudo special bijection whose RV arity excludes a relative chain. -/
-theorem exists_pseudoSpecial_two_no_relativeChain {S : SortedSubstructure M₀}
-    (hzero : (0 : K) ∈ S.carrier .vf) :
-    ∃ (A : Set Pt[2, 1]) (f : Pt[2, 1] → Pt[2, 4]),
-      MixedPred (J := L) S (fun v t => (v, t) ∈ A) ∧
-      Section4.IsPaperSpecialCovariant S .pseudo A f ∧
-      ¬ Section4.IsRelativelyPaperPseudoSpecialChain (S := S) A f := by
-  let A : Set Pt[2, 1] := {x | x.2 0 = rv O (x.1 0)}
-  let T : Centripetal O 1 1 :=
-    ⟨0, 0, ∅, fun _ => 0, fun _ => 0, fun _ => 0, 0, rv O 0, 0⟩
-  have hT : Section4.Centripetal.Valid T .pseudo A := {
-    regular := fun _ hx => hx
-    locus_subset := empty_subset _
-    focus_update := fun _ _ => rfl
-    focus_rv := fun _ _ h => h.elim
-    invariant := fun _ h => h.elim
-    covariant := fun _ h => h.elim
-    aperture_le := zero_le
-    aperture_radius := fun _ h => h.elim
-    center_value := by simp [T]
-    liftPoint_rv := rfl
-    kind_spec := ⟨rfl, fun _ h => h.elim⟩ }
-  have hd : CentripetalDefinable S T := {
-    locus := Section4.mixedPred_true.not.congr (fun _ _ => by simp [T])
-    focus := SortedDefinableOver.coordinate_eq_parameter (M := M₀) (A := S.carrier)
-      (Var := VRVars (Fin 2 ⊕ Unit) (Fin 1)) .vf (.inr ()) ⟨0, hzero⟩
-    radiusOther := Section4.mixedPred_true.not.congr (fun _ _ => by simp [T])
-    radiusFocus := Section4.mixedPred_true.not.congr (fun _ _ => by simp [T])
-    center := by simpa only [T, canonicalStructure_rvMap] using S.rvMap_mem hzero
-    liftPoint := hzero }
-  have hN : Section4.IsLiftedSpecialChain S .pseudo 0 A
-      (fun _ => Finset.univ) _root_.id (fun _ => Finset.univ) := .nil A _ trivial
-  have hl : Section4.IsPaperSpecialCovariantOfLength S .pseudo 1 A
-      (Section4.regularize O ∘ Section4.Centripetal.lift T) :=
-    ⟨fun _ => Finset.univ, .cons hN T (by simpa only [image_id] using hT) hd trivial
-      ⟨fun _ _ _ => Finset.mem_univ _, fun _ _ _ _ h => h.elim⟩ _
-      (fun y _ => by simp [Section4.Centripetal.Collapsed, Section4.Centripetal.InLocus, T])⟩
-  exact ⟨A, _, Section4.mixedPred_rv_eq 0 0, ⟨1, hl⟩,
-    Section4.IsPaperSpecialCovariantOfLength.no_relativelyPaperPseudoSpecialChain_two hl
-      ⟨((fun _ => 0), fun _ => rv O 0), rfl⟩⟩
 
 /-- **Remark 4.9 and Definition 4.21.** Preparing the zero-centered bidisc is a definable
 proper special bijection that moves both zero field coordinates with only three new RV slots. -/
