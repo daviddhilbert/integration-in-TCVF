@@ -11,6 +11,7 @@ public import TCVFSection4.FormGraph
 public import TCVFSection4.LiftCompletion
 public import TCVFSection4.MeasuredLift
 public import TCVFSection4.PaperForms
+public import TCVFSection4.PaperProperObjects
 public import TCVFSection4.PrescribedDerivative
 public import TCVFSection4.ValuativeComposition
 import all TCVFSection4.DiamondHomCovariance
@@ -23,6 +24,7 @@ import all Section4.Objects
 
 * Definition 4.1 is encoded by `SameClass`, `IsCovariant`, `IsInvariant`, `isInvariant_iff`,
   `fiberDom`, `fiberMap`, and `fiberRan`.
+* Terminology 4.2 is encoded by `IsProperCovariantOver` and `IsProperInvariantOver`.
 * Convention 4.7 is encoded by `regularize`, `regularize_injective`, and
   `IsProperInvariant.regularize`.
 * Terminology 4.14 names finite-disc modification (FMT), used in `CenterReplacement` and
@@ -32,7 +34,7 @@ import all Section4.Objects
 * Definition 4.26 is encoded by `DiamondStep`, `GammaDiamondStep`, `DiamondHom`, and
   `GammaDiamondHom`, with proper invariant objects in the two diamond presentations.
 
-Items 4.2, 4.8, 4.12, 4.13, 4.18, 4.21, 4.22, 4.24, and 4.31 are stated elsewhere later.
+Items 4.8, 4.12, 4.13, 4.18, 4.21, 4.22, 4.24, and 4.31 are stated elsewhere later.
 -/
 
 public section
@@ -101,121 +103,6 @@ private theorem scalar_covariance_congr {n m n' m' : ℕ}
   rw [← hm _ _ ha, ← hm _ _ hb]
   exact hcov a ha b hb hab
 
-/-- For maps agreeing on their domain, the tuple radii satisfy the same conditions. -/
-private theorem tuple_covariance_congr {n m n' m' : ℕ}
-    {A : Set Pts[n, m]} {f g : Pts[n, m] → Pts[n', m']}
-    (he : EqOn f g A) (hf : IsProperCovariantTuple (L := L) O P A f) :
-    IsProperCovariantTuple (L := L) O P A g := by
-  have hd s t := (IntegrationTCVF.Section4.diamond_fiber_eqOn he s t).1
-  have hm s t := (IntegrationTCVF.Section4.diamond_fiber_eqOn he s t).2.1
-  have hr s t := (IntegrationTCVF.Section4.diamond_fiber_eqOn he s t).2.2
-  have hi : fiberIndex A f = fiberIndex A g := by ext u; simp only [fiberIndex, hd]
-  obtain ⟨α, β, hα, hβ, h⟩ := hf.radii
-  refine ⟨hf.bounded_dom, he.image_eq ▸ hf.bounded_ran, hf.doublyBounded_dom,
-    he.image_eq ▸ hf.doublyBounded_ran, α, β, fun i => hi ▸ hα i, fun j => hi ▸ hβ j,
-    fun u hu => ?_⟩
-  obtain ⟨hαu, hβu, hcov, hD, hR⟩ := h u (hi.symm ▸ hu)
-  rw [hd] at hcov hD
-  rw [hr] at hR
-  refine ⟨hαu, hβu, ?_, hD, hR⟩
-  intro a ha b hb hab
-  rw [← hm _ _ ha, ← hm _ _ hb]
-  exact hcov a ha b hb hab
-
-/-- A finite family of positive radii has a common positive lower bound. -/
-private theorem finite_radius_bound {I : Type} [Fintype I] (d : I → O.ValueGroup)
-    (hd : ∀ i, 0 < d i) : ∃ δ > 0, ∀ i, δ ≤ d i := by
-  classical
-  let e : Option I → O.ValueGroup := fun i => i.elim 1 d
-  have hn : (Finset.univ : Finset (Option I)).Nonempty := ⟨none, Finset.mem_univ _⟩
-  refine ⟨Finset.univ.inf' hn e, ?_, fun i => Finset.inf'_le _ (Finset.mem_univ (some i))⟩
-  apply Finset.inf'_induction hn e (p := fun x : O.ValueGroup => 0 < x)
-  · intro a ha b hb
-    exact lt_min ha hb
-  · rintro (_ | i) _
-    · exact zero_lt_one
-    · exact hd i
-
-/-- The projections to source and image of tuple covariance have uniform invariance radii. -/
-private theorem tuple_covariance_endpoints
-    (I : CovarianceInputs (L := L) O P F) {n m n' m' : ℕ}
-    {A : Set Pts[n, m]} {f : Pts[n, m] → Pts[n', m']}
-    (h : IsProperCovariantTuple (L := L) O P A f) :
-    IsProperInvariant O A ∧ IsProperInvariant O (f '' A) := by
-  classical
-  obtain ⟨α, β, hα, hβ, hr⟩ := h.radii
-  have hU := IntegrationTCVF.Section4.isDoublyBoundedRV_fiberIndex
-    h.doublyBounded_dom h.doublyBounded_ran
-  have bound {k : ℕ} (r : (Fin (m + m') → RV0 O) → Fin k → O.ValueGroup)
-      (hdef : ∀ j, ValueGraphDefinable (L := L) O P (fiberIndex A f) (fun u => r u j))
-      (hnz : ∀ u ∈ fiberIndex A f, ∀ j, r u j ≠ 0) :
-      ∃ δ > 0, ∀ u ∈ fiberIndex A f, ∀ j, δ ≤ r u j := by
-    have hb (j : Fin k) : ∃ d > 0, ∀ u ∈ fiberIndex A f, d ≤ r u j := by
-      obtain ⟨d, hd, hbound⟩ := I.value_bound _ _ hU (fun u hu => hnz u hu j) (hdef j)
-      exact ⟨d, zero_lt_iff.mpr hd, fun u hu => (hbound _ ⟨u, hu, rfl⟩ ()).1⟩
-    choose d hd hbound using hb
-    obtain ⟨δ, hδ, hδd⟩ := finite_radius_bound d hd
-    exact ⟨δ, hδ, fun u hu j => (hδd j).trans (hbound j u hu)⟩
-  obtain ⟨a, ha, hab⟩ := bound α hα (fun u hu => (hr u hu).1)
-  obtain ⟨b, hb, hbb⟩ := bound β hβ (fun u hu => (hr u hu).2.1)
-  have fibers {s : Fin m → RV0 O} {t : Fin m' → RV0 O} {x : Fin n → K}
-      (hx : x ∈ fiberDom A f s t) :
-      IsInvariant O (fun _ => a) (fiberDom A f s t) ∧
-        IsInvariant O (fun _ => b) (fiberRan A f s t) := by
-    have hu : Fin.append s t ∈ fiberIndex A f := by simpa [fiberIndex] using ⟨x, hx⟩
-    obtain ⟨_, _, _, hD, hR⟩ := hr _ hu
-    rw [leftPart_append, rightPart_append] at hD hR
-    exact ⟨IntegrationTCVF.Section4.IsInvariant.mono hD (hab _ hu),
-      IntegrationTCVF.Section4.IsInvariant.mono hR (hbb _ hu)⟩
-  refine ⟨⟨h.bounded_dom, h.doublyBounded_dom, a, ha.ne', fun s => ?_⟩,
-    ⟨h.bounded_ran, h.doublyBounded_ran, b, hb.ne', fun t => ?_⟩⟩
-  · apply (IntegrationTCVF.Section4.isInvariant_const_iff ha.ne').mpr
-    intro x hx y hy
-    have hxD : x ∈ fiberDom A f s (f (x, s)).2 := ⟨hx, rfl⟩
-    exact ((IntegrationTCVF.Section4.isInvariant_const_iff ha.ne').mp (fibers hxD).1
-      x hxD hy).1
-  · apply (IntegrationTCVF.Section4.isInvariant_const_iff hb.ne').mpr
-    rintro y ⟨⟨x, s⟩, hx, hxy⟩ z hz
-    have hxD : x ∈ fiberDom A f s t := ⟨hx, congrArg Prod.snd hxy⟩
-    have hyR : y ∈ fiberRan A f s t := ⟨x, hxD, congrArg Prod.fst hxy⟩
-    obtain ⟨w, hw, hwz⟩ :=
-      (IntegrationTCVF.Section4.isInvariant_const_iff hb.ne').mp (fibers hxD).2 y hyR hz
-    exact ⟨(w, s), hw.1, Prod.ext hwz hw.2⟩
-
-/-- The continuous tuple-to-scalar comparison applies to a definable graph on its domain. -/
-private theorem scalar_covariance_of_tuple {S : SortedSubstructure M₀}
-    (I : CovarianceInputs (L := L) O P F) {n m n' m' : ℕ}
-    {A : Set Pts[n, m]} {f : Pts[n, m] → Pts[n', m']}
-    (hf : MixedPred (J := L) S (GraphOn A f))
-    (hc : letI := Preorder.topology K
-      ∀ s t, ContinuousOn (fiberMap f s) (fiberDom A f s t))
-    (ht : IsProperCovariantTuple (L := L) O P A f) :
-    IsProperCovariant (L := L) O P A f := by
-  letI := Preorder.topology K
-  obtain ⟨g, he, hg⟩ := totalize_graph I.section2.terms hf
-  have hAt := IntegrationTCVF.Section4.MixedPred.toTop
-    (IntegrationTCVF.Section4.mixedPred_graph_domain hf)
-  have hgt := IntegrationTCVF.Section4.MixedPred.toTop hg
-  have ht' := tuple_covariance_congr he.symm ht
-  obtain ⟨hAi, hBi⟩ := tuple_covariance_endpoints I ht'
-  have hc' s t : ContinuousOn (fiberMap g s) (fiberDom A g s t) := by
-    obtain ⟨hd, hm, _⟩ := IntegrationTCVF.Section4.diamond_fiber_eqOn he s t
-    exact hd.symm ▸ (hc s t).congr hm
-  exact scalar_covariance_congr he
-    ((IntegrationTCVF.Section4.isProperCovariant_iff_tuple I hAt hgt hAi hBi hc').mpr ht')
-
-/-- The form graph on its domain, expressed as a mixed map with zero field output arity. -/
-private theorem form_value_graph {S : SortedSubstructure M₀} {n m : ℕ}
-    {A : Set Pts[n, m]} {ω : Pts[n, m] → RV0 O}
-    (hω : MixedPred (J := L) S (I := Fin n) (R := Fin m ⊕ Fin 1)
-      (fun v t => (v, t ∘ Sum.inl) ∈ A ∧ t (Sum.inr 0) = ω (v, t ∘ Sum.inl))) :
-    MixedPred (J := L) S (GraphOn A (formValue ω)) := by
-  refine (hω.comap Sum.inl id).congr fun v t => ?_
-  exact and_congr_right fun _ =>
-    ⟨fun he => Prod.ext (Subsingleton.elim _ _) (funext fun j => by
-      rw [Fin.fin_one_eq_zero j]
-      exact he.symm), fun he => (congrFun (congrArg Prod.snd he) 0).symm⟩
-
 /-- The graph embedding and its inverse are definable on their respective domains. -/
 private theorem form_graph_definable {S : SortedSubstructure M₀} {n m : ℕ}
     {A : Set Pts[n, m]} {ω : Pts[n, m] → RV0 O}
@@ -273,17 +160,75 @@ local notation "𝒫" => M.d.rvPowers.pow
 local notation "M₀" => canonicalStructure (L := L) 𝒪 M.d.convex 𝒫
 local notation "Pts[" n ", " r "]" => (Fin n → K) × (Fin r → RV0 𝒪)
 
-set_option quotPrecheck false in
-local notation "BaseRadii[" S ", " A ", " f "]" =>
-  (∃ a ∈ SortedSubstructure.carrier S TCsort.vf, ∃ b ∈ SortedSubstructure.carrier S TCsort.vf,
-    a ≠ 0 ∧ b ≠ 0 ∧ ∀ s t,
-    IsInvariant 𝒪 (fun _ => (𝒪).valuation a) (fiberDom A f s t) ∧
-    IsInvariant 𝒪 (fun _ => (𝒪).valuation b) (fiberRan A f s t) ∧
-    IsCovariant 𝒪 (fun _ => (𝒪).valuation a) (fun _ => (𝒪).valuation b)
-      (fiberDom A f s t) (fiberMap f s))
+/-- Terminology 4.2. A proper covariant map has one base-definable source radius that
+makes both sides of every field fiber invariant. Covariance uses the target radius tuple. -/
+theorem terminology_4_2_uniform :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+    ∀ {n m n' m' : ℕ} {A : Set Pts[n, m]} {f : Pts[n, m] → Pts[n', m']},
+      IsProperCovariantOver S A f →
+      ∃ γ : (𝒪).ValueGroup, γ ≠ 0 ∧ ValueDefinableOver S γ ∧
+        ∀ w ∈ fiberIndex A f, ∃ (α : Fin n → (𝒪).ValueGroup)
+            (β : Fin n' → (𝒪).ValueGroup),
+          (∀ i, ValueDefinableOver (rvTupleBase S w) (α i)) ∧
+          (∀ j, ValueDefinableOver (rvTupleBase S w) (β j)) ∧ FiberRadii A f w α β ∧
+          IsCovariant 𝒪 (fun _ => γ) β
+            (fiberDom A f (leftPart w) (rightPart w)) (fiberMap f (leftPart w)) ∧
+          IsInvariant 𝒪 (fun _ => γ) (fiberDom A f (leftPart w) (rightPart w)) ∧
+          IsInvariant 𝒪 (fun _ => γ) (fiberRan A f (leftPart w) (rightPart w)) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  intro S hS n m n' m' A f h
+  exact IntegrationTCVF.Section4.IsProperCovariantOver.exists_uniform
+    M.covarianceInputs (M.baseVFPoints hS) h
+
+/-- Terminology 4.2. Closed source fibers and nonzero output RV-coordinates imply that
+the output RV-projection is doubly bounded under the other proper covariance conditions. -/
+theorem terminology_4_2_closed :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+    ∀ {n m n' m' : ℕ} {A : Set Pts[n, m]} {f : Pts[n, m] → Pts[n', m']},
+      MixedPred (J := L) S (GraphOn A f) →
+      IsBoundedVF 𝒪 (Prod.fst '' A) → IsBoundedVF 𝒪 (Prod.fst '' (f '' A)) →
+      IsDoublyBoundedRV 𝒪 (Prod.snd '' A) →
+      (∀ u ∈ fiberIndex A f, ∃ α β,
+        (∀ i, ValueDefinableOver (rvTupleBase S u) (α i)) ∧
+        (∀ j, ValueDefinableOver (rvTupleBase S u) (β j)) ∧ FiberRadii A f u α β) →
+      (∀ t, IsClosed (vfFiber A t)) → (∀ x ∈ A, ∀ j, (f x).2 j ≠ 0) →
+      IsDoublyBoundedRV 𝒪 (Prod.snd '' (f '' A)) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS n m n' m' A f hf hbA hbB hdbA hr hclosed hnz
+  exact IntegrationTCVF.Section4.doublyBounded_ran_of_isClosed_over
+    M.covarianceInputs (M.baseVFPoints hS) hf hbA hbB hdbA hr hclosed hnz
+
+/-- Terminology 4.2. A proper invariant set has a common threshold below which every
+positive radius gives invariance of all field fibers. -/
+theorem terminology_4_2_invariant :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+    ∀ {n m : ℕ} {A : Set Pts[n, m]}, IsProperInvariantOver S A →
+      ∃ δ : (𝒪).ValueGroup, δ ≠ 0 ∧ ∀ γ, 0 < γ → γ ≤ δ →
+        ∀ t, IsInvariant 𝒪 (fun _ : Fin n => γ) (vfFiber A t) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  intro S hS n m A h
+  exact IntegrationTCVF.Section4.IsProperInvariantOver.invariant_of_le
+    M.covarianceInputs (M.baseVFPoints hS) h
 
 /-- Lemma 4.3. With the stated bounds, clopen field fibers are equivalent to proper invariance
-with a radius represented in the base. -/
+over the base. -/
 theorem lemma_4_3 :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
@@ -292,25 +237,16 @@ theorem lemma_4_3 :
     ∀ {S : SortedSubstructure M₀}, IsStandingBase S → ∀ {n m : ℕ} {A : Set Pts[n, m]},
       MixedPred (J := L) S (fun v t => (v, t) ∈ A) →
       IsBoundedVF 𝒪 (Prod.fst '' A) → IsDoublyBoundedRV 𝒪 (Prod.snd '' A) →
-      ((∃ c ∈ S.carrier .vf, c ≠ 0 ∧
-        ∀ t, IsInvariant 𝒪 (fun _ : Fin n => (𝒪).valuation c) (vfFiber A t)) ↔
-        ∀ t, IsClopen (vfFiber A t)) := by
+      (IsProperInvariantOver S A ↔ ∀ t, IsClopen (vfFiber A t)) := by
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
   intro S hS n m A hA hb hdb
-  have h := IntegrationTCVF.Section4.isProperInvariant_iff_isClopen M.covarianceInputs
-    (IntegrationTCVF.Section4.MixedPred.toTop hA) hb hdb
-  refine ⟨?_, ?_⟩
-  · rintro ⟨c, _, hc, hinv⟩
-    exact h.mp ⟨hb, hdb, (𝒪).valuation c, (map_ne_zero _).mpr hc, hinv⟩
-  · intro hcl
-    obtain ⟨γ, hγ, hinv⟩ := (h.mpr hcl).radius
-    obtain ⟨c, hc⟩ := (𝒪).valuation_surjective γ
-    exact IntegrationTCVF.Section4.exists_base_point_ne_zero (M.baseVFPoints hS)
-      M.d.orderedTerms (IntegrationTCVF.Section4.mixedPred_isInvariant_radius M.d.orderedTerms hA)
-      ⟨c, (map_ne_zero _).mp (hc.symm ▸ hγ), hc.symm ▸ hinv⟩
+  exact ((IntegrationTCVF.Section4.isProperInvariantOver_iff M.covarianceInputs
+    (M.baseVFPoints hS)).trans (and_iff_right hA)).trans
+      (IntegrationTCVF.Section4.isProperInvariant_iff_isClopen M.covarianceInputs
+        (IntegrationTCVF.Section4.MixedPred.toTop hA) hb hdb)
 
 /-- Lemma 4.4. Proper invariance is preserved by intersection, difference, and complement
 inside the RV-hull. -/
@@ -321,211 +257,23 @@ theorem lemma_4_4 :
     ∀ {S : SortedSubstructure M₀}, IsStandingBase S → ∀ {n m : ℕ} {A B : Set Pts[n, m]},
       MixedPred (J := L) S (fun v t => (v, t) ∈ A) →
       MixedPred (J := L) S (fun v t => (v, t) ∈ B) →
-      IsProperInvariant 𝒪 A → IsProperInvariant 𝒪 B →
-      IsProperInvariant 𝒪 (A ∩ B) ∧ IsProperInvariant 𝒪 (rvHull 𝒪 A \ A) ∧
-        IsProperInvariant 𝒪 (B \ A) := by
+      IsProperInvariantOver S A → IsProperInvariantOver S B →
+      IsProperInvariantOver S (A ∩ B) ∧ IsProperInvariantOver S (rvHull 𝒪 A \ A) ∧
+        IsProperInvariantOver S (B \ A) := by
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
-  intro S _ n m A B _ _ hA hB
-  exact ⟨IntegrationTCVF.Section4.IsProperInvariant.inter hA hB,
-      IntegrationTCVF.Section4.IsProperInvariant.rvHull_diff hA,
-      IntegrationTCVF.Section4.IsProperInvariant.diff hA hB⟩
+  intro S hS n m A B hAd hBd hA hB
+  have hiff {C : Set Pts[n, m]} :=
+    IntegrationTCVF.Section4.isProperInvariantOver_iff (A := C)
+      M.covarianceInputs (M.baseVFPoints hS)
+  have ha := (hiff.mp hA).2
+  have hb := (hiff.mp hB).2
+  exact ⟨hiff.mpr ⟨hAd.and hBd, IntegrationTCVF.Section4.IsProperInvariant.inter ha hb⟩,
+    hiff.mpr ⟨(IntegrationTCVF.Section4.mixedPred_rvHull hAd).and hAd.not,
+      IntegrationTCVF.Section4.IsProperInvariant.rvHull_diff ha⟩,
+    hiff.mpr ⟨hBd.and hAd.not, IntegrationTCVF.Section4.IsProperInvariant.diff ha hb⟩⟩
 
-
-/-- A continuous proper covariant map with definable graph admits common source and target
-radii represented in the base. -/
-private theorem base_covariance_radii :
-    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
-    letI := M.d.languageStructure; letI := M.d.residueStructure
-    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
-    letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
-    ∀ {n m n' m' : ℕ} {A : Set Pts[n, m]} {f : Pts[n, m] → Pts[n', m']},
-      MixedPred (J := L) S (GraphOn A f) →
-      (∀ s t, ContinuousOn (fiberMap f s) (fiberDom A f s t)) →
-      IsProperCovariant (L := L) 𝒪 𝒫 A f →
-      BaseRadii[S, A, f] := by
-  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
-  letI := M.d.languageStructure; letI := M.d.residueStructure
-  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
-  letI := Preorder.topology K
-  letI : OrderTopology K := ⟨rfl⟩
-  intro S hS n m n' m' A f hf hc h
-  have I := M.covarianceInputs
-  have hF := M.d.orderedTerms
-  have hcl := IntegrationTCVF.Section4.diamond_fibers_clopen I h
-  have hidx := IntegrationTCVF.Section4.isDoublyBoundedRV_fiberIndex
-    h.doublyBounded_dom h.doublyBounded_ran
-  let R : Set Pts[n', m + m'] :=
-    {x | x.1 ∈ fiberRan A f (leftPart x.2) (rightPart x.2)}
-  let join : Fin m ⊕ Fin m' → Fin (m + m') := Sum.elim (Fin.castAdd m') (Fin.natAdd m)
-  have hR : MixedPred (J := L) S (fun v t => (v, t) ∈ R) := by
-    have hh := (hf.comap (Sum.elim Sum.inr Sum.inl) join).exists_vf (I := Fin n') (Y := Fin n)
-    refine hh.congr fun v t => ?_
-    change (∃ a, (a, leftPart t) ∈ A ∧ f (a, leftPart t) = (v, rightPart t)) ↔ _
-    exact ⟨fun ⟨a, ha, e⟩ => ⟨a, ⟨ha, congrArg Prod.snd e⟩, congrArg Prod.fst e⟩,
-      fun ⟨a, ha, e⟩ => ⟨a, ha.1, Prod.ext e ha.2⟩⟩
-  have hRbd : IsBoundedVF 𝒪 (Prod.fst '' R) := by
-    obtain ⟨d, hd, hb⟩ := (isBoundedVF_iff _).mp h.bounded_ran
-    refine (isBoundedVF_iff _).mpr ⟨d, hd, ?_⟩
-    rintro v ⟨⟨w, t⟩, hw, e⟩ j
-    change w = v at e
-    obtain ⟨a, ha, hae⟩ := hw
-    change fiberMap f (leftPart t) a = w at hae
-    rw [← e, ← hae]
-    exact hb _ ⟨_, ⟨_, ha.1, rfl⟩, rfl⟩ j
-  have hRdb : IsDoublyBoundedRV 𝒪 (Prod.snd '' R) := by
-    obtain ⟨d, hd, hb⟩ := (isDoublyBoundedRV_iff _).mp hidx
-    refine (isDoublyBoundedRV_iff _).mpr ⟨d, hd, ?_⟩
-    rintro t ⟨⟨w, z⟩, ⟨a, ha, _⟩, e⟩ j
-    change z = t at e
-    subst t
-    exact hb z ⟨a, ha⟩ j
-  obtain ⟨b, hbS, hb, hbR⟩ :=
-    (lemma_4_3 M hS hR hRbd hRdb).mpr (fun u => (hcl (leftPart u) (rightPart u)).2)
-  let take (v : Fin (n + n) → K) := v ∘ Fin.castAdd n
-  let drop (v : Fin (n + n) → K) := v ∘ Fin.natAdd n
-  let C : Set Pts[n + n, m + m'] := {x |
-    take x.1 ∈ fiberDom A f (leftPart x.2) (rightPart x.2) ∧
-    drop x.1 ∈ fiberDom A f (leftPart x.2) (rightPart x.2) ∧
-      ∀ j, (𝒪).valuation ((fiberMap f (leftPart x.2) (take x.1)) j -
-        (fiberMap f (leftPart x.2) (drop x.1)) j) < (𝒪).valuation b}
-  have hC : MixedPred (J := L) S (fun v t => (v, t) ∈ C) := by
-    let Y := Fin n' ⊕ (Fin n' ⊕ Unit)
-    let U := Fin (n + n) ⊕ Y
-    let i : Fin n' → U := Sum.inr ∘ Sum.inl
-    let j : Fin n' → U := Sum.inr ∘ Sum.inr ∘ Sum.inl
-    let p : U := Sum.inr (Sum.inr (Sum.inr ()))
-    have hp : MixedPred (J := L) S (I := U) (R := Fin (m + m'))
-        (fun v _ => v p = b) :=
-      SortedDefinableOver.coordinate_eq_parameter (M := M₀) (A := S.carrier)
-        (Var := VRVars U (Fin (m + m'))) .vf p ⟨b, hbS⟩
-    have hv := MixedPred.iInter fun l : Fin n' =>
-      IntegrationTCVF.Section4.mixedPredS_val_sub_lt_val hF (S := S)
-        (R := Fin (m + m')) (i l) (j l) p
-    have hx := hf.comap (Sum.elim (Sum.inl ∘ Fin.castAdd n) i) join
-    have hy := hf.comap (Sum.elim (Sum.inl ∘ Fin.natAdd n) j) join
-    refine ((hx.and (hy.and (hp.and hv))).exists_vf (I := Fin (n + n)) (Y := Y)).congr
-      fun v t => ?_
-    constructor
-    · rintro ⟨w, ⟨hx, ex⟩, ⟨hy, ey⟩, ep, hv⟩
-      change f (take v, leftPart t) = (w ∘ Sum.inl, rightPart t) at ex
-      change f (drop v, leftPart t) = (w ∘ Sum.inr ∘ Sum.inl, rightPart t) at ey
-      refine ⟨⟨hx, congrArg Prod.snd ex⟩, ⟨hy, congrArg Prod.snd ey⟩, fun l => ?_⟩
-      change w (Sum.inr (Sum.inr ())) = b at ep
-      have he := hv l
-      change (𝒪).valuation (w (Sum.inl l) - w (Sum.inr (Sum.inl l))) <
-        (𝒪).valuation (w (Sum.inr (Sum.inr ()))) at he
-      simpa only [fiberMap, congrArg Prod.fst ex, congrArg Prod.fst ey, ep, Function.comp_apply]
-        using he
-    · rintro ⟨hx, hy, hv⟩
-      exact ⟨Sum.elim (fiberMap f (leftPart t) (take v))
-        (Sum.elim (fiberMap f (leftPart t) (drop v)) (fun _ => b)),
-        ⟨hx.1, Prod.ext rfl hx.2⟩, ⟨hy.1, Prod.ext rfl hy.2⟩, rfl, hv⟩
-  have hCbd : IsBoundedVF 𝒪 (Prod.fst '' C) := by
-    obtain ⟨d, hd, hb⟩ := (isBoundedVF_iff _).mp h.bounded_dom
-    refine (isBoundedVF_iff _).mpr ⟨d, hd, ?_⟩
-    rintro v ⟨⟨w, t⟩, ⟨hx, hy, _⟩, e⟩
-    change w = v at e
-    subst v
-    exact Fin.addCases (fun j => hb _ ⟨_, hx.1, rfl⟩ j) (fun j => hb _ ⟨_, hy.1, rfl⟩ j)
-  have hCdb : IsDoublyBoundedRV 𝒪 (Prod.snd '' C) := by
-    obtain ⟨d, hd, hb⟩ := (isDoublyBoundedRV_iff _).mp hidx
-    refine (isDoublyBoundedRV_iff _).mpr ⟨d, hd, ?_⟩
-    rintro t ⟨⟨w, z⟩, ⟨hx, _, _⟩, e⟩ j
-    change z = t at e
-    subst t
-    exact hb z ⟨_, hx⟩ j
-  have hβ := (map_ne_zero (𝒪).valuation).mpr hb
-  have hCcl t : IsClopen (vfFiber C t) := by
-    let D := fiberDom A f (leftPart t) (rightPart t)
-    let W : Set (Fin (n + n) → K) := take ⁻¹' D ∩ drop ⁻¹' D
-    let g : (Fin (n + n) → K) → Fin n' → K := fun v =>
-      fiberMap f (leftPart t) (take v) - fiberMap f (leftPart t) (drop v)
-    have hl : Continuous take :=
-      continuous_pi fun i => continuous_apply (Fin.castAdd n i)
-    have hr : Continuous drop :=
-      continuous_pi fun i => continuous_apply (Fin.natAdd n i)
-    have hD := (hcl (leftPart t) (rightPart t)).1
-    have hW : IsClopen W := (hD.preimage hl).inter (hD.preimage hr)
-    have hg : ContinuousOn g W :=
-      ((hc _ _).comp hl.continuousOn (fun _ hx => hx.1)).sub
-        ((hc _ _).comp hr.continuousOn (fun _ hx => hx.2))
-    obtain ⟨c, hc0, hcv⟩ := I.section2.nontrivial
-    have hP : IsClopen (openPolydisc 𝒪 (0 : Fin n' → K) ((𝒪).valuation b)) := by
-      refine ⟨?_, IntegrationTCVF.Section4.isOpen_openPolydisc hc0 hcv _ hβ⟩
-      rw [openPolydisc_eq_pi]
-      exact isClosed_set_pi fun j _ => isClosed_openDisc M.d.convex hc0 hcv _ hβ
-    have he : vfFiber C t = W ∩ g ⁻¹' openPolydisc 𝒪 0 ((𝒪).valuation b) := by
-      ext v
-      simp only [vfFiber, C, W, D, mem_ofPred_eq, mem_inter_iff, mem_preimage, mem_openPolydisc, g,
-        Pi.sub_apply, Pi.zero_apply, sub_zero, and_assoc]
-    rw [he]
-    exact ⟨hg.preimage_isClosed_of_isClosed hW.isClosed hP.isClosed,
-      hg.isOpen_inter_preimage hW.isOpen hP.isOpen⟩
-  obtain ⟨a, haS, ha, haC⟩ := (lemma_4_3 M hS hC hCbd hCdb).mpr hCcl
-  have hα := (map_ne_zero (𝒪).valuation).mpr ha
-  have take_append (x y : Fin n → K) : take (Fin.append x y) = x :=
-    funext fun i => Fin.append_left x y i
-  have drop_append (x y : Fin n → K) : drop (Fin.append x y) = y :=
-    funext fun i => Fin.append_right x y i
-  refine ⟨a, haS, b, hbS, ha, hb, fun s t => ?_⟩
-  have hstep (x : Fin n → K) (hx : x ∈ fiberDom A f s t) (y : Fin n → K)
-      (hxy : ∀ i, SameClass 𝒪 ((𝒪).valuation a) (x i) (y i)) :
-      y ∈ fiberDom A f s t ∧
-        ∀ j, SameClass 𝒪 ((𝒪).valuation b) (fiberMap f s x j) (fiberMap f s y j) := by
-    let u := Fin.append s t
-    have hxx : Fin.append x x ∈ vfFiber C u := by
-      simpa [vfFiber, C, u, take_append, drop_append, sub_self, map_zero, zero_lt_iff.mpr hβ]
-        using hx
-    have hsame : ∀ i, SameClass 𝒪 ((𝒪).valuation a) (Fin.append x x i) (Fin.append x y i) :=
-      Fin.addCases
-        (fun j => by
-          simpa only [Fin.append_left] using IntegrationTCVF.Section4.sameClass_refl _ (x j))
-        (fun j => by simpa only [Fin.append_right] using hxy j)
-    have hmem := (IntegrationTCVF.Section4.isInvariant_iff.mp (haC u) _ _ hsame).mp hxx
-    simp only [vfFiber, C, mem_ofPred_eq, u, take_append, drop_append, leftPart_append,
-      rightPart_append] at hmem
-    exact ⟨hmem.2.1, fun j => Or.inl (hmem.2.2 j)⟩
-  refine ⟨(IntegrationTCVF.Section4.isInvariant_const_iff hα).mpr (fun x hx y hy =>
-    (hstep x hx y ((IntegrationTCVF.Section4.forall_sameClass_iff hα).mpr hy)).1), ?_,
-    fun x hx y _ hxy => (hstep x hx y hxy).2⟩
-  simpa [vfFiber, R] using hbR (Fin.append s t)
-
-/-- Base representatives for common radii give scalar proper covariance with definable graphs. -/
-private theorem scalar_covariance_of_base_radii :
-    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
-    letI := M.d.languageStructure; letI := M.d.residueStructure
-    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
-    ∀ {S : SortedSubstructure M₀} {n m n' m' : ℕ} {A : Set Pts[n, m]}
-      {f : Pts[n, m] → Pts[n', m']},
-      MixedPred (J := L) S (GraphOn A f) →
-      IsProperInvariant 𝒪 A → IsProperInvariant 𝒪 (f '' A) → BaseRadii[S, A, f] →
-      IsProperCovariant (L := L) 𝒪 𝒫 A f := by
-  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
-  letI := M.d.languageStructure; letI := M.d.residueStructure
-  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
-  intro S n m n' m' A f hf hA hB hR
-  obtain ⟨a, _, b, _, ha, hb, hrad⟩ := hR
-  obtain ⟨g, he, hg⟩ := totalize_graph M.d.orderedTerms hf
-  have hAt := IntegrationTCVF.Section4.MixedPred.toTop
-    (IntegrationTCVF.Section4.mixedPred_graph_domain hf)
-  have hgt := IntegrationTCVF.Section4.MixedPred.toTop hg
-  have hB' : IsProperInvariant 𝒪 (g '' A) := he.image_eq.symm ▸ hB
-  apply scalar_covariance_congr he
-  refine ⟨hA.bounded, hB'.bounded, hA.doublyBounded, hB'.doublyBounded,
-    fun _ => (𝒪).valuation a, fun _ => (𝒪).valuation b,
-    IntegrationTCVF.Section4.valueGraphDefinable_const hAt hgt ((𝒪).valuation a),
-    IntegrationTCVF.Section4.valueGraphDefinable_const hAt hgt ((𝒪).valuation b),
-    fun u _ => ⟨(map_ne_zero _).mpr ha, (map_ne_zero _).mpr hb, ?_⟩⟩
-  obtain ⟨hd, hm, hr⟩ := IntegrationTCVF.Section4.diamond_fiber_eqOn he (leftPart u) (rightPart u)
-  obtain ⟨hdom, hran, hc⟩ := hrad (leftPart u) (rightPart u)
-  rw [hd, hr]
-  refine ⟨?_, hdom, hran⟩
-  intro x hx y hy hxy
-  rw [hm (hd.symm ▸ hx), hm (hd.symm ▸ hy)]
-  exact hc x hx y hy hxy
 
 /-- Lemma 4.5. A definable continuous surjection of proper invariant sets with open fiber
 domains and clopen fiber ranges is proper covariant. For a bijection, open fiber ranges suffice. -/
@@ -536,13 +284,11 @@ theorem lemma_4_5 :
     letI := Preorder.topology K
     ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
     ∀ {n m n' m' : ℕ} {A : Set Pts[n, m]} {B : Set Pts[n', m']} {f : Pts[n, m] → Pts[n', m']},
-      MixedPred (J := L) S (GraphOn A f) → IsProperInvariant 𝒪 A → IsProperInvariant 𝒪 B →
+      MixedPred (J := L) S (GraphOn A f) → IsProperInvariantOver S A → IsProperInvariantOver S B →
       f '' A = B → (∀ s t, ContinuousOn (fiberMap f s) (fiberDom A f s t)) →
       (∀ s t, IsOpen (fiberDom A f s t)) →
       ((∀ s t, IsClopen (fiberRan A f s t)) ∨ (InjOn f A ∧ ∀ s t, IsOpen (fiberRan A f s t))) →
-      -- 4.2: upgrade to the tuple notion
-      IsProperCovariant (L := L) 𝒪 𝒫 A f ∧
-        BaseRadii[S, A, f] := by
+      IsProperCovariantOver S A f := by
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
@@ -560,13 +306,17 @@ theorem lemma_4_5 :
     (hd s t).symm ▸ (hcont s t).congr
       (IntegrationTCVF.Section4.diamond_fiber_eqOn he s t).2.1
   have ho s t := (hd s t).symm ▸ hdom s t
-  suffices h : IsProperCovariant (L := L) 𝒪 𝒫 A f from
-    ⟨h, base_covariance_radii M hS hf hcont h⟩
+  have ha := ((IntegrationTCVF.Section4.isProperInvariantOver_iff
+    I (M.baseVFPoints hS)).mp hA).2
+  have hb := ((IntegrationTCVF.Section4.isProperInvariantOver_iff
+    I (M.baseVFPoints hS)).mp hB).2
+  apply (IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+    I (M.baseVFPoints hS) hf hcont).mpr
   apply scalar_covariance_congr he
   rcases hran with h | ⟨hi, h⟩
-  · exact IntegrationTCVF.Section4.isProperCovariant_of_continuous I hAt hgt hA hB hGB hc ho
+  · exact IntegrationTCVF.Section4.isProperCovariant_of_continuous I hAt hgt ha hb hGB hc ho
       (fun s t => (hr s t).symm ▸ h s t)
-  · exact IntegrationTCVF.Section4.isProperCovariant_of_bijective I hAt hgt hA hB hGB
+  · exact IntegrationTCVF.Section4.isProperCovariant_of_bijective I hAt hgt ha hb hGB
       (fun x hx y hy hxy => hi hx hy (by simpa only [he hx, he hy] using hxy)) hc ho
       (fun s t => (hr s t).symm ▸ h s t)
 
@@ -581,17 +331,15 @@ theorem corollary_4_6 :
     ∀ {n m n' m' : ℕ} {A A' : Set Pts[n, m]} {B : Set Pts[n', m']}
       {f : Pts[n, m] → Pts[n', m']},
       MixedPred (J := L) S (GraphOn A f) → BijOn f A B →
-      IsProperCovariantTuple (L := L) 𝒪 𝒫 A f →
+      IsProperCovariantOver S A f →
       (∀ s t, ContinuousOn (fiberMap f s) (fiberDom A f s t)) →
-      MixedPred (J := L) S (fun v t => (v, t) ∈ A') → A' ⊆ A → IsProperInvariant 𝒪 A' →
-      -- 4.2: upgrade to the tuple notion
-      IsProperCovariant (L := L) 𝒪 𝒫 A' f ∧
-        BaseRadii[S, A', f] := by
+      MixedPred (J := L) S (fun v t => (v, t) ∈ A') → A' ⊆ A → IsProperInvariantOver S A' →
+      IsProperCovariantOver S A' f := by
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S hS n m n' m' A A' B f hf hbij htuple hcont hA' hsub hAi'
+  intro S hS n m n' m' A A' B f hf hbij hproper hcont hA' hsub hAi'
   have I := M.covarianceInputs
   obtain ⟨g, he, hg⟩ := totalize_graph M.d.orderedTerms hf
   have hAt := IntegrationTCVF.Section4.MixedPred.toTop
@@ -600,7 +348,11 @@ theorem corollary_4_6 :
   have hc s t : ContinuousOn (fiberMap g s) (fiberDom A g s t) := by
     obtain ⟨hd, hm, _⟩ := IntegrationTCVF.Section4.diamond_fiber_eqOn he s t
     exact hd.symm ▸ (hcont s t).congr hm
-  have hcov := scalar_covariance_congr he.symm (scalar_covariance_of_tuple I hf hcont htuple)
+  have hcov := scalar_covariance_congr he.symm
+    ((IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+      I (M.baseVFPoints hS) hf hcont).mp hproper)
+  have hAi' := ((IntegrationTCVF.Section4.isProperInvariantOver_iff
+    I (M.baseVFPoints hS)).mp hAi').2
   have hcov' : IsProperCovariant (L := L) 𝒪 𝒫 A' f :=
     scalar_covariance_congr (he.mono hsub) (IntegrationTCVF.Section4.IsProperCovariant.restrict
       I hAt (IntegrationTCVF.Section4.MixedPred.toTop hA') hgt hcov
@@ -609,8 +361,9 @@ theorem corollary_4_6 :
   have hf' : MixedPred (J := L) S (GraphOn A' f) :=
     ((hA'.comap Sum.inl Sum.inl).and hf).congr fun _ _ =>
       ⟨fun ⟨ha', _, e⟩ => ⟨ha', e⟩, fun ⟨ha', e⟩ => ⟨ha', hsub ha', e⟩⟩
-  exact ⟨hcov', base_covariance_radii M hS hf'
-    (fun s t => (hcont s t).mono fun _ h => ⟨hsub h.1, h.2⟩) hcov'⟩
+  exact (IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+    I (M.baseVFPoints hS) hf'
+    (fun s t => (hcont s t).mono fun _ h => ⟨hsub h.1, h.2⟩)).mpr hcov'
 
 /-- The piece of the origin-disc replacement indexed by its moved coordinates is definable
 over the base of the original set and the chosen radius. -/
@@ -673,7 +426,7 @@ theorem remark_4_9 :
     ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
       ∀ {n r : ℕ} {A : Set Pts[n, r]},
       MixedPred (J := L) S (fun v t => (v, t) ∈ A) →
-      ∀ {b : K}, b ∈ S.carrier .vf → b ≠ 0 → IsProperInvariant 𝒪 A →
+      ∀ {b : K}, b ∈ S.carrier .vf → b ≠ 0 → IsProperInvariantOver S A →
       (∀ t, IsInvariant 𝒪 (fun _ : Fin n => (𝒪).valuation b) (vfFiber A t)) →
       (∀ J : Set (Fin n),
         let B := IntegrationTCVF.Section4.boundedPreparation_unliftedPiece (S := S) b J A
@@ -692,7 +445,9 @@ theorem remark_4_9 :
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
-  intro S _ n r A hAdef b hbS hb hA hinv
+  intro S hS n r A hAdef b hbS hb hA hinv
+  have hA := ((IntegrationTCVF.Section4.isProperInvariantOver_iff M.covarianceInputs
+    (M.baseVFPoints hS)).mp hA).2
   refine ⟨fun J => ?_, fun J y hy hJ =>
     IntegrationTCVF.Section4.boundedPreparation_unliftedPiece_lift (S := S) hy hJ, ?_, ?_⟩
   · obtain ⟨hVF, hRV⟩ :=
@@ -713,6 +468,114 @@ theorem remark_4_9 :
     change |(a + h + b - (a + b)) / h - 1| < ε
     simpa only [he, sub_self, abs_zero] using hε
 
+section CentripetalBranches
+
+variable {K : Type u} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {O : ValuationSubring K}
+  [hO : Fact (IsOrderConvex O)] {L : Language.{u, u}} [L.Structure K] [L.Structure (Residue O)]
+  {E : Type u} {P : E → RV0 O → RV0 O} {F : OrderedFieldTerms L}
+
+local notation "M₀" => canonicalStructure (L := L) O hO.out P
+local notation "Pts[" n ", " r "]" => (Fin n → K) × (Fin r → RV0 O)
+
+/-- Both unlifted centripetal branches are definable by projecting the tagged lift image. -/
+private theorem centripetal_branches_definable {S : SortedSubstructure M₀}
+    (hF : InterpretsOrderedFieldTerms (A := K) F) {n r : ℕ}
+    {A : Set Pts[n + 1, r]} {η : Centripetal O n r}
+    (hA : MixedPred (J := L) S (fun v t => (v, t) ∈ A))
+    (hη : η.Valid .proper A) (hd : CentripetalDefinable S η) :
+    MixedPred (J := L) S (fun v t => Sum.inl (v, t) ∈ η.transform '' A) ∧
+      MixedPred (J := L) S (fun v t => Sum.inr (v, t) ∈ η.transform '' A) := by
+  classical
+  have hg : MixedPred (J := L) S (GraphOn A η.lift) :=
+    (hA.comap Sum.inl Sum.inl).and
+      (IntegrationTCVF.Section4.Centripetal.mixedPred_lift_graph hF hη hd)
+  have himg := IntegrationTCVF.Section4.mixedPred_image hg
+  have htag (y : Pts[n + 1, r]) :
+      (η.lift y).2 (Fin.last r) = 1 ↔ ¬ η.Collapsed y := by
+    by_cases hc : η.Collapsed y
+    · simpa [Centripetal.lift, hc] using
+        IntegrationTCVF.Section4.rv_two_ne_rv_one O
+    · simp [Centripetal.lift, hc]
+  constructor
+  · have h := (himg.comap (I' := Fin (n + 1) ⊕ Empty) Sum.inl
+        (Fin.lastCases (Sum.inr ()) fun i => Sum.inl i)).and
+      (IntegrationTCVF.Section4.mixedPred_rv_eq_param (Sum.inr ()) 1 one_mem_base)
+    refine h.exists_mixed.congr fun v t => ?_
+    change (∃ a : Empty → K, ∃ b : Unit → RV0 O,
+      (v, fun j => Sum.elim t b (Fin.lastCases (.inr ()) (fun i => .inl i) j)) ∈
+        η.lift '' A ∧ b () = 1) ↔ _
+    have eq (b : Unit → RV0 O) : (fun j => Sum.elim t b
+        (Fin.lastCases (.inr ()) (fun i => .inl i) j)) = Fin.snoc t (b ()) :=
+      funext (Fin.lastCases (by simp) (fun _ => by simp))
+    constructor
+    · rintro ⟨_, b, ⟨y, hy, ey⟩, hb⟩
+      rw [eq, hb, ← map_one (rv O)] at ey
+      exact ⟨y, hy, IntegrationTCVF.Section4.Centripetal.transform_eq_inl_iff.mpr
+        ⟨(htag y).mp (by rw [ey]; simp), ey⟩⟩
+    · rintro ⟨y, hy, ey⟩
+      refine ⟨Empty.elim, fun _ => 1, ⟨y, hy, ?_⟩, rfl⟩
+      rw [eq, ← map_one (rv O)]
+      exact (IntegrationTCVF.Section4.Centripetal.transform_eq_inl_iff.mp ey).2
+  · let I := Fin n ⊕ Fin (n + 1)
+    let R := Fin (r + 1) ⊕ (Fin (r + 1) ⊕ Unit)
+    let j (i : Fin (r + 1)) : R := .inr (.inl i)
+    let c : R := .inr (.inr ())
+    have he := (MixedPred.iInter fun i : Fin n =>
+      MixedPred.eq_vf (S := S) (R := R) (Sum.inl i : I) (Sum.inr (η.coord.succAbove i)))
+    have ht := (MixedPred.iInter fun i : Fin r =>
+      MixedPred.eq_rv (S := S) (I := I) (Sum.inl i.castSucc : R) (j i.castSucc))
+    have hc := IntegrationTCVF.Section4.mixedPred_rv_eq_param (I := I) c η.center hd.center
+    have hmul := IntegrationTCVF.Section4.mixedPred_of_isRVSet (I := I)
+      (isRVSet_mul (S := S) c (j η.lead.castSucc) (Sum.inl (Fin.last r))) (id : R → R)
+    have htagged := (IntegrationTCVF.Section4.mixedPred_rv_eq_param
+      (S := S) (I := I) (j (Fin.last r)) 1 one_mem_base).not
+    have h := ((himg.comap (I' := I) Sum.inr j).and
+      (htagged.and (he.and (ht.and (hc.and hmul))))).exists_mixed
+    refine h.congr fun v t => ?_
+    have hrem (y : Pts[n + 1, r]) :
+        η.coord.removeNth (η.lift y).1 = η.coord.removeNth y.1 := by
+      funext i
+      simp [Centripetal.lift, Fin.removeNth]
+    change (∃ w : Fin (n + 1) → K, ∃ s : Fin (r + 1) ⊕ Unit → RV0 O,
+      (w, s ∘ Sum.inl) ∈ η.lift '' A ∧ s (.inl (Fin.last r)) ≠ 1 ∧
+      (∀ i, v i = w (η.coord.succAbove i)) ∧
+      (∀ i : Fin r, t i.castSucc = s (.inl i.castSucc)) ∧ s (.inr ()) = η.center ∧
+      t (Fin.last r) = s (.inr ()) * s (.inl η.lead.castSucc)) ↔ _
+    constructor
+    · rintro ⟨w, s, ⟨y, hy, ey⟩, hne, hv, ht, hb, hm⟩
+      have hfield : (η.lift y).1 = w := congrArg Prod.fst ey
+      have htags (i : Fin (r + 1)) : s (.inl i) = (η.lift y).2 i :=
+        (congrFun (congrArg Prod.snd ey) i).symm
+      rw [← hfield] at hv
+      simp only [htags] at hne ht hm
+      have hc : η.Collapsed y := not_not.mp (fun h => hne ((htag y).mpr h))
+      have hcoords : η.coord.removeNth y.1 = v :=
+        (hrem y).symm.trans (funext fun i => (hv i).symm)
+      have hrv : Fin.snoc y.2 (η.center * rv O (y.1 η.coord)) = t := by
+        apply funext
+        refine Fin.lastCases ?_ (fun i => ?_)
+        · simpa only [Fin.snoc_last, hb, Centripetal.lift, Fin.snoc_castSucc,
+            hη.regular y hy] using hm.symm
+        · simpa only [Centripetal.lift, Fin.snoc_castSucc] using (ht i).symm
+      exact ⟨y, hy, by simp only [Centripetal.transform, ite_eq_left hc, hcoords, hrv]⟩
+    · rintro ⟨y, hy, ey⟩
+      have hc : η.Collapsed y := by
+        by_contra hn
+        by_cases hl : η.InLocus y <;> simp [Centripetal.transform, hn, hl] at ey
+      simp only [Centripetal.transform, ite_eq_left hc, Sum.inr.injEq] at ey
+      refine ⟨(η.lift y).1, Sum.elim (η.lift y).2 (fun _ => η.center), ⟨y, hy, rfl⟩,
+        fun he => (htag y).mp he hc, ?_, ?_, rfl, ?_⟩
+      · intro i
+        exact congrFun ((congrArg Prod.fst ey).symm.trans (hrem y).symm) i
+      · intro i
+        simpa only [Sum.elim_inl, Centripetal.lift, Fin.snoc_castSucc] using
+          (congrFun (congrArg Prod.snd ey) i.castSucc).symm
+      · simpa only [Sum.elim_inl, Sum.elim_inr, Centripetal.lift, Fin.snoc_castSucc,
+          Fin.snoc_last, hη.regular y hy] using
+          (congrFun (congrArg Prod.snd ey) (Fin.last r)).symm
+
+end CentripetalBranches
+
 /-- Remark 4.10. A proper centripetal image has doubly bounded proper invariant branches.
 This also gives the collapsed disc, the annulus and new tag that replace it under a larger
 aperture, and the criterion for the image to stay equal. -/
@@ -728,9 +591,9 @@ theorem remark_4_10 :
         ε ≤ η.radiusOther u ∧ ε ≤ η.radiusFocus u ∧
           ε ≤ unsignedValue 𝒪 (u.1 η.coord) * η.aperture) ∧
       (let B := {z | Sum.inl z ∈ η.transform '' A}
-       IsProperInvariant 𝒪 B ∧ IsDoublyBoundedVF 𝒪 (Prod.fst '' B)) ∧
+       IsProperInvariantOver S B ∧ IsDoublyBoundedVF 𝒪 (Prod.fst '' B)) ∧
       (let B := {z | Sum.inr z ∈ η.transform '' A}
-       IsProperInvariant 𝒪 B ∧ IsDoublyBoundedVF 𝒪 (Prod.fst '' B)) ∧
+       IsProperInvariantOver S B ∧ IsDoublyBoundedVF 𝒪 (Prod.fst '' B)) ∧
       (∀ y ∈ A, η.InLocus y → ¬ η.Collapsed y →
         η.collapseRadius y ≤ (𝒪).valuation (y.1 η.coord - η.focus y) ∧
           (𝒪).valuation (y.1 η.coord - η.focus y) < (𝒪).valuation (y.1 η.coord)) ∧
@@ -755,15 +618,22 @@ theorem remark_4_10 :
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
-  intro S _ n r A η _ hη hd
+  intro S hS n r A η hA hη hd
   have I := M.covarianceInputs
+  have pts : BaseVFPoints S := M.baseVFPoints hS
+  obtain ⟨hLeft, hRight⟩ := centripetal_branches_definable M.d.orderedTerms hA hη hd
+  obtain ⟨hLi, hLb⟩ := IntegrationTCVF.Section4.Centripetal.isProperInvariant_transform_inl
+    I hη hd
+  obtain ⟨hRi, hRb⟩ := IntegrationTCVF.Section4.Centripetal.isProperInvariant_transform_inr
+    I hη hd
   obtain ⟨δ, hδ, hbound⟩ := (isDoublyBoundedVF_iff _).mp hη.kind_spec.2.2.2
   have hfield : ∀ y ∈ A, δ ≤ (𝒪).valuation (y.1 η.coord) :=
     fun y hy => (hbound _ ⟨y, hy, rfl⟩ η.coord).1
   have hnz : ∀ y ∈ A, y.1 η.coord ≠ 0 := fun y hy =>
     (map_ne_zero _).mp ((zero_lt_iff.mpr hδ).trans_le (hfield y hy)).ne'
-  refine ⟨?_, IntegrationTCVF.Section4.Centripetal.isProperInvariant_transform_inl I hη hd,
-    IntegrationTCVF.Section4.Centripetal.isProperInvariant_transform_inr I hη hd, ?_,
+  refine ⟨?_,
+    ⟨(IntegrationTCVF.Section4.isProperInvariantOver_iff I pts).mpr ⟨hLeft, hLi⟩, hLb⟩,
+    ⟨(IntegrationTCVF.Section4.isProperInvariantOver_iff I pts).mpr ⟨hRight, hRi⟩, hRb⟩, ?_,
     fun y hy hc => IntegrationTCVF.Section4.Centripetal.collapsed_fiber_eq_openDisc
       (S := S) hη hy hc, ?_⟩
   · obtain ⟨ε, hε, hrad⟩ := IntegrationTCVF.Section4.Centripetal.exists_radius_bound I hη hd
@@ -921,7 +791,7 @@ theorem definition_4_16_bounded (lit : IntegrationTCVF.Section3.PaperLiterature 
       IsSmallBase M.toSection2Standing S →
       ∀ {k : ℕ} (U : RVObject M₀ S k),
         RVObject.IsDoublyBounded U → (∀ t ∈ U.carrier, ∀ j, t j ≠ 0) →
-      IsProperInvariant 𝒪 (fromSorted (liftFieldObject U).carrier) ∧
+      IsProperInvariantOver S (fromSorted (liftFieldObject U).carrier) ∧
         IsDoublyBoundedVF 𝒪 (Prod.fst '' fromSorted (liftFieldObject U).carrier) := by
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
@@ -929,8 +799,11 @@ theorem definition_4_16_bounded (lit : IntegrationTCVF.Section3.PaperLiterature 
   letI := Preorder.topology K
   intro S hS hSmall k U hU hnz
   have Lin := M.liftInputs lit hS hSmall
-  exact IntegrationTCVF.Section4.RVObject.isProperInvariant_lift_of_nonzero
+  obtain ⟨hInv, hDb⟩ := IntegrationTCVF.Section4.RVObject.isProperInvariant_lift_of_nonzero
     M.covarianceInputs (IntegrationTCVF.Section4.LiftInputs.rvCountableSaturation Lin) U hU hnz
+  exact ⟨(IntegrationTCVF.Section4.isProperInvariantOver_iff M.covarianceInputs
+    (M.baseVFPoints hS)).mpr ⟨IntegrationTCVF.Section4.mixedPred_of_sorted
+      IntegrationTCVF.Section4.mem_fromSorted_iff (liftFieldObject U).definable, hInv⟩, hDb⟩
 
 /-- The note after Definition 4.16. A doubly bounded RV object admits an isomorphic
 representative whose carrier coordinates are nonzero. -/
@@ -971,7 +844,7 @@ theorem remark_4_17_form_bound :
     ∀ {n m : ℕ} {A : Set Pts[n, m]} {ω : Pts[n, m] → RV0 𝒪},
       MixedPred (J := L) S (I := Fin n) (R := Fin m ⊕ Fin 1)
         (fun v t => (v, t ∘ Sum.inl) ∈ A ∧ t (Sum.inr 0) = ω (v, t ∘ Sum.inl)) →
-      IsProperInvariant 𝒪 A → (∀ x ∈ A, ω x ≠ 0) →
+      IsProperInvariantOver S A → (∀ x ∈ A, ω x ≠ 0) →
       ∀ α : (Fin (m + 1) → RV0 𝒪) → (𝒪).ValueGroup,
         isRVSet M₀ S {w : Fin (m + 1 + 1) → RV0 𝒪 |
           Fin.init w ∈ fiberIndex A (formValue ω) ∧
@@ -985,9 +858,12 @@ theorem remark_4_17_form_bound :
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
   letI : OrderTopology K := ⟨rfl⟩
-  intro S _ n m A ω hω hAi hnz α hα hr
+  intro S hS n m A ω hω hAi hnz α hα hr
   have I := M.covarianceInputs
-  have hG : MixedPred (J := L) S (GraphOn A (formValue ω)) := form_value_graph hω
+  have hAi := ((IntegrationTCVF.Section4.isProperInvariantOver_iff
+    I (M.baseVFPoints hS)).mp hAi).2
+  have hG : MixedPred (J := L) S (GraphOn A (formValue ω)) :=
+    IntegrationTCVF.Section4.mixedPred_graph_formValue hω
   obtain ⟨g, he, hg⟩ := totalize_graph M.d.orderedTerms hG
   have hAt := IntegrationTCVF.Section4.MixedPred.toTop
     (IntegrationTCVF.Section4.mixedPred_graph_domain hG)
@@ -1021,18 +897,14 @@ theorem remark_4_17 :
     ∀ {n m : ℕ} {A : Set Pts[n, m]} {ω : Pts[n, m] → RV0 𝒪},
       MixedPred (J := L) S (I := Fin n) (R := Fin m ⊕ Fin 1)
         (fun v t => (v, t ∘ Sum.inl) ∈ A ∧ t (Sum.inr 0) = ω (v, t ∘ Sum.inl)) →
-      IsProperInvariantPair (L := L) (P := 𝒫) A ω →
+      IsProperInvariantPairOver S A ω →
       let B := formGraph ω '' A
       IsDoublyBoundedRV 𝒪 (Prod.snd '' (formValue ω '' A)) ∧
-        IsProperInvariantPair (L := L) (P := 𝒫) B (fun y => y.2 (Fin.last m)) ∧
+        IsProperInvariantPairOver S B (fun y => y.2 (Fin.last m)) ∧
         BijOn (formGraph ω) A B ∧ (∀ x ∈ A, dropLast (formGraph ω x) = x) ∧
         MixedPred (J := L) S (GraphOn A (formGraph ω)) ∧
         MixedPred (J := L) S (GraphOn B dropLast) ∧
-        -- 4.2: upgrade to the tuple notion
-        IsProperCovariant (L := L) 𝒪 𝒫 A (formGraph ω) ∧
-        -- 4.2: upgrade to the tuple notion
-        IsProperCovariant (L := L) 𝒪 𝒫 B dropLast ∧
-        BaseRadii[S, A, formGraph ω] ∧ BaseRadii[S, B, dropLast] := by
+        IsProperCovariantOver S A (formGraph ω) ∧ IsProperCovariantOver S B dropLast := by
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
@@ -1040,7 +912,8 @@ theorem remark_4_17 :
   intro S hS n m A ω hω h
   dsimp only
   have I := M.covarianceInputs
-  have hG : MixedPred (J := L) S (GraphOn A (formValue ω)) := form_value_graph hω
+  have hG : MixedPred (J := L) S (GraphOn A (formValue ω)) :=
+    IntegrationTCVF.Section4.mixedPred_graph_formValue hω
   obtain ⟨g, he, hg⟩ := totalize_graph M.d.orderedTerms hG
   let ω' (x : Pts[n, m]) := (g x).2 0
   have heω : EqOn ω' ω A := fun x hx => congrFun (congrArg Prod.snd (he hx)) 0
@@ -1057,9 +930,11 @@ theorem remark_4_17 :
     change (x.1, Fin.snoc (α := fun _ => RV0 𝒪) x.2 (ω' x)) =
       (x.1, Fin.snoc (α := fun _ => RV0 𝒪) x.2 (ω x))
     rw [heω hx]
-  have h' : IsProperInvariantPair (L := L) (P := 𝒫) A ω' :=
-    ⟨h.1, scalar_covariance_congr hEqValue h.2⟩
   have hA := IntegrationTCVF.Section4.mixedPred_graph_domain hG
+  have pts : BaseVFPoints S := M.baseVFPoints hS
+  have hscalar := (IntegrationTCVF.Section4.isProperInvariantPairOver_iff I pts hA hG).mp h
+  have h' : IsProperInvariantPair (L := L) (P := 𝒫) A ω' :=
+    ⟨hscalar.1, scalar_covariance_congr hEqValue hscalar.2⟩
   obtain ⟨hcov, hinv⟩ := IntegrationTCVF.Section4.IsProperInvariantPair.isProperCovariant_formGraph
     I h' (IntegrationTCVF.Section4.MixedPred.toTop hA)
       (IntegrationTCVF.Section4.MixedPred.toTop hG')
@@ -1068,13 +943,24 @@ theorem remark_4_17 :
   have hinv' : IsProperCovariant (L := L) 𝒪 𝒫 (formGraph ω '' A) dropLast :=
     hEqGraph.image_eq ▸ hinv
   obtain ⟨hforward, hback⟩ := form_graph_definable hω
-  exact ⟨h.2.doublyBounded_ran,
-    IntegrationTCVF.Section4.IsProperInvariantPair.isProperInvariantPair_formGraph I h hω,
+  refine ⟨h.2.doublyBounded_ran,
+    ?_,
     (IntegrationTCVF.Section4.formGraph_injective ω).injOn.bijOn_image,
     fun x _ => IntegrationTCVF.Section4.dropLast_formGraph ω x,
-    hforward, hback, hcov', hinv',
-    base_covariance_radii M hS hforward (fun _ _ => continuous_id.continuousOn) hcov',
-    base_covariance_radii M hS hback (fun _ _ => continuous_id.continuousOn) hinv'⟩
+    hforward, hback, ?_, ?_⟩
+  · have hB := IntegrationTCVF.Section4.mixedPred_image hforward
+    have hlast : MixedPred (J := L) S (I := Fin n) (R := Fin (m + 1) ⊕ Fin 1)
+        (fun v t => (v, t ∘ Sum.inl) ∈ formGraph ω '' A ∧
+          t (Sum.inr 0) = t (Sum.inl (Fin.last m))) :=
+      (hB.comap id Sum.inl).and
+        (MixedPred.eq_rv (Sum.inr 0 : Fin (m + 1) ⊕ Fin 1) (Sum.inl (Fin.last m)))
+    exact (IntegrationTCVF.Section4.isProperInvariantPairOver_iff I pts hB
+      (IntegrationTCVF.Section4.mixedPred_graph_formValue hlast)).mpr
+      (IntegrationTCVF.Section4.IsProperInvariantPair.isProperInvariantPair_formGraph I hscalar hω)
+  · exact (IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+      I pts hforward (fun _ _ => continuous_id.continuousOn)).mpr hcov'
+  · exact (IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+      I pts hback (fun _ _ => continuous_id.continuousOn)).mpr hinv'
 
 /-- Remark 4.17 for measured objects. Adjoining the volume form gives an isomorphic object.
 Proper invariance also passes to the form graph. -/
@@ -1087,18 +973,23 @@ theorem remark_4_17_measured (lit : IntegrationTCVF.Section3.PaperLiterature M.d
       IsSmallBase M.toSection2Standing S →
       ∀ {k : ℕ} (A : MuVFObject M₀ S k),
       Nonempty (A.Hom (IntegrationTCVF.Section4.MuVFObject.formGraphObject A)) ∧
-        (MuVFObject.IsProperInvariantObject A →
-          MuVFObject.IsProperInvariantObject
-            (IntegrationTCVF.Section4.MuVFObject.formGraphObject A)) := by
+        (IsProperInvariantPairOver S (fromSorted A.carrier)
+          (IntegrationTCVF.Section4.MuVFObject.formExt A) →
+          let B := IntegrationTCVF.Section4.MuVFObject.formGraphObject A
+          IsProperInvariantPairOver S (fromSorted B.carrier)
+            (IntegrationTCVF.Section4.MuVFObject.formExt B)) := by
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
   intro S hS hSmall k A
   have dim := M.vfDimensionInputs lit hS hSmall
-  exact ⟨⟨IntegrationTCVF.Section4.MuVFObject.formGraphHom (M.muVFInputs dim) A⟩,
-    IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_formGraphObject
-      M.covarianceInputs A⟩
+  have hiff {B : MuVFObject M₀ S k} :=
+    IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver
+      M.covarianceInputs (M.baseVFPoints hS) (A := B)
+  exact ⟨⟨IntegrationTCVF.Section4.MuVFObject.formGraphHom (M.muVFInputs dim) A⟩, fun h =>
+    hiff.mp (IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_formGraphObject
+      M.covarianceInputs A (hiff.mpr h))⟩
 
 /-- Lemma 4.19. A definable surjection of RV-sets lifts to a definable differentiable map of
 their sharp sets. In equal arity a bijection admits a bijective differentiable lift. -/
@@ -1252,7 +1143,10 @@ theorem definition_4_26 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
       IsSmallBase M.toSection2Standing S →
       ∀ {k : ℕ} {A B : MuVFObject M₀ S k},
-        MuVFObject.IsProperInvariantObject A → MuVFObject.IsProperInvariantObject B →
+        IsProperInvariantPairOver S (fromSorted A.carrier)
+          (IntegrationTCVF.Section4.MuVFObject.formExt A) →
+        IsProperInvariantPairOver S (fromSorted B.carrier)
+          (IntegrationTCVF.Section4.MuVFObject.formExt B) →
       ∀ (f : Pts[k, A.rvArity] → Pts[k, B.rvArity]),
         IsUnaryStepOn (O := 𝒪) (fromSorted A.carrier) f →
         (∀ s t, ContinuousOn (fiberMap f s) (fiberDom (fromSorted A.carrier) f s t)) →
@@ -1260,7 +1154,7 @@ theorem definition_4_26 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
         (himg : f '' fromSorted A.carrier = fromSorted B.carrier)
         (hf : MixedPred (J := L) S (GraphOn (fromSorted A.carrier) f)),
       (∃ step : DiamondStep A B, step.map = f) ↔
-        BaseRadii[S, fromSorted A.carrier, f] ∧
+        IsProperCovariantOver S (fromSorted A.carrier) f ∧
         (IntegrationTCVF.Section4.EssentialBijection.ofInjOn mem_fromSorted_iff mem_fromSorted_iff
           A.definable B.definable hi himg hf).Preserves (rv 𝒪)
           (fun x => IntegrationTCVF.Section4.MuVFObject.formExt A (x.val .vf, x.val .rv))
@@ -1269,16 +1163,16 @@ theorem definition_4_26 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S hS hSmall k A B hA hB f hun hcont hi himg hf
+  intro S hS hSmall k A B _ _ f hun hcont hi himg hf
   have dim := M.vfDimensionInputs lit hS hSmall
   have hJ := IntegrationTCVF.Section4.diamond_jacobian_iff_preserves (M.muVFInputs dim) (rv 𝒪)
     A.definable B.definable hi himg hf (IntegrationTCVF.Section4.MuVFObject.formExt A)
     (IntegrationTCVF.Section4.MuVFObject.formExt B)
-  refine ⟨?_, fun ⟨hR, h⟩ => ?_⟩
-  · rintro ⟨step, rfl⟩
-    exact ⟨base_covariance_radii M hS hf hcont step.covariant, hJ.mp step.jacobian⟩
-  · exact ⟨⟨f, hun, hi, himg, hf, hcont,
-      scalar_covariance_of_base_radii M hf hA.1 (himg.symm ▸ hB.1) hR, hJ.mpr h⟩, rfl⟩
+  have hiff := IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+    M.covarianceInputs (M.baseVFPoints hS) hf hcont
+  refine ⟨?_, fun ⟨hcov, h⟩ => ⟨⟨f, hun, hi, himg, hf, hcont, hiff.mp hcov, hJ.mpr h⟩, rfl⟩⟩
+  rintro ⟨step, rfl⟩
+  exact ⟨hiff.mpr step.covariant, hJ.mp step.jacobian⟩
 
 /-- Definition 4.26 for signed value group volume forms. The Jacobian condition on a diamond
 step agrees with preservation of the signed volume forms by the measured morphism. -/
@@ -1290,8 +1184,10 @@ theorem definition_4_26_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.
     ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
       IsSmallBase M.toSection2Standing S →
       ∀ {k : ℕ} {A B : MuGammaVFObject M₀ S k},
-        IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject A →
-        IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject B →
+        IsProperInvariantGammaPairOver S (fromSorted A.carrier)
+          (IntegrationTCVF.Section4.MuGammaVFObject.formExt A) →
+        IsProperInvariantGammaPairOver S (fromSorted B.carrier)
+          (IntegrationTCVF.Section4.MuGammaVFObject.formExt B) →
       ∀ (f : Pts[k, A.rvArity] → Pts[k, B.rvArity]),
         IsUnaryStepOn (O := 𝒪) (fromSorted A.carrier) f →
         (∀ s t, ContinuousOn (fiberMap f s) (fiberDom (fromSorted A.carrier) f s t)) →
@@ -1299,7 +1195,7 @@ theorem definition_4_26_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.
         (himg : f '' fromSorted A.carrier = fromSorted B.carrier)
         (hf : MixedPred (J := L) S (GraphOn (fromSorted A.carrier) f)),
       (∃ step : GammaDiamondStep A B, step.map = f) ↔
-        BaseRadii[S, fromSorted A.carrier, f] ∧
+        IsProperCovariantOver S (fromSorted A.carrier) f ∧
         (IntegrationTCVF.Section4.EssentialBijection.ofInjOn mem_fromSorted_iff mem_fromSorted_iff
           A.definable B.definable hi himg hf).Preserves (signedValuation 𝒪 M.d.convex)
           (fun x => IntegrationTCVF.Section4.MuGammaVFObject.formExt A (x.val .vf, x.val .rv))
@@ -1308,17 +1204,17 @@ theorem definition_4_26_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
   letI := Preorder.topology K
-  intro S hS hSmall k A B hA hB f hun hcont hi himg hf
+  intro S hS hSmall k A B _ _ f hun hcont hi himg hf
   have dim := M.vfDimensionInputs lit hS hSmall
   have hJ := IntegrationTCVF.Section4.diamond_jacobian_iff_preserves (M.muVFInputs dim)
     (signedValuation 𝒪 M.d.convex) A.definable B.definable hi himg hf
     (IntegrationTCVF.Section4.MuGammaVFObject.formExt A)
     (IntegrationTCVF.Section4.MuGammaVFObject.formExt B)
-  refine ⟨?_, fun ⟨hR, h⟩ => ?_⟩
-  · rintro ⟨step, rfl⟩
-    exact ⟨base_covariance_radii M hS hf hcont step.covariant, hJ.mp step.jacobian⟩
-  · exact ⟨⟨f, hun, hi, himg, hf, hcont,
-      scalar_covariance_of_base_radii M hf hA.1 (himg.symm ▸ hB.1) hR, hJ.mpr h⟩, rfl⟩
+  have hiff := IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+    M.covarianceInputs (M.baseVFPoints hS) hf hcont
+  refine ⟨?_, fun ⟨hcov, h⟩ => ⟨⟨f, hun, hi, himg, hf, hcont, hiff.mp hcov, hJ.mpr h⟩, rfl⟩⟩
+  rintro ⟨step, rfl⟩
+  exact ⟨hiff.mpr step.covariant, hJ.mp step.jacobian⟩
 
 /-- Corollary 4.28. The measured lifts induce surjections in every degree in the ordinary and
 doubly bounded categories. Every proper class formula can be evaluated on an isomorphic
@@ -1328,18 +1224,24 @@ theorem corollary_4_28 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+    ∀ {S : SortedSubstructure M₀} (hS : IsStandingBase S),
       IsSmallBase M.toSection2Standing S →
        ∀ k : ℕ,
       let R := muRV M₀ S
       let V := muVFLevels 𝒪 L 𝒫 S
       let Rdb := muRVdb M₀ S
       let Vd := muVFDiamondLevels 𝒪 L 𝒫 S
+      let proper {A : MuVFObject M₀ S k} :=
+        IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver
+          M.covarianceInputs (M.baseVFPoints hS) (A := A)
       ∃ (lift : R.LevelPlus k →+ V.LevelPlus k) (liftDb : Rdb.LevelPlus k →+ Vd.LevelPlus k),
         Function.Surjective lift ∧ Function.Surjective liftDb ∧
         (∀ U : R.Obj k, lift (R.lpcls U) = V.lpcls (IntegrationTCVF.Section4.MuRVObject.lift U)) ∧
         (∀ U W : Rdb.Obj k, Rdb.Iso U W → IsDoublyBoundedRV 𝒪 W.1.carrier →
-          ∃ h, liftDb (Rdb.lpcls U) = Vd.lpcls ⟨IntegrationTCVF.Section4.MuRVObject.lift W.1, h⟩) ∧
+          let A := IntegrationTCVF.Section4.MuRVObject.lift W.1
+          ∃ h : IsProperInvariantPairOver S (fromSorted A.carrier)
+              (IntegrationTCVF.Section4.MuVFObject.formExt A),
+            liftDb (Rdb.lpcls U) = Vd.lpcls ⟨A, proper.mpr h⟩) ∧
         ∀ U : Rdb.Obj k, ∃ W : Rdb.Obj k, Rdb.Iso U W ∧ IsDoublyBoundedRV 𝒪 W.1.carrier := by
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
@@ -1362,7 +1264,10 @@ theorem corollary_4_28 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     I Idim Pin Lin laws smooth τ separate rdi k
   refine ⟨lift, liftDb, hsurj, hsurjDb, hlift, ?_, ?_⟩
   · intro U W hiso hW
-    exact ⟨_, (congrArg liftDb (GradedScissors.lpcls_eq_of_iso hiso)).trans (hliftDb W hW)⟩
+    have hA := IntegrationTCVF.Section4.MuRVObject.isProperInvariantObject_lift I W.1 W.2 hW
+    have hA := (IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver
+      I (M.baseVFPoints hS) _).mp hA
+    exact ⟨hA, (congrArg liftDb (GradedScissors.lpcls_eq_of_iso hiso)).trans (hliftDb W hW)⟩
   · intro U
     obtain ⟨W, _, hW, hc, _, _, _, hi⟩ := IntegrationTCVF.Section4.exists_diamond_recoding
       M.d.orderedTerms laws (IntegrationTCVF.Section4.LiftInputs.rvCountableSaturation Lin) U.1 U.2
@@ -1414,23 +1319,37 @@ theorem remark_4_29_diamond (lit : IntegrationTCVF.Section3.PaperLiterature M.d)
     letI := M.d.languageStructure; letI := M.d.residueStructure
     letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
     letI := Preorder.topology K
-    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+    ∀ {S : SortedSubstructure M₀} (hS : IsStandingBase S),
       IsSmallBase M.toSection2Standing S →
       ∀ k : ℕ,
       let R := muRVdb M₀ S
       let V := muVFDiamondLevels 𝒪 L 𝒫 S
       let RG := muGammaRVdb M₀ S
       let VG := muGammaVFDiamondLevels 𝒪 L 𝒫 S
+      let proper {A : MuVFObject M₀ S k} :=
+        IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver
+          M.covarianceInputs (M.baseVFPoints hS) (A := A)
+      let properG {A : MuGammaVFObject M₀ S k} :=
+        IntegrationTCVF.Section4.MuGammaVFObject.isProperInvariantObject_iff_pairOver
+          M.covarianceInputs (M.baseVFPoints hS) (A := A)
       ∃ (lift : R.LevelPlus k →+ V.LevelPlus k) (liftG : RG.LevelPlus k →+ VG.LevelPlus k)
         (FR : R.LevelPlus k →+ RG.LevelPlus k) (FV : V.LevelPlus k →+ VG.LevelPlus k),
         (∀ U W : R.Obj k, R.Iso U W → IsDoublyBoundedRV 𝒪 W.1.carrier →
-          ∃ h, lift (R.lpcls U) = V.lpcls ⟨IntegrationTCVF.Section4.MuRVObject.lift W.1, h⟩) ∧
+          let A := IntegrationTCVF.Section4.MuRVObject.lift W.1
+          ∃ h : IsProperInvariantPairOver S (fromSorted A.carrier)
+              (IntegrationTCVF.Section4.MuVFObject.formExt A),
+            lift (R.lpcls U) = V.lpcls ⟨A, proper.mpr h⟩) ∧
         (∀ U W : RG.Obj k, RG.Iso U W → IsDoublyBoundedRV 𝒪 W.1.carrier →
-          ∃ h, liftG (RG.lpcls U) =
-            VG.lpcls ⟨IntegrationTCVF.Section4.MuGammaRVObject.lift W.1, h⟩) ∧
+          let A := IntegrationTCVF.Section4.MuGammaRVObject.lift W.1
+          ∃ h : IsProperInvariantGammaPairOver S (fromSorted A.carrier)
+              (IntegrationTCVF.Section4.MuGammaVFObject.formExt A),
+            liftG (RG.lpcls U) = VG.lpcls ⟨A, properG.mpr h⟩) ∧
         (∀ U : R.Obj k, ∃ h, FR (R.lpcls U) = RG.lpcls ⟨MuRVObject.toGamma U.1, h⟩) ∧
-        (∀ A : V.Obj k, ∃ h, FV (V.lpcls A) =
-          VG.lpcls ⟨IntegrationTCVF.Section4.MuVFObject.toGamma A.1, h⟩) ∧
+        (∀ A : V.Obj k,
+          let B := IntegrationTCVF.Section4.MuVFObject.toGamma A.1
+          ∃ h : IsProperInvariantGammaPairOver S (fromSorted B.carrier)
+              (IntegrationTCVF.Section4.MuGammaVFObject.formExt B),
+            FV (V.lpcls A) = VG.lpcls ⟨B, properG.mpr h⟩) ∧
         Function.Surjective lift ∧ Function.Surjective liftG ∧
         Function.Surjective FR ∧ Function.Surjective FV ∧ FV.comp lift = liftG.comp FR ∧
         (∀ U : R.Obj k, ∃ W : R.Obj k, R.Iso U W ∧ IsDoublyBoundedRV 𝒪 W.1.carrier) ∧
@@ -1457,12 +1376,22 @@ theorem remark_4_29_diamond (lit : IntegrationTCVF.Section3.PaperLiterature M.d)
     obtain ⟨W, _, hW, hc, _, _, _, hi⟩ := IntegrationTCVF.Section4.exists_diamond_recoding
       M.d.orderedTerms laws (IntegrationTCVF.Section4.LiftInputs.rvCountableSaturation Lin) U.1 U.2
     exact ⟨⟨W, hW⟩, hi, hc⟩
-  refine ⟨lift, liftG, FR, FV, ?_, ?_, hFR, hFV, hsL, hsG, hsFR, hsFV, hsq, hrep, ?_⟩
+  have properG {A : MuGammaVFObject M₀ S k} :=
+    IntegrationTCVF.Section4.MuGammaVFObject.isProperInvariantObject_iff_pairOver
+      M.covarianceInputs (M.baseVFPoints hS) (A := A)
+  refine ⟨lift, liftG, FR, FV, ?_, ?_, hFR, ?_, hsL, hsG, hsFR, hsFV, hsq, hrep, ?_⟩
   · intro U W hi hc
-    exact ⟨_, (congrArg lift (GradedScissors.lpcls_eq_of_iso hi)).trans (hL W hc)⟩
+    have hA := IntegrationTCVF.Section4.MuRVObject.isProperInvariantObject_lift
+      M.covarianceInputs W.1 W.2 hc
+    have hA := (IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver
+      M.covarianceInputs (M.baseVFPoints hS) _).mp hA
+    exact ⟨hA, (congrArg lift (GradedScissors.lpcls_eq_of_iso hi)).trans (hL W hc)⟩
   · intro U W hi hc
     obtain ⟨hW, h⟩ := hG W hc
-    exact ⟨hW, (congrArg liftG (GradedScissors.lpcls_eq_of_iso hi)).trans h⟩
+    exact ⟨properG.mp hW, (congrArg liftG (GradedScissors.lpcls_eq_of_iso hi)).trans h⟩
+  · intro A
+    obtain ⟨h, he⟩ := hFV A
+    exact ⟨properG.mp h, he⟩
   · intro U
     obtain ⟨V, hV⟩ := IntegrationTCVF.Section4.MuGammaRVObject.exists_toGamma_eq Gin U.1
     have hdb : V.toGamma.IsDoublyBounded := hV ▸ U.2
@@ -1482,9 +1411,13 @@ theorem lemma_4_30 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
       IsSmallBase M.toSection2Standing S →
       ∀ {k : ℕ} {A B : MuGammaVFObject M₀ S k}, GammaDiamondHom A B →
-      ∀ A' : MuVFObject M₀ S k, MuVFObject.IsProperInvariantObject A' →
+      ∀ A' : MuVFObject M₀ S k,
+      IsProperInvariantPairOver S (fromSorted A'.carrier)
+        (IntegrationTCVF.Section4.MuVFObject.formExt A') →
       IntegrationTCVF.Section4.MuVFObject.toGamma A' = A →
-      ∃ B' : MuVFObject M₀ S k, MuVFObject.IsProperInvariantObject B' ∧
+      ∃ B' : MuVFObject M₀ S k,
+        IsProperInvariantPairOver S (fromSorted B'.carrier)
+          (IntegrationTCVF.Section4.MuVFObject.formExt B') ∧
         IntegrationTCVF.Section4.MuVFObject.toGamma B' = B ∧ Nonempty (DiamondHom A' B') := by
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
@@ -1492,8 +1425,12 @@ theorem lemma_4_30 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   letI := Preorder.topology K
   intro S hS hSmall k A B f A' hA' hover
   have dim := M.vfDimensionInputs lit hS hSmall
-  exact IntegrationTCVF.Section4.lemma_4_30_hom M.covarianceInputs (M.muVFInputs dim)
-      (M.baseVFPoints hS) f A' hA' hover
+  have hiff {X : MuVFObject M₀ S k} :=
+    IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver
+      M.covarianceInputs (M.baseVFPoints hS) (A := X)
+  obtain ⟨B', hB', hforget, hg⟩ := IntegrationTCVF.Section4.lemma_4_30_hom
+    M.covarianceInputs (M.muVFInputs dim) (M.baseVFPoints hS) f A' (hiff.mpr hA') hover
+  exact ⟨B', hiff.mp hB', hforget, hg⟩
 
 section StandingBase
 
@@ -1546,9 +1483,9 @@ theorem remark_4_25 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
       (∀ {A B : MuVFObject M₀ S k} (f : A.Hom B),
         let e := f.toEssential
         let m := IntegrationTCVF.Section4.EssentialBijection.mapExt e
-        -- 4.2: upgrade to the tuple notion
-        IsProperCovariant (L := L) 𝒪 𝒫 (fromSorted e.domain) m →
-        IsProperInvariant 𝒪 (fromSorted e.domain) ∧ IsProperInvariant 𝒪 (fromSorted e.range) ∧
+        IsProperCovariantOver S (fromSorted e.domain) m →
+        IsProperInvariantOver S (fromSorted e.domain) ∧
+          IsProperInvariantOver S (fromSorted e.range) ∧
           (∀ s, vfFiber (fromSorted e.domain) s = interior (vfFiber (fromSorted A.carrier) s)) ∧
           (∀ t, vfFiber (fromSorted e.range) t = interior (vfFiber (fromSorted B.carrier) t))) ∧
       (∀ {A B C : MuVFObject M₀ S k} (f : A.Hom B) (g : B.Hom C),
@@ -1562,9 +1499,8 @@ theorem remark_4_25 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
         let Dg := fromSorted e'.domain
         let Dh := fromSorted h.domain
         let endpoints := e.range = e'.domain ∧ h.domain = e.domain ∧ h.range = e'.range
-        -- 4.2: upgrade to the tuple notion
-        let covariance := IsProperCovariant (L := L) 𝒪 𝒫 Dh mh ∧ BaseRadii[S, Dh, mh]
-        IsProperCovariant (L := L) 𝒪 𝒫 Df mf → IsProperCovariant (L := L) 𝒪 𝒫 Dg mg →
+        let covariance := IsProperCovariantOver S Dh mh
+        IsProperCovariantOver S Df mf → IsProperCovariantOver S Dg mg →
         ((∀ s t, ContinuousOn (fiberMap mf s) (fiberDom Df mf s t)) →
           (∀ t u, ContinuousOn (fiberMap mg t) (fiberDom Dg mg t u)) →
           endpoints ∧ (∀ s u, ContinuousOn (fiberMap mh s) (fiberDom Dh mh s u)) ∧ covariance) ∧
@@ -1582,27 +1518,76 @@ theorem remark_4_25 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   dsimp only
   have dim := M.vfDimensionInputs lit hS hSmall
   have I := M.covarianceInputs
-  refine ⟨fun f hf =>
-    IntegrationTCVF.Section4.EssentialBijection.properInvariant_fiberInteriors I f.toEssential hf,
-    ?_⟩
-  intro A B C f g hf hg
-  have hgraph := IntegrationTCVF.Section4.measured_mapExt_graph
-    (f.comp (M.muVFInputs dim) g).toEssential
-  constructor
-  · intro hfc hgc
-    obtain ⟨hmid, hd, hr, hc, hcov⟩ :=
-      IntegrationTCVF.Section4.EssentialBijection.comp_continuous_properCovariant
-        I dim A.definable B.definable C.definable f.toEssential g.toEssential hf hg hfc hgc
-    exact ⟨⟨hmid, hd, hr⟩, hc, hcov, base_covariance_radii M hS hgraph hc hcov⟩
-  · intro hfd hgd
-    obtain ⟨hmid, hd, hr, hderiv, hcov⟩ :=
-      IntegrationTCVF.Section4.EssentialBijection.comp_valuativelyDifferentiable_properCovariant
-        I dim A.definable B.definable C.definable f.toEssential g.toEssential hf hg hfd hgd
-    obtain ⟨c, _, hc0, hc⟩ := exists_small_base_element hS
-    refine ⟨⟨hmid, hd, hr⟩, hderiv, hcov, base_covariance_radii M hS hgraph ?_ hcov⟩
-    intro s u a ha
-    obtain ⟨l, hl⟩ := hderiv s u a ha
-    exact (IntegrationTCVF.Section4.HasValDerivAt.continuousAt hc0 hc hl).continuousWithinAt
+  have pts : BaseVFPoints S := M.baseVFPoints hS
+  refine ⟨?_, ?_⟩
+  · intro A B f hf
+    let e := f.toEssential
+    let D := fromSorted e.domain
+    let m := IntegrationTCVF.Section4.EssentialBijection.mapExt e
+    have himg := (IntegrationTCVF.Section4.measured_mapExt_bijOn e).image_eq
+    obtain ⟨γ, hγ, _, hrad⟩ := IntegrationTCVF.Section4.IsProperCovariantOver.exists_uniform
+      I pts hf
+    have fibers {s t} {a : Fin k → K} (ha : a ∈ fiberDom D m s t) :
+        IsInvariant 𝒪 (fun _ => γ) (fiberDom D m s t) ∧
+          IsInvariant 𝒪 (fun _ => γ) (fiberRan D m s t) := by
+      have hw : Fin.append s t ∈ fiberIndex D m := by
+        simpa [fiberIndex] using ⟨a, ha⟩
+      obtain ⟨_, _, _, _, _, _, hd, hr⟩ := hrad _ hw
+      simpa only [leftPart_append, rightPart_append] using And.intro hd hr
+    have hD : IsProperInvariant 𝒪 D :=
+      ⟨hf.bounded_dom, hf.doublyBounded_dom, γ, hγ, fun s =>
+        (IntegrationTCVF.Section4.isInvariant_const_iff hγ).mpr fun a ha b hb => by
+          have ha' : a ∈ fiberDom D m s (m (a, s)).2 := ⟨ha, rfl⟩
+          exact ((IntegrationTCVF.Section4.isInvariant_const_iff hγ).mp
+            (fibers ha').1 a ha' hb).1⟩
+    have hR : IsProperInvariant 𝒪 (m '' D) :=
+      ⟨hf.bounded_ran, hf.doublyBounded_ran, γ, hγ, fun t =>
+        (IntegrationTCVF.Section4.isInvariant_const_iff hγ).mpr (by
+          rintro b ⟨⟨a, s⟩, ha, hab⟩ c hc
+          have ha' : a ∈ fiberDom D m s t := ⟨ha, congrArg Prod.snd hab⟩
+          have hb' : b ∈ fiberRan D m s t := ⟨a, ha', congrArg Prod.fst hab⟩
+          obtain ⟨a', ha', he⟩ :=
+            (IntegrationTCVF.Section4.isInvariant_const_iff hγ).mp (fibers ha').2 b hb' hc
+          exact ⟨(a', s), ha'.1, Prod.ext he ha'.2⟩)⟩
+    exact ⟨(IntegrationTCVF.Section4.isProperInvariantOver_iff I pts).mpr
+        ⟨IntegrationTCVF.Section4.mixedPred_graph_domain hf.definable, hD⟩,
+      himg ▸ (IntegrationTCVF.Section4.isProperInvariantOver_iff I pts).mpr
+        ⟨IntegrationTCVF.Section4.mixedPred_image hf.definable, hR⟩,
+      IntegrationTCVF.Section4.measured_eq_interior I e hD,
+      IntegrationTCVF.Section4.measured_eq_interior I e.symm (himg ▸ hR)⟩
+  · intro A B C f g hf hg
+    have hgraph := IntegrationTCVF.Section4.measured_mapExt_graph
+      (f.comp (M.muVFInputs dim) g).toEssential
+    obtain ⟨c, hc0, hc⟩ := I.section2.nontrivial
+    have hcont {r r' : ℕ} {D : Set Pts[k, r]} {m : Pts[k, r] → Pts[k, r']}
+        (h : ∀ s t, ∀ a ∈ fiberDom D m s t, ∃ l, HasValDerivAt 𝒪 (fiberMap m s) l a) :
+        ∀ s t, ContinuousOn (fiberMap m s) (fiberDom D m s t) := by
+      intro s t a ha
+      obtain ⟨l, hl⟩ := h s t a ha
+      exact (IntegrationTCVF.Section4.HasValDerivAt.continuousAt hc0 hc hl).continuousWithinAt
+    constructor
+    · intro hfc hgc
+      have hf' := (IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+        I pts hf.definable hfc).mp hf
+      have hg' := (IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+        I pts hg.definable hgc).mp hg
+      obtain ⟨hmid, hd, hr, hc, hcov⟩ :=
+        IntegrationTCVF.Section4.EssentialBijection.comp_continuous_properCovariant
+          I dim A.definable B.definable C.definable f.toEssential g.toEssential hf' hg' hfc hgc
+      exact ⟨⟨hmid, hd, hr⟩, hc,
+        (IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+          I pts hgraph hc).mpr hcov⟩
+    · intro hfd hgd
+      have hf' := (IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+        I pts hf.definable (hcont hfd)).mp hf
+      have hg' := (IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+        I pts hg.definable (hcont hgd)).mp hg
+      obtain ⟨hmid, hd, hr, hderiv, hcov⟩ :=
+        IntegrationTCVF.Section4.EssentialBijection.comp_valuativelyDifferentiable_properCovariant
+          I dim A.definable B.definable C.definable f.toEssential g.toEssential hf' hg' hfd hgd
+      exact ⟨⟨hmid, hd, hr⟩, hderiv,
+        (IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+          I pts hgraph (hcont hderiv)).mpr hcov⟩
 
 /-- Remark 4.27 for `μVF^◇[k]`. Diamond morphisms are continuous proper covariant
 bijections of the carriers and have inverse diamond morphisms. The carrier maps satisfy
@@ -1615,15 +1600,18 @@ theorem remark_4_27 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     ∀ {S : SortedSubstructure M₀},
       ∀ (hS : IsStandingBase S) (hSmall : IsSmallBase M.toSection2Standing S), ∀ k : ℕ,
       let dim := M.vfDimensionInputs lit hS hSmall
+      let proper {A : MuVFObject M₀ S k} :=
+        IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver
+          M.covarianceInputs (M.baseVFPoints hS) (A := A)
       (∀ {A B : MuVFObject M₀ S k},
-        IntegrationTCVF.Section4.MuVFObject.IsProperInvariantObject B →
+        IsProperInvariantPairOver S (fromSorted B.carrier)
+          (IntegrationTCVF.Section4.MuVFObject.formExt B) →
         ∀ f : DiamondHom A B,
           let D := fromSorted A.carrier
           let R := fromSorted B.carrier
           BijOn f.map D R ∧
             (∀ s t, ContinuousOn (fiberMap f.map s) (fiberDom D f.map s t)) ∧
-            -- 4.2: upgrade to the tuple notion
-            IsProperCovariant (L := L) 𝒪 𝒫 D f.map ∧ BaseRadii[S, D, f.map] ∧
+            IsProperCovariantOver S D f.map ∧
             ∃ g : DiamondHom B A,
               (∀ x ∈ D, g.map (f.map x) = x) ∧ ∀ y ∈ R, f.map (g.map y) = y) ∧
       (∀ {A B C D : MuVFObject M₀ S k} (f : DiamondMor A B)
@@ -1633,20 +1621,23 @@ theorem remark_4_27 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
           IntegrationTCVF.Section4.DiamondMor.comp f
             (IntegrationTCVF.Section4.DiamondMor.comp g h)) ∧
       (∀ {A B : MuVFObject M₀ S k}
-        (hA : IntegrationTCVF.Section4.MuVFObject.IsProperInvariantObject A)
-        (hB : IntegrationTCVF.Section4.MuVFObject.IsProperInvariantObject B)
+        (hA : IsProperInvariantPairOver S (fromSorted A.carrier)
+          (IntegrationTCVF.Section4.MuVFObject.formExt A))
+        (hB : IsProperInvariantPairOver S (fromSorted B.carrier)
+          (IntegrationTCVF.Section4.MuVFObject.formExt B))
         (f : DiamondMor A B),
-        let idA := IntegrationTCVF.Section4.DiamondMor.id A hA
-        let idB := IntegrationTCVF.Section4.DiamondMor.id B hB
+        let idA := IntegrationTCVF.Section4.DiamondMor.id A (proper.mpr hA)
+        let idB := IntegrationTCVF.Section4.DiamondMor.id B (proper.mpr hB)
         let g := IntegrationTCVF.Section4.DiamondMor.symm
-          M.covarianceInputs (M.muVFInputs dim) hB f
+          M.covarianceInputs (M.muVFInputs dim) (proper.mpr hB) f
         IntegrationTCVF.Section4.DiamondMor.comp idA f = f ∧
           IntegrationTCVF.Section4.DiamondMor.comp f idB = f ∧
           IntegrationTCVF.Section4.DiamondMor.comp f g = idA ∧
           IntegrationTCVF.Section4.DiamondMor.comp g f = idB) ∧
       (1 ≤ k → ∃ (A : MuVFObject M₀ S k)
-        (hA : IntegrationTCVF.Section4.MuVFObject.IsProperInvariantObject A)
-        (f : DiamondMor A A), f ≠ IntegrationTCVF.Section4.DiamondMor.id A hA) := by
+        (hA : IsProperInvariantPairOver S (fromSorted A.carrier)
+          (IntegrationTCVF.Section4.MuVFObject.formExt A))
+        (f : DiamondMor A A), f ≠ IntegrationTCVF.Section4.DiamondMor.id A (proper.mpr hA)) := by
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
@@ -1656,6 +1647,9 @@ theorem remark_4_27 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   have dim := M.vfDimensionInputs lit hS hSmall
   have I := M.covarianceInputs
   have Idim := M.muVFInputs dim
+  have proper {A : MuVFObject M₀ S k} :=
+    IntegrationTCVF.Section4.MuVFObject.isProperInvariantObject_iff_pairOver
+      I (M.baseVFPoints hS) (A := A)
   refine ⟨?_, fun f g h => IntegrationTCVF.Section4.DiamondMor.comp_assoc f g h, ?_, ?_⟩
   · intro A B hB f
     have hgraph : MixedPred (J := L) S (GraphOn (fromSorted A.carrier) f.map) := by
@@ -1672,11 +1666,15 @@ theorem remark_4_27 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
         exact IntegrationTCVF.Section4.mixedPred_graph_comp (f := step.map) (g := g) step.graph hg
     obtain ⟨hc, hcov⟩ :=
       IntegrationTCVF.Section4.DiamondHom.continuous_properCovariant I f
-    exact ⟨IntegrationTCVF.Section4.DiamondHom.bijOn f, hc, hcov,
-      base_covariance_radii M hS hgraph hc hcov,
+    have hB := proper.mpr hB
+    exact ⟨IntegrationTCVF.Section4.DiamondHom.bijOn f, hc,
+      (IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+        I (M.baseVFPoints hS) hgraph hc).mpr hcov,
       IntegrationTCVF.Section4.DiamondHom.symm I Idim hB f,
       IntegrationTCVF.Section4.DiamondHom.symm_map I Idim hB f⟩
   · intro A B hA hB f
+    have hA := proper.mpr hA
+    have hB := proper.mpr hB
     exact ⟨IntegrationTCVF.Section4.DiamondMor.id_comp hA f,
       IntegrationTCVF.Section4.DiamondMor.comp_id hB f,
       IntegrationTCVF.Section4.DiamondMor.comp_symm I Idim hA hB f,
@@ -1685,7 +1683,7 @@ theorem remark_4_27 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     obtain ⟨c, hcS, hc0, hc⟩ := exists_small_base_element hS
     obtain ⟨A, hA, f, x, hx, hne⟩ :=
       IntegrationTCVF.Section4.exists_nontrivial_diamondHom I hk hcS hc0 hc
-    refine ⟨A, hA, IntegrationTCVF.Section4.DiamondMor.mk f, fun h => ?_⟩
+    refine ⟨A, proper.mp hA, IntegrationTCVF.Section4.DiamondMor.mk f, fun h => ?_⟩
     have he : (IntegrationTCVF.Section4.DiamondHom.setoid A A).r f
         (IntegrationTCVF.Section4.DiamondHom.id A hA) := Quotient.exact h
     exact hne (he hx)
@@ -1701,15 +1699,18 @@ theorem remark_4_27_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     ∀ {S : SortedSubstructure M₀},
       ∀ (hS : IsStandingBase S) (hSmall : IsSmallBase M.toSection2Standing S), ∀ k : ℕ,
       let dim := M.vfDimensionInputs lit hS hSmall
+      let proper {A : MuGammaVFObject M₀ S k} :=
+        IntegrationTCVF.Section4.MuGammaVFObject.isProperInvariantObject_iff_pairOver
+          M.covarianceInputs (M.baseVFPoints hS) (A := A)
       (∀ {A B : MuGammaVFObject M₀ S k},
-        IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject B →
+        IsProperInvariantGammaPairOver S (fromSorted B.carrier)
+          (IntegrationTCVF.Section4.MuGammaVFObject.formExt B) →
         ∀ f : GammaDiamondHom A B,
           let D := fromSorted A.carrier
           let R := fromSorted B.carrier
           BijOn f.map D R ∧
             (∀ s t, ContinuousOn (fiberMap f.map s) (fiberDom D f.map s t)) ∧
-            -- 4.2: upgrade to the tuple notion
-            IsProperCovariant (L := L) 𝒪 𝒫 D f.map ∧ BaseRadii[S, D, f.map] ∧
+            IsProperCovariantOver S D f.map ∧
             ∃ g : GammaDiamondHom B A,
               (∀ x ∈ D, g.map (f.map x) = x) ∧ ∀ y ∈ R, f.map (g.map y) = y) ∧
       (∀ {A B C D : MuGammaVFObject M₀ S k} (f : GammaDiamondMor A B)
@@ -1719,20 +1720,24 @@ theorem remark_4_27_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
           IntegrationTCVF.Section4.GammaDiamondMor.comp f
             (IntegrationTCVF.Section4.GammaDiamondMor.comp g h)) ∧
       (∀ {A B : MuGammaVFObject M₀ S k}
-        (hA : IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject A)
-        (hB : IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject B)
+        (hA : IsProperInvariantGammaPairOver S (fromSorted A.carrier)
+          (IntegrationTCVF.Section4.MuGammaVFObject.formExt A))
+        (hB : IsProperInvariantGammaPairOver S (fromSorted B.carrier)
+          (IntegrationTCVF.Section4.MuGammaVFObject.formExt B))
         (f : GammaDiamondMor A B),
-        let idA := IntegrationTCVF.Section4.GammaDiamondMor.id A hA
-        let idB := IntegrationTCVF.Section4.GammaDiamondMor.id B hB
+        let idA := IntegrationTCVF.Section4.GammaDiamondMor.id A (proper.mpr hA)
+        let idB := IntegrationTCVF.Section4.GammaDiamondMor.id B (proper.mpr hB)
         let g := IntegrationTCVF.Section4.GammaDiamondMor.symm
-          M.covarianceInputs (M.muVFInputs dim) hB f
+          M.covarianceInputs (M.muVFInputs dim) (proper.mpr hB) f
         IntegrationTCVF.Section4.GammaDiamondMor.comp idA f = f ∧
           IntegrationTCVF.Section4.GammaDiamondMor.comp f idB = f ∧
           IntegrationTCVF.Section4.GammaDiamondMor.comp f g = idA ∧
           IntegrationTCVF.Section4.GammaDiamondMor.comp g f = idB) ∧
       (1 ≤ k → ∃ (A : MuGammaVFObject M₀ S k)
-        (hA : IntegrationTCVF.Section4.MuGammaVFObject.IsProperInvariantObject A)
-        (f : GammaDiamondMor A A), f ≠ IntegrationTCVF.Section4.GammaDiamondMor.id A hA) := by
+        (hA : IsProperInvariantGammaPairOver S (fromSorted A.carrier)
+          (IntegrationTCVF.Section4.MuGammaVFObject.formExt A))
+        (f : GammaDiamondMor A A),
+        f ≠ IntegrationTCVF.Section4.GammaDiamondMor.id A (proper.mpr hA)) := by
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
@@ -1742,6 +1747,9 @@ theorem remark_4_27_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
   have dim := M.vfDimensionInputs lit hS hSmall
   have I := M.covarianceInputs
   have Idim := M.muVFInputs dim
+  have proper {A : MuGammaVFObject M₀ S k} :=
+    IntegrationTCVF.Section4.MuGammaVFObject.isProperInvariantObject_iff_pairOver
+      I (M.baseVFPoints hS) (A := A)
   refine ⟨?_, fun f g h => IntegrationTCVF.Section4.GammaDiamondMor.comp_assoc f g h, ?_, ?_⟩
   · intro A B hB f
     have hgraph : MixedPred (J := L) S (GraphOn (fromSorted A.carrier) f.map) := by
@@ -1758,11 +1766,15 @@ theorem remark_4_27_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
         exact IntegrationTCVF.Section4.mixedPred_graph_comp (f := step.map) (g := g) step.graph hg
     obtain ⟨hc, hcov⟩ :=
       IntegrationTCVF.Section4.GammaDiamondHom.continuous_properCovariant I f
-    exact ⟨IntegrationTCVF.Section4.GammaDiamondHom.bijOn f, hc, hcov,
-      base_covariance_radii M hS hgraph hc hcov,
+    have hB := proper.mpr hB
+    exact ⟨IntegrationTCVF.Section4.GammaDiamondHom.bijOn f, hc,
+      (IntegrationTCVF.Section4.isProperCovariantOver_iff_isProperCovariant
+        I (M.baseVFPoints hS) hgraph hc).mpr hcov,
       IntegrationTCVF.Section4.GammaDiamondHom.symm I Idim hB f,
       IntegrationTCVF.Section4.GammaDiamondHom.symm_map I Idim hB f⟩
   · intro A B hA hB f
+    have hA := proper.mpr hA
+    have hB := proper.mpr hB
     exact ⟨IntegrationTCVF.Section4.GammaDiamondMor.id_comp hA f,
       IntegrationTCVF.Section4.GammaDiamondMor.comp_id hB f,
       IntegrationTCVF.Section4.GammaDiamondMor.comp_symm I Idim hA hB f,
@@ -1771,7 +1783,7 @@ theorem remark_4_27_gamma (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
     obtain ⟨c, hcS, hc0, hc⟩ := exists_small_base_element hS
     obtain ⟨A, hA, f, x, hx, hne⟩ :=
       IntegrationTCVF.Section4.exists_nontrivial_gammaDiamondHom I hk hcS hc0 hc
-    refine ⟨A, hA, IntegrationTCVF.Section4.GammaDiamondMor.mk f, fun h => ?_⟩
+    refine ⟨A, proper.mp hA, IntegrationTCVF.Section4.GammaDiamondMor.mk f, fun h => ?_⟩
     have he : (IntegrationTCVF.Section4.GammaDiamondHom.setoid A A).r f
         (IntegrationTCVF.Section4.GammaDiamondHom.id A hA) := Quotient.exact h
     exact hne (he hx)
