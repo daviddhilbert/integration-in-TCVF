@@ -144,6 +144,8 @@ public import TCVFSection3.ValueLinearParts
 public import TCVFSection3.ValueTameness
 public import TCVFSection3.MuGammaGroupoid
 public import TCVFSection3.NormalizedCalculus
+public import TCVFSection3.RVHomClosure
+public import TCVFSection3.Remark35RVGroupoid
 
 /-!
 # Section 3 · Grothendieck semirings
