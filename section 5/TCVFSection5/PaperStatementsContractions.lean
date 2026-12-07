@@ -11,6 +11,7 @@ public import TCVFSection5.PaperProperHeads
 public import TCVFSection5.PaperProperLift
 public import TCVFSection5.PaperProperComparisons
 public import TCVFSection5.PaperProperCounterexample
+public import TCVFSection5.Lemma514Certified
 
 /-!
 # Standard contractions in the paper's form
@@ -189,5 +190,10 @@ alias lemma_5_24_db := IntegrationTCVF.Section5.TCVFModel.lemma_5_24_db_paperPro
 
 /-- **Lemma 5.24**, proper version, for all proper paper contractions in any two orders. -/
 alias standardContractions_ispDb := IntegrationTCVF.Section5.TCVFModel.standardContractions_ispDb_paperProper
+
+/-- **Lemma 5.14**: a proper invariant pair admits, in every order, a proper standard contraction
+of its form graph in the sense of Definition 5.13 whose heads have proper special covariant chains
+on every fiber (`PaperProperRun.IsProperFibered`). -/
+alias lemma_5_14_paper := IntegrationTCVF.Section5.TCVFModel.lemma_5_14_paper
 
 end IntegrationTCVF.Section5.Paper
