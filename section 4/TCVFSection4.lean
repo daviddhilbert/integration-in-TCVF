@@ -56,6 +56,7 @@ public import TCVFSection4.RelativelyUnaryRV
 public import TCVFSection4.NormalizedJacobianChain
 public import TCVFSection4.RelativelyUnaryChains
 public import TCVFSection4.LiftFactorization
+public import TCVFSection4.LiftFactorizationPaper
 public import TCVFSection4.GammaDiamond
 public import TCVFSection4.DiamondComposition
 public import TCVFSection4.SimultaneousSpecial
