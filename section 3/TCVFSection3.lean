@@ -143,6 +143,7 @@ public import TCVFSection3.JacobianSigns
 public import TCVFSection3.ValueLinearParts
 public import TCVFSection3.ValueTameness
 public import TCVFSection3.MuGammaGroupoid
+public import TCVFSection3.NormalizedCalculus
 
 /-!
 # Section 3 · Grothendieck semirings
