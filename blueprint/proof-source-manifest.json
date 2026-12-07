@@ -1,5 +1,5 @@
 {
-  "proof_revision": "80fb3c1f42a4e2618d338932707875f8e884bcc621faef15e0769da18902599b",
+  "proof_revision": "970d7f290436cfa0e9af07190a38b6fd71993fee40253d5558210aa2615d8740",
   "pins": {
     "generalized_euler_section2": "fc88d5f750fe0d29e71ce1a211514256ac0e4ada",
     "generalized_euler_section3": "fc88d5f750fe0d29e71ce1a211514256ac0e4ada",
@@ -7,26 +7,26 @@
     "generalized_euler_section5": "fc88d5f750fe0d29e71ce1a211514256ac0e4ada"
   },
   "sha256": {
-    "paper/integration-tcvf.tex": "b364f2fe0ab1406d8cc3907fab0104b47a4bb7b426cbf12f646b809a524e848e",
+    "paper/integration-tcvf.tex": "ce9094f57620b6ba9c7c7c31aa1714a192e04956f2ad171ac68e3cf1b96b5276",
     "section 2/lakefile.toml": "d7aac30bf41e6fbee22db00a858d502387f294058ad6ecd201c479bf144ee4d0",
     "section 2/lake-manifest.json": "802d713896c658db0f8b6e4685d9ee931cd8af316619a68c9bac67bb05a16f11",
     "section 2/lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
-    "section 2/TCVFSection2.lean": "761874b92224ec770a27aea16e91f3c9e2772bd306bb10934a6d23e7b294b07e",
+    "section 2/TCVFSection2.lean": "3d5ff3e8e2f3ba87665607ed1236ade47a679cfb1008b79f4e5cf3865255f16e",
     "section 3/lakefile.toml": "0e91207d1c3da16453fb984e6d02b3a107c86707323b94c104eeb7914e97531a",
     "section 3/lake-manifest.json": "c37b526a84877d7d27ee3d03478bf82e343427ee19b430945c0fab8b5bcb52ab",
     "section 3/lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
-    "section 3/TCVFSection3.lean": "a7af083494cdee2a8d439ede035dd03e79d3941eed1bc20968bbeb2cb528b627",
+    "section 3/TCVFSection3.lean": "5dbef6131e41ed449e9fec04643aa17fee90b870e8fbdc6732bcaa74104c2b23",
     "section 4/lakefile.toml": "2dbc487f34abb6436cae63baa324bbe783a3d6a0fa2aa258eb7910ece8dd2eff",
     "section 4/lake-manifest.json": "5c71f436d9f96a17eec4aead5f778ac5d2fcdfaa432ed33a06a7429a3353ee35",
     "section 4/lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
-    "section 4/TCVFSection4.lean": "08a84a67d724fee44fbc1c26e8368ca26fa45a458a88379c6f9c844328956ba1",
+    "section 4/TCVFSection4.lean": "fdef297e0eccb95efa68717ae674ed3cbd4d2c3d66a213f95960d347eb0e19bd",
     "section 5/lakefile.toml": "2360c493bdb3fbe7c935a64349d3c499192827b57e198e85073d2b3396c946b5",
     "section 5/lake-manifest.json": "c56e2e669ad2a2cb81959d79f6914ca679d74bd4b5f5eed4ff5f696bfa4be7d1",
     "section 5/lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
-    "section 5/TCVFSection5.lean": "58082d1d0d6fdc52cb21a12cd655cb75fcb40701481ef146cd490956d526fed5",
-    "section 2/README.md": "854071b653ec1bdbb0173f35af588bf0ce9c4863f05b24d1d7055a792b024f8e",
-    "section 3/README.md": "eea986622cb9580de48a7e27c539876e53c1736b5f6f6e197d3d24c1f33284fd",
-    "section 4/README.md": "657f086312876b73df71043e66bc181b95911ec36be0fb79de915e7909e492df",
-    "section 5/README.md": "8711847da31bd020d680ae31082434d5a28372bb1a866063ae851ed67df887d4"
+    "section 5/TCVFSection5.lean": "082ec92cf3af4453b21997e7a02fd3e1a0ce3f513e35ce06edcbcc3916f4cb3f",
+    "section 2/README.md": "b86f3a90886e3c3c8c4787eae06059031558e7dd71c7c2f47c5c03208c857fd5",
+    "section 3/README.md": "a74722567ed89fba1df758c0b4d3f52b26e53bcd4686d099007c501b17b8c6c4",
+    "section 4/README.md": "6fe6e1b440aa114157da23fbbd52794db26cd8f6701758a96d2e92d4052a1ef6",
+    "section 5/README.md": "02d94d4e8a8a3d82e105e92edf90b0e3f9d224550fab54aae348975c108182b0"
   }
 }

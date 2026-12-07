@@ -1,9 +1,13 @@
 # Blueprint
 
 This blueprint follows the final text of Yimu Yin’s *Integration in power-bounded T-convex valued
-fields*. It includes every numbered item printed in Sections 2–5, with links to the corresponding
-Lean 4 declarations. The Introduction has no numbered items. Each node records what is
-formalized and any differences in scope.
+fields*. It includes every numbered item printed in Sections 2–5. The Introduction has no
+numbered items. Each node links first to the Lean statement of the item in the paper's form, in the
+namespace `IntegrationTCVF.Section<N>.Paper` (for a definition or notation, to its encoding), and
+then to a few underlying declarations. Its Lean status is `formalized` when that statement says what
+the paper says, exactly or by a faithful encoding, and `partial` otherwise; a scope note says how
+the Lean statement reads the paper where the text leaves a choice. Question 4.15, which the paper
+leaves open, is `not formalized`: Lean states it as a proposition, without proof.
 [Paper source](../paper/integration-tcvf.tex) · [Published blueprint](https://daviddhilbert.github.io/integration-in-TCVF/) · [Dependency graph](https://daviddhilbert.github.io/integration-in-TCVF/dependency-graph.svg)
 
 ## Files

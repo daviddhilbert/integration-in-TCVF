@@ -42,12 +42,30 @@ python3 scripts/axiom_audit.py "section 2" "section 3" "section 4" "section 5"
 
 ## Status
 
-Sections 2–5 are formalized, with no `sorry`; every declaration passes the axiom audit. Each
-section README lists every numbered statement of its section with the Lean declarations and
-modules that prove it, the conventions of the Lean statements, and the inputs: results of the
-first paper (with the canonical models in which its formalization derives them), results of earlier
-sections, and results from the literature that the paper cites. Where a Lean statement differs
-from the paper's, the README says how.
+Every numbered statement of Sections 2–5 has a Lean statement in the form the paper gives it. These
+are collected in the modules `TCVFSection<N>/PaperStatements*.lean`, namespace
+`IntegrationTCVF.Section<N>.Paper`, and each section README has a table from items to them. There is
+no `sorry`, and every declaration passes the axiom audit. Question 4.15 is open; it is stated as a
+proposition, without proof.
+
+The paper statements assume only the paper's standing hypotheses and the literature it cites:
+
+- `Section2Standing` (section 2): a sufficiently saturated model of the theory, formalized as a model
+  saturated in its own cardinality (the usual monster-model convention), with the first paper's
+  hypotheses;
+- `Section2Literature` and `PaperLiterature` (sections 2 and 3): the results from the literature
+  that the paper cites, each field with its source. One of them goes slightly beyond the wording of
+  its source: the family and Fubini properties of the bounded Euler characteristic of Kageyama and
+  Fujita are short consequences of their Proposition 19, not stated there;
+- `PaperModel` (section 4), which holds `Section2Standing`, and `TCVFModel` (section 5), which adds
+  `PaperLiterature`;
+- `IsStandingBase` and `IsSmallBase`: from Section 3 on, the base is VF-generated, small, and has
+  nontrivial value group.
+
+No result of this paper is taken as a hypothesis. Where the paper's text leaves a choice, the
+section READMEs and the blueprint say how the Lean statement reads it. Examples are the
+regularization that the paper substitutes tacitly, the recoding of RV coordinates, and morphisms as
+essential bijections.
 
 ## Blueprint
 
