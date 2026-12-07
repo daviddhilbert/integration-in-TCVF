@@ -44,8 +44,10 @@ takes only those of `std`, `lit`, `hS` and `hsmall` that it uses. In particular 
 at `1` of the residue powers (Miller, `PowerDerivatives`) are `Standing.pd std lit S`, proved
 from the model by `powerDerivativesOfModel`, and the constant-rank fibres of the residue field,
 from which the Jacobian sign pieces of definable bijections are derived
-(`hasJacobianSignPieces_of_constantRank`), are `Standing.constRank std lit`. The only further
-hypotheses are the Euler characteristics `χ` of `|Γ|` in §3.2, which the paper fixes.
+(`hasJacobianSignPieces_of_constantRank`), are `Standing.constRank std lit`. The Euler
+characteristics `χ_g` and `χ_b` of `|Γ|` used in §3.2 are `Standing.chiG lit` and
+`Standing.chiB lit`, from the literature fields `PaperLiterature.eulerGeometric` and
+`PaperLiterature.eulerBounded`.
 
 In this file and in `TCVFSection3.PaperStatements` the instances of `d` are put in scope by the
 macros `canonical% d`, `values% d` and `signed% d S` of `TCVFSection3.StandingBase` and by

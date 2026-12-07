@@ -20,7 +20,8 @@ import all Section4.SignedShears
 The statements of §3.2 (Notation 3.20 to Proposition 3.31) take as hypotheses the exponent action
 on `|Γ|`, a linear value section, the parameter sets `G`, `A`, `B` of the base, the definability of
 the coordinate primitives, the residue–value separation of definable `RV`-sets, the ordered
-`E`-vector space structure of `|Γ|` and the o-minimal Euler characteristic of the residue field.
+`E`-vector space structure of `|Γ|`, the o-minimal Euler characteristic of the residue field and
+the two Euler characteristics of `|Γ|`.
 In the paper these are facts about the saturated model and the small base `S`. This file derives
 each of them for a canonical model `d` under the standing hypotheses of Section 2
 (`std : Section2Standing d`), the literature of Section 3 (`lit : PaperLiterature d`) and, where
@@ -41,6 +42,9 @@ types of the hypotheses of the statements in `TCVFSection3.PaperStatements`.
   Lemma 3.16 over the base) and `separateValue` (value factors with definable pullbacks, the form
   taken by Lemma 3.16 with parameters), and the residue traces `trace`.
 * The Euler characteristic of `K₊ RES[*]`: `ordinary`, with `unitLine`.
+* The Euler characteristics `χ_g` and `χ_b` of `|Γ|` (Notation 3.20): `chiG` and `chiB`, with
+  `chiG_rayValue` and `chiB_rayValue` (from `PaperLiterature.eulerGeometric` and
+  `PaperLiterature.eulerBounded`).
 
 Only `gsat` and `affine` use the smallness of `S`; the other data exist for every substructure `S`.
 
@@ -619,5 +623,31 @@ theorem unitLine {d : CanonicalQEModel Th Tv F powerGraph K} (std : Section2Stan
   exact residueFamilyWeight_unitLine d.ring d.convex d.rvPowers.pow S (T d S)
     (residueEuler std lit S) (residueSlice std S) _ _ _ rfl
     (exists_residueEuler std lit S).choose_spec
+
+/-! ### The Euler characteristics `χ_g` and `χ_b` of `|Γ|` -/
+
+/-- The geometric Euler characteristic `χ_g = χ_{Γ,g}` of `|Γ|`, in the language of ordered
+`E`-vector spaces (`PaperLiterature.eulerGeometric`). -/
+def chiG {d : CanonicalQEModel Th Tv F powerGraph K} (lit : PaperLiterature d) :
+    values% d EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E) :=
+  values% d lit.eulerGeometric.choose
+
+omit [IsStrictOrderedRing E] in
+/-- `χ_g(0, ∞) = -1`. -/
+theorem chiG_rayValue {d : CanonicalQEModel Th Tv F powerGraph K} (lit : PaperLiterature d) :
+    values% d (chiG lit).rayValue = -1 :=
+  values% d lit.eulerGeometric.choose_spec
+
+/-- The bounded Euler characteristic `χ_b = χ_{Γ,b}` of `|Γ|`, in the language of ordered
+`E`-vector spaces (`PaperLiterature.eulerBounded`). -/
+def chiB {d : CanonicalQEModel Th Tv F powerGraph K} (lit : PaperLiterature d) :
+    values% d EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E) :=
+  values% d lit.eulerBounded.choose
+
+omit [IsStrictOrderedRing E] in
+/-- `χ_b(0, ∞) = 0`. -/
+theorem chiB_rayValue {d : CanonicalQEModel Th Tv F powerGraph K} (lit : PaperLiterature d) :
+    values% d (chiB lit).rayValue = 0 :=
+  values% d lit.eulerBounded.choose_spec
 
 end IntegrationTCVF.Section3.Standing

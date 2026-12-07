@@ -1,6 +1,7 @@
 module
 
 public import TCVFSection2.Standing
+public import TCVFSection3.ConvolutionRing
 public import TCVFSection3.ResidueReflections
 public import Section2.PowerBounded
 public import Section2.NativeCoordinateGraphs
@@ -142,5 +143,42 @@ structure PaperLiterature [T.IsUniversal] (d : CanonicalQEModel T Tv F powerGrap
   by a definable power function (Miller's dichotomy setting). -/
   powerBounded : ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N] [L.Structure N],
     N ⊨ T → InterpretsOrderedFieldTerms (A := N) F → IsPowerBounded (K := N) L
+  /-- The geometric Euler characteristic `χ_g` of `|Γ|`: the o-minimal Euler characteristic of the
+  sets definable with parameters in the ordered `E`-vector space `|Γ|`, additive, invariant under
+  definable bijections, with finitely many values on the fibres of a definable family, level sets
+  definable over the parameters of the family and the projection formula; its value on a half-line
+  is `-1` (van den Dries, *Tame topology and o-minimal structures*, Chapter 4, §2). -/
+  eulerGeometric :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := positiveRVModule d.ring d.powers.pow d.rvPowers.pow d.rvPowers.agrees d.powers.zero
+      d.powers.one d.powers.add d.powers.mul
+    letI := unsignedValueModule d.ring d.powers.pow d.rvPowers.pow d.rvPowers.agrees d.powers.zero
+      d.powers.one d.powers.add d.powers.mul d.rvPowers.units
+    ∃ χ : EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E),
+      χ.rayValue = -1
+  /-- The bounded Euler characteristic `χ_b` of `|Γ|`, with value `0` on a half-line
+  (Kageyama–Fujita, *Grothendieck rings of o-minimal expansions of ordered abelian groups*,
+  arXiv math/0505341: Definition 24, with Lemmas 17–18, Proposition 19, Corollary 20 and
+  Proposition 23, for divisible ordered abelian groups by their Example 12; see also
+  Hrushovski–Kazhdan, *Integration in valued fields*, §9). Additivity, invariance under definable
+  bijections and the values on points and half-lines are stated there. The finiteness of the values
+  on the fibres of a definable family, the definability of their level sets and the projection
+  formula are not stated verbatim: they follow from Proposition 19 (on each cell of a decomposition
+  of the base the fibres have a constant value, and the part over the cell has the product value)
+  with Lemma 18, by summing over the finitely many cells. -/
+  eulerBounded :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := positiveRVModule d.ring d.powers.pow d.rvPowers.pow d.rvPowers.agrees d.powers.zero
+      d.powers.one d.powers.add d.powers.mul
+    letI := unsignedValueModule d.ring d.powers.pow d.rvPowers.pow d.rvPowers.agrees d.powers.zero
+      d.powers.one d.powers.add d.powers.mul d.rvPowers.units
+    ∃ χ : EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E),
+      χ.rayValue = 0
 
 end IntegrationTCVF.Section3
