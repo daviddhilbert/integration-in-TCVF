@@ -4,6 +4,9 @@ public import TCVFSection2.CanonicalCurveInputs
 public import TCVFSection2.DoublyBoundedImageDerived
 public import Section2.SmallImmediateAdjunction
 public import Section2.FieldReduct
+public import Section2.WeaklyOMinimalTheory
+public import Section3.CanonicalHigherDerivatives
+public import Section4.ResidueFamilyEuler
 
 /-!
 # The standing hypotheses of Section 2
@@ -37,7 +40,8 @@ noncomputable section
 namespace IntegrationTCVF.Section2
 
 open FirstOrder FirstOrder.Language Set Cardinal
-open GeneralizedEuler.Section2 GeneralizedEuler.Section3 GeneralizedEuler.Section5
+open GeneralizedEuler.Section2 GeneralizedEuler.Section3 GeneralizedEuler.Section4
+  GeneralizedEuler.Section5
 
 universe u
 
@@ -221,6 +225,115 @@ structure Section2Standing [T.IsUniversal] (d : CanonicalQEModel T Tv F powerGra
   small : μ < #K
   /-- van den Dries, Theorem B, in the form used for Lemma 2.31. -/
   valueGroup : ValueGroupLiterature d
+
+/-- The additional literature premises used by the numbered statements of Section 2
+in the canonical model `d`. -/
+structure Section2Literature [T.IsUniversal] (d : CanonicalQEModel T Tv F powerGraph K) :
+    Prop where
+  /-- The axiomatization of proper `T`-convex pairs by van den Dries and Lewenberg. -/
+  pairModels : ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N]
+    [L.Structure N] (O : ValuationSubring N),
+    InterpretsOrderedFieldTerms (A := N) F → N ⊨ T →
+    (letI := Preorder.topology N; IsTConvex L O) → O.valuation.IsNontrivial →
+    (letI := convexStructure O L; N ⊨ Tv)
+  /-- Dimension of finite unions (Macpherson–Marker–Steinhorn, Corollary 4.4). -/
+  mms44 : MMSFiniteUnionDimension.{u}
+  /-- Invariance of dimension under definable bijections
+  (Macpherson–Marker–Steinhorn, Theorem 4.7). -/
+  mms47 : MMSBijectionDimension.{u}
+  /-- The o-minimal Euler characteristic of the residue field
+  (van den Dries, *Tame topology*, Chapter 4, §2). -/
+  euler :
+    letI := d.field
+    letI := d.residueStructure
+    Nonempty (OrdinaryResidueEuler.{u} L (univ : Set (Residue d.ring)))
+  /-- The induced structure on the residue field (van den Dries, Theorem A). -/
+  residueDefinability :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := d.residueStructure
+    HasInducedResidueDefinability d.ring d.structureOn
+  /-- Residue sets over any parameter set with equal dimension and Euler characteristic
+  are definably bijective over those parameters (van den Dries, *Tame topology*, 8.2.11). -/
+  residueClassification :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.residueStructure
+    letI := residueOrderTopology d.ring d.convex
+    ∀ (euler : OrdinaryResidueEuler.{u} L (univ : Set (Residue d.ring)))
+      (B : Set (Residue d.ring)) {I J : Type} [Finite I] [Finite J]
+      {R : Set (I → Residue d.ring)} {Q : Set (J → Residue d.ring)}
+      (dR : B.Definable L R) (dQ : B.Definable L Q),
+      finiteTupleProjectionDimension R = finiteTupleProjectionDimension Q →
+      euler.weight R (dR.mono (subset_univ _)) = euler.weight Q (dQ.mono (subset_univ _)) →
+      ∃ e : R ≃ Q, B.Definable L (residueGraph d.ring (fun x => (e x).val))
+  /-- RV-dimension is invariant under definable bijections, as used in the first paper,
+  Theorem 2.31, via the dimension theorem of Macpherson–Marker–Steinhorn. -/
+  rvDimension :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := d.residueStructure
+    letI := rvOrderTopology d.ring d.convex
+    ∀ {I J : Type} [Finite I] [Finite J] {D : Set (I → RV0 d.ring)} {C : Set (J → RV0 d.ring)},
+      RVDefinablyEquivalent d.structureOn (fun _ => univ) D C →
+        finiteTupleProjectionDimension D = finiteTupleProjectionDimension C
+  /-- A definable residue set with empty interior is nowhere dense
+  (van den Dries, *Tame topology*, Chapter 4). -/
+  residueTame :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.residueStructure
+    letI := residueOrderTopology d.ring d.convex
+    ∀ n (R : Set (Fin n → Residue d.ring)), (univ : Set (Residue d.ring)).Definable L R →
+      interior R = ∅ → IsNowhereDense R
+  /-- Generic differentiability of definable residue functions for each word of partial
+  derivatives (van den Dries, *Tame topology*, Chapter 7, §3). -/
+  residueDifferentiability :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.residueStructure
+    letI := residueLinearOrder d.ring d.convex
+    letI := residue_isOrderedRing d.ring d.convex
+    letI := residueOrderTopology d.ring d.convex
+    ∀ {n : ℕ} (h : (Fin n → Residue d.ring) → Residue d.ring),
+      (univ : Set (Residue d.ring)).DefinableFun L h → ∀ w : List (Fin n),
+        interior {a | ¬ HasActualWordAt h a w} = ∅
+  /-- Generic unary differentiability and the mean value theorem for pure field functions
+  (van den Dries, *Tame topology*, Chapters 3 and 7). -/
+  pureUnaryCalculus :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    HasPureUnaryCalculus (K := K) L
+  /-- A finite decomposition into continuity cells for each pure unary field function
+  (van den Dries, *Tame topology*, Chapter 3). -/
+  unaryContinuityCells :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := Preorder.topology K
+    ∀ h : K → K, (univ : Set K).DefinableFun L (fun a : Fin 1 → K => h (a 0)) →
+      ∃ C : Finset (Set K), (⋃ B ∈ C, B) = Set.univ ∧
+        ∀ B ∈ C, IsUnaryCell B ∧ ContinuousOn h B
+  /-- Generic continuity of definable residue functions
+  (van den Dries, *Tame topology*, Chapter 6). -/
+  residueContinuity :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.residueStructure
+    letI := residueOrderTopology d.ring d.convex
+    letI : Fact (IsOrderConvex d.ring) := ⟨d.convex⟩
+    ∀ {n : ℕ}, HasGenericResidueContinuity (L := L) d.ring n
 
 namespace Section2Standing
 

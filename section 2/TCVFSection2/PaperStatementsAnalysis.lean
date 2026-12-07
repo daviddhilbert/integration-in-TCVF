@@ -1,12 +1,14 @@
 module
 
-public import TCVFSection2.Standing
+public import TCVFSection2.PaperStatementsCited
 public import TCVFSection2.DiscToDiscFixedBase
 public import TCVFSection2.AdjustC1FixedBase
 public import TCVFSection2.DarbouxOMinimal
 public import TCVFSection2.RVEuler
 public import TCVFSection2.RVClassification
 public import TCVFSection2.ResidueDifferential
+public import TCVFSection2.UnfoldingsCited
+public import TCVFSection2.PaperStatementsCited
 
 /-!
 # The numbered statements of Remark 2.11, Theorem 2.12, Lemmas 2.41–2.43 and Lemma 2.44
@@ -23,8 +25,9 @@ noncomputable section
 
 namespace IntegrationTCVF.Section2
 
-open FirstOrder FirstOrder.Language Set
+open FirstOrder FirstOrder.Language Set Cardinal
 open GeneralizedEuler.Section2 GeneralizedEuler.Section3 GeneralizedEuler.Section5
+open scoped BigOperators
 
 namespace Paper
 
@@ -134,32 +137,248 @@ alias lemma_2_43 := OMinimalFieldLiterature.lemma_2_43
 that is differentiable on an open set is continuous there. -/
 alias lemma_2_43_deriv := OMinimalFieldLiterature.lemma_2_43_deriv
 
-/-- **Remark 2.11.** For a set `U ⊆ RVⁿ` definable over the base with finitely many signed values,
-`χ(U)` is the sum over its signed values `γ` of the o-minimal Euler characteristic of the
-translate `U_γ / u_γ` in the residue field, for any choice of `u_γ ∈ U_γ`
-(`geometricRVEuler`). -/
-alias remark_2_11 := geometricRVEuler_eq_sum
+section Euler
 
-/-- **Remark 2.11**, the extension to sets in `RVⁿ × Γᵐ`: `χ(U)` is the sum of `χ` over the
-finitely many `Γ`-sections, each computed as in Remark 2.11 (`geometricRVGammaEuler`). -/
-alias remark_2_11_gamma := geometricRVGammaEuler_eq_sum
+local notation "O" => d.ring
+local notation "M" => d.structureOn
+local notation "DefRV[" A "]" U:arg => SortedDefinableOver M A
+  (Set.ofPred (fun a : ∀ s, RVVariables _ s → CanonicalSort O s => a TCsort.rv ∈ U))
 
-/-- **Remark 2.11**, the extension to finite disjoint unions: `χ` of a tagged union is the sum
-of `χ` of its parts (`geometricTaggedRVEuler`). -/
-alias remark_2_11_tagged := geometricTaggedRVEuler_append
+/-- The Euler characteristic in Remark 2.11 for an RV set with finitely many signed values. -/
+@[expose] def rvEuler (std : Section2Standing d) (lit2 : Section2Literature d) :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := d.residueStructure
+    ∀ {A : ∀ s, Set (CanonicalSort O s)} {n : ℕ} {U : Set (Fin n → RV0 O)},
+      DefRV[A] U → (range fun x : U => signedValue O d.convex ∘ x.val).Finite → ℤ :=
+  geometricRVEuler std lit2.euler.some lit2.residueDefinability
 
-/-- **Theorem 2.12.** For sets `U, V` in `RV` definable over a small base, each with finitely many
-signed values, there is a bijection between them definable over the base exactly when they have
-the same `RV`-dimension and the same Euler characteristic `χ` of Remark 2.11. The inputs are the
-o-minimal Euler characteristic and the classification by dimension and Euler characteristic in
-the residue field (van den Dries, *Tame topology*, Chapter 4, §2 and 8.2.11), the induced
-structure on the residue field (Theorem A), and invariance of `RV`-dimension. -/
-alias theorem_2_12 := rvDefinablyEquivalent_iff_geometricRVEuler
+/-- The Euler characteristic in Remark 2.11 for a mixed set, summed over its Γ-sections. -/
+@[expose] def rvGammaEuler (std : Section2Standing d) (lit2 : Section2Literature d) :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := d.residueStructure
+    ∀ {A : ∀ s, Set (CanonicalSort d.ring s)} {n m : ℕ}
+    {U : Set ((Fin n → RV0 d.ring) × (Fin m → SignedValueGroup d.ring))},
+    SortedDefinableOver d.structureOn A (rvGammaPullback d.ring d.convex U) →
+    (rvGammaSignedValues d.ring d.convex U).Finite → ℤ :=
+  geometricRVGammaEuler std lit2.euler.some lit2.residueDefinability
 
-/-- **Lemma 2.44.** Outside a lower-dimensional set definable over the given names, the words of
-partial derivatives of the given functions exist on both the valued-field side and the residue
-side, and differential-polynomial evaluation commutes with residue (`lemma_2_44_actual`). -/
-alias lemma_2_44 := lemma_2_44_actual
+/-- The Euler characteristic in Remark 2.11 for a finite tagged union of mixed sets. -/
+@[expose] def taggedRVEuler (std : Section2Standing d) (lit2 : Section2Literature d) :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := d.residueStructure
+    ∀ {A : ∀ s, Set (CanonicalSort d.ring s)} {n m : ℕ}
+    {I : Type*} [Fintype I]
+    (U : I → Set ((Fin n → RV0 d.ring) × (Fin m → SignedValueGroup d.ring)))
+    (_hU : ∀ i, SortedDefinableOver d.structureOn A (rvGammaPullback d.ring d.convex (U i)))
+    (_fin : ∀ i, (rvGammaSignedValues d.ring d.convex (U i)).Finite), ℤ :=
+  geometricTaggedRVEuler std lit2.euler.some lit2.residueDefinability
+
+omit [IsStrictOrderedRing E] in
+set_option linter.style.haveILetI false in
+/-- **Remark 2.11.** The Euler characteristic is the sum over signed values `γ` of the
+o-minimal Euler characteristic of the translate `U_γ / u_γ`, for any choice of `u_γ ∈ U_γ`. -/
+theorem remark_2_11 (std : Section2Standing d) (lit2 : Section2Literature d) :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := d.residueStructure
+    ∀ {A : ∀ s, Set (CanonicalSort O s)} {n : ℕ} {U : Set (Fin n → RV0 O)}
+      (hU : DefRV[A] U) (fin : (range fun x : U => signedValue O d.convex ∘ x.val).Finite)
+      (point : range (fun x : U => signedValue O d.convex ∘ x.val) → Fin n → RV0 O)
+      (hp : ∀ γ, point γ ∈ rvSignedFiber O d.convex U γ.val),
+      letI := fin.fintype
+      rvEuler std lit2 hU fin =
+        ∑ γ, lit2.euler.some.weight (rvNormalize O (rvSignedFiber O d.convex U γ.val) (point γ))
+          (rvNormalize_signedFiber_definable std lit2.residueDefinability hU (hp γ)) :=
+  geometricRVEuler_eq_sum std lit2.euler.some lit2.residueDefinability
+
+omit [IsStrictOrderedRing E] in
+set_option linter.style.haveILetI false in
+/-- **Remark 2.11**, the extension to sets in `RVⁿ × Γᵐ`: the Euler characteristic is
+the sum of the normalized signed-fiber weights over the finitely many `Γ`-sections. -/
+theorem remark_2_11_gamma (std : Section2Standing d) (lit2 : Section2Literature d) :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := d.residueStructure
+    ∀ {A : ∀ s, Set (CanonicalSort d.ring s)} {n m : ℕ}
+    {U : Set ((Fin n → RV0 d.ring) × (Fin m → SignedValueGroup d.ring))}
+    (hU : SortedDefinableOver d.structureOn A (rvGammaPullback d.ring d.convex U))
+    (fin : (rvGammaSignedValues d.ring d.convex U).Finite)
+    (point : ∀ (δ : Prod.snd '' U)
+      (_γ : Set.range fun x : rvGammaFiber d.ring U δ.val =>
+        signedValue d.ring d.convex ∘ x.val),
+      Fin n → RV0 d.ring)
+    (mem : ∀ δ γ, point δ γ ∈ rvSignedFiber d.ring d.convex (rvGammaFiber d.ring U δ.val) γ.val),
+    letI := (rvGammaValues_finite d.ring d.convex fin).fintype
+    rvGammaEuler std lit2 hU fin =
+      ∑ δ : Prod.snd '' U,
+        letI := (rvGammaFiber_signedValues_finite d.ring d.convex fin δ.val).fintype
+        ∑ γ : Set.range (fun x : rvGammaFiber d.ring U δ.val =>
+          signedValue d.ring d.convex ∘ x.val),
+          lit2.euler.some.weight
+            (rvNormalize O (rvSignedFiber O d.convex (rvGammaFiber O U δ.val) γ.val) (point δ γ))
+            (rvNormalize_signedFiber_definable std lit2.residueDefinability
+              (rvGammaFiber_definable d hU δ.val) (mem δ γ)) :=
+  geometricRVGammaEuler_eq_sum std lit2.euler.some lit2.residueDefinability
+
+omit [IsStrictOrderedRing E] in
+set_option linter.style.haveILetI false in
+/-- **Remark 2.11**, the extension to finite disjoint unions: the Euler characteristic
+is additive under the disjoint union of two tagged families. -/
+theorem remark_2_11_tagged (std : Section2Standing d) (lit2 : Section2Literature d) :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := d.residueStructure
+    ∀ {A : ∀ s, Set (CanonicalSort d.ring s)} {n m : ℕ}
+    {I J : Type*} [Fintype I] [Fintype J]
+    (U : I → Set ((Fin n → RV0 d.ring) × (Fin m → SignedValueGroup d.ring)))
+    (V : J → Set ((Fin n → RV0 d.ring) × (Fin m → SignedValueGroup d.ring)))
+    (hU : ∀ i, SortedDefinableOver d.structureOn A (rvGammaPullback d.ring d.convex (U i)))
+    (hV : ∀ j, SortedDefinableOver d.structureOn A (rvGammaPullback d.ring d.convex (V j)))
+    (fU : ∀ i, (rvGammaSignedValues d.ring d.convex (U i)).Finite)
+    (fV : ∀ j, (rvGammaSignedValues d.ring d.convex (V j)).Finite),
+    taggedRVEuler std lit2 (Sum.elim U V)
+      (fun i => Sum.recOn i hU hV) (fun i => Sum.recOn i fU fV) =
+      taggedRVEuler std lit2 U hU fU +
+        taggedRVEuler std lit2 V hV fV :=
+  geometricTaggedRVEuler_append std lit2.euler.some lit2.residueDefinability
+
+set_option linter.style.haveILetI false in
+/-- **Theorem 2.12.** Two RV sets definable over a small base, each with finitely many signed
+values, are definably bijective over that base exactly when their RV-dimensions and the Euler
+characteristics of Remark 2.11 agree. -/
+theorem theorem_2_12 (std : Section2Standing d) (lit2 : Section2Literature d) :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := d.residueStructure
+    letI := rvOrderTopology O d.convex
+    ∀ (S : SortedSubstructure M) (_small : #(TaggedVar (fun s => (S.carrier s : Type u))) < #K)
+      {n m : ℕ} {U : Set (Fin n → RV0 O)} {V : Set (Fin m → RV0 O)}
+      (hU : DefRV[S.carrier] U) (hV : DefRV[S.carrier] V)
+      (finU : (range fun x : U => signedValue O d.convex ∘ x.val).Finite)
+      (finV : (range fun x : V => signedValue O d.convex ∘ x.val).Finite),
+      RVDefinablyEquivalent M S.carrier U V ↔
+        projectionDimension U = projectionDimension V ∧
+          rvEuler std lit2 hU finU = rvEuler std lit2 hV finV := by
+  letI := d.field
+  letI := d.order
+  letI := d.orderedRing
+  letI := d.languageStructure
+  letI := d.residueStructure
+  letI := rvOrderTopology O d.convex
+  intro S small
+  exact rvDefinablyEquivalent_iff_geometricRVEuler std lit2.euler.some lit2.residueDefinability
+    lit2.rvDimension S small (lit2.residueClassification lit2.euler.some (residueRV O ⁻¹' S.carrier .rv))
+
+end Euler
+
+omit [IsStrictOrderedRing E] in
+set_option linter.style.haveILetI false in
+/-- Every subset of `VF` definable with parameters in the valued field language is a finite union
+of convex sets: the Holly normal form (`CanonicalQEModel.canonical_unaryValuativeSet`). -/
+theorem _root_.IntegrationTCVF.Section2.Section2Standing.hasValuedUnaryConvexity
+    (std : Section2Standing d) :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    HasValuedUnaryConvexity L d.ring := by
+  letI := d.field
+  letI := d.order
+  letI := d.orderedRing
+  letI := d.languageStructure
+  letI := d.residueStructure
+  letI := convexStructure d.ring L
+  rw [hasValuedUnaryConvexity_iff]
+  intro B hB
+  let top : SortedSubstructure d.structureOn := topSubstructure
+  have hdef : SortedDefinableOver d.structureOn top.carrier
+      {v : ∀ s, MixedVariables 1 Empty s → CanonicalSort d.ring s | v .vf 0 ∈ B} :=
+    sortedDefinable_of_convexDefinable (O := d.ring) (hO := d.convex) (power := d.rvPowers.pow)
+      F.minusOne d.orderedTerms.realize_minusOne (Q := univ) hB top.carrier (subset_univ _)
+  exact (CanonicalQEModel.canonical_unaryValuativeSet d std.tcvf std.presentation std.residueModel
+    std.powers std.tyne std.vanDenDries top B hdef).finiteConvexUnion d.ring d.convex
+
+omit [IsStrictOrderedRing E] in
+set_option linter.style.haveILetI false in
+/-- **Lemma 2.44.** Let `W` be a residue-coordinate domain definable over the names `v`, and let
+`f j` (field side) and `g j` (residue side) be functions definable over `v` with `f j` reducing to
+`g j` over `W`. Outside a set `V ⊆ W` of dimension below `n`, definable over `v`, with `W ∖ V`
+open, the given words of partial derivatives exist at every lift on the field side and at the
+residue point on the residue side, the residue of each field-side word is the residue-side word,
+and differential-polynomial evaluation commutes with residue. -/
+theorem lemma_2_44 (std : Section2Standing d) (lit2 : Section2Literature d) :
+    letI := d.field
+    letI := d.order
+    letI := d.orderedRing
+    letI := d.languageStructure
+    letI := d.residueStructure
+    letI := Preorder.topology K
+    letI := residueLinearOrder d.ring d.convex
+    letI := residue_isOrderedRing d.ring d.convex
+    letI := residueOrderTopology d.ring d.convex
+    letI := rvOrderTopology d.ring d.convex
+    letI : Fact (IsOrderConvex d.ring) := ⟨d.convex⟩
+    ∀ {n : ℕ} {V : TCsort → Type u} (v : ∀ s, V s → CanonicalSort d.ring s)
+      {J : Type u} [Finite J] (W : Set (Fin n → Residue d.ring)),
+      SortedDefinableOver d.structureOn (fun s => range (v s))
+        {a : ∀ s, RVVariables (Fin n) s → CanonicalSort d.ring s | a .rv ∈ embeddedResidueSet d.ring W} →
+      (∀ t ∈ W, ∀ j, t j ≠ 0) →
+    ∀ (f : J → (Fin n → K) → K) (g : J → (Fin n → Residue d.ring) → Residue d.ring),
+      (∀ j, ∃ G' : ScalarFunctionGraphFormula L E V .vf n,
+        ∀ b : Option (Fin n) → K, G'.realize d.structureOn
+          (namedScalarAssignment v (Function.Embedding.refl K) b) ↔ b none = f j (b ∘ some)) →
+      (∀ j, ∃ G' : ScalarFunctionGraphFormula L E V .rv n,
+        ∀ b : Option (Fin n) → Residue d.ring, G'.realize d.structureOn
+          (namedScalarAssignment v ⟨residueRV d.ring,residueRV_injective d.ring⟩ b) ↔
+          b none = g j (b ∘ some)) →
+      (∀ j, ReducesOn d.ring W (f j) (g j)) →
+    ∀ (w : J → List (Fin n))
+      (poly : (Fin n → d.ring) → MvPolynomial J d.ring)
+      (coeff : (Fin n → Residue d.ring) → MvPolynomial J (Residue d.ring)),
+      (∀ a, IsLocalRing.residue d.ring ∘ a ∈ W → MvPolynomial.map (IsLocalRing.residue d.ring) (poly a) =
+        coeff (IsLocalRing.residue d.ring ∘ a)) →
+    ∃ V ⊆ W, (univ : Set (Residue d.ring)).Definable L V ∧
+      SortedDefinableOver d.structureOn (fun s => range (v s))
+        {a : ∀ s, RVVariables (Fin n) s → CanonicalSort d.ring s | a .rv ∈ embeddedResidueSet d.ring V} ∧
+      IsOpen (W \ V) ∧ projectionDimensionWithBot (embeddedResidueSet d.ring V) < (n : WithBot ℕ) ∧
+      ∀ a : Fin n → d.ring, IsLocalRing.residue d.ring ∘ a ∈ W \ V →
+        ∃ x : J → d.ring, (∀ j, (x j : K) = iteratedOrderPartial (f j) (w j) (Subtype.val ∘ a) ∧
+          HasActualWordAt (f j) (Subtype.val ∘ a) (w j) ∧
+          HasActualWordAt (g j) (IsLocalRing.residue d.ring ∘ a) (w j) ∧
+          IsLocalRing.residue d.ring (x j) =
+            iteratedOrderPartial (g j) (w j) (IsLocalRing.residue d.ring ∘ a)) ∧
+          IsLocalRing.residue d.ring (MvPolynomial.eval x (poly a)) =
+            MvPolynomial.eval (fun j => iteratedOrderPartial (g j) (w j) (IsLocalRing.residue d.ring ∘ a))
+              (coeff (IsLocalRing.residue d.ring ∘ a)) := by
+  letI := d.field
+  letI := d.order
+  letI := d.orderedRing
+  letI := d.languageStructure
+  letI := d.residueStructure
+  intro n V v J _ W
+  haveI := std.universal
+  exact lemma_2_44_actual d std.tcvf std.qe std.qeConvex std.omin std.presentation std.pair
+    std.residueModel std.powers std.pullback std.wilkie std.exchange std.tyne std.only
+    std.hasValuedUnaryConvexity lit2.pureUnaryCalculus lit2.residueDefinability lit2.residueTame
+    (fun _ => lit2.residueDifferentiability) lit2.unaryContinuityCells lit2.residueContinuity
+    (fun U hU => std.pureUniformFiniteness U hU) v W
 
 end Paper
 

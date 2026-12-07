@@ -7,8 +7,10 @@ public import Section4.ResidueEulerMeasure
 public import Section4.SemilinearBoxDecomposition
 public import TCVFSection2.Unfoldings
 public import Section2.SignedValue
+public import Section3.FieldCalculusDefinability
 import all Section2.RVSplitCoordinates
 import all Section2.SignedValue
+import all Section3.FieldCalculusDefinability
 import all Section4.AffineLifts
 import all Section4.PiecewiseValueLift
 import all Section4.ResidueEulerMeasure
@@ -25,7 +27,9 @@ Remark 2.9 and Lemma 2.29 use the defining equations of
 `sharp`, `residueTrace`, and the semilinear tests `SemilinearOver`, `signs`, and `evalRow`.
 The eliminator for `HasSignedAffinePartitions` applies the affine partition theorem to a
 definable value bijection. Remark 2.2 (module `SignedValueQuotient`) uses the defining equations
-of `signedToUnsignedWithZero`, `signedValuation` and `signedValue`.
+of `signedToUnsignedWithZero`, `signedValuation` and `signedValue`, and the paper statement of
+Lemma 2.44 the defining equation of `HasValuedUnaryConvexity`, to derive it from the Holly normal
+form.
 -/
 
 public section
@@ -140,5 +144,15 @@ theorem signedValue_coe_unit (hO : IsOrderConvex O) (t : RV O) :
   rfl
 
 end SignedValues
+
+/-- `HasValuedUnaryConvexity`: every subset of `VF` definable with parameters in the valued field
+language is a finite union of convex sets. -/
+theorem hasValuedUnaryConvexity_iff {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    (L : FirstOrder.Language) [L.Structure K] (O : ValuationSubring K) :
+    GeneralizedEuler.Section3.HasValuedUnaryConvexity L O ↔
+      (letI := convexStructure O L
+       ∀ B : Set K, (Set.univ : Set K).Definable₁ (convexLanguage L) B → FiniteConvexUnion B) := by
+  unfold GeneralizedEuler.Section3.HasValuedUnaryConvexity
+  rfl
 
 end IntegrationTCVF.Section2

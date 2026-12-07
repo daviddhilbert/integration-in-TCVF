@@ -15,7 +15,8 @@ public import TCVFSection2.PaperStatementsValue
 # The numbered statements of Section 2
 
 Each numbered item of Section 2 in the form in which the paper states it, under the standing
-hypotheses `Section2Standing` on a canonical model `d` of the first paper. "Definable" means
+hypotheses `Section2Standing` on a canonical model `d` of the first paper, with additional
+literature premises gathered in `Section2Literature`. "Definable" means
 definable over a base `B` (any choice of named field and `RV` elements), as in the paper.
 -/
 

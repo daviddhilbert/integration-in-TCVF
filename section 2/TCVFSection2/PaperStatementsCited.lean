@@ -259,12 +259,7 @@ private theorem ambient_valuation_nontrivial (std : Section2Standing d) :
 omit [IsStrictOrderedRing E] in
 /-- **Theorem 2.3.** Every formula has a quantifier-free equivalent uniform over models
 of the TCVF axioms. Unary definable field sets are finite unions of convex sets. -/
-theorem theorem_2_3 (std : Section2Standing d)
-    (pairModels : ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N]
-      [L.Structure N] (O : ValuationSubring N),
-      InterpretsOrderedFieldTerms (A := N) F → N ⊨ T →
-      (letI := Preorder.topology N; IsTConvex L O) → O.valuation.IsNontrivial →
-      (letI := convexStructure O L; N ⊨ Tv)) :
+theorem theorem_2_3 (std : Section2Standing d) (lit2 : Section2Literature d) :
     (∀ {W : TCsort → Type u} (φ : SortedFormula L E W),
       ∃ ψ : SortedFormula L E W, ψ.IsQF ∧
         ∀ {X : TCsort → Type u} (M : SortedStructure L E X)
@@ -284,7 +279,7 @@ theorem theorem_2_3 (std : Section2Standing d)
   constructor
   · intro W φ
     exact Cited.theorem_2_3 std.qe std.qeConvex std.omin std.presentation std.pair std.residueModel
-      std.powers std.pullback std.wilkie std.exchange std.only pairModels φ
+      std.powers std.pullback std.wilkie std.exchange std.only lit2.pairModels φ
   · letI := d.field
     letI := d.order
     letI := d.orderedRing
@@ -343,8 +338,7 @@ theorem convention_2_4 (std : Section2Standing d) {W : TCsort → Type u}
 omit [IsStrictOrderedRing E] in
 /-- **Lemma 2.6.** A definable subset of `RV^n` of dimension `k` has a fiber of
 dimension `k` over a signed value tuple in its image. -/
-theorem lemma_2_6 (std : Section2Standing d)
-    (mms44 : MMSFiniteUnionDimension.{u}) (mms47 : MMSBijectionDimension.{u}) :
+theorem lemma_2_6 (std : Section2Standing d) (lit2 : Section2Literature d) :
     letI := d.field
     letI := d.order
     letI := d.orderedRing
@@ -360,7 +354,7 @@ theorem lemma_2_6 (std : Section2Standing d)
           (U ∩ (fun x : Fin n → RV0 d.ring => signedValue d.ring d.convex ∘ x) ⁻¹' {γ}) = k :=
   Cited.lemma_2_6 d std.tcvf std.qe std.qeConvex std.omin std.presentation std.pair
     std.residueModel std.powers std.pullback std.wilkie std.exchange std.tyne std.vanDenDries
-    mms44 mms47
+    lit2.mms44 lit2.mms47
 
 omit [IsStrictOrderedRing E] in
 /-- **Corollary 2.18.** A definable unary map admits a finite partition into definable
@@ -663,7 +657,7 @@ theorem lemma_2_19 (std : Section2Standing d) :
 omit [IsStrictOrderedRing E] in
 /-- **Lemma 2.26.** The RV boundary of a definable subset of `VF^n` has RV dimension
 strictly less than `n`. -/
-theorem lemma_2_26 (std : Section2Standing d) :
+theorem lemma_2_26 (std : Section2Standing d) (lit2 : Section2Literature d) :
     letI := d.field
     letI := d.order
     letI := d.orderedRing
@@ -671,9 +665,6 @@ theorem lemma_2_26 (std : Section2Standing d) :
     letI := d.residueStructure
     letI := rvOrderTopology d.ring d.convex
     letI := residueOrderTopology d.ring d.convex
-    HasInducedResidueDefinability d.ring d.structureOn →
-    (∀ n (R : Set (Fin n → Residue d.ring)), (univ : Set (Residue d.ring)).Definable L R →
-      interior R = ∅ → IsNowhereDense R) →
     ∀ (B : ∀ s, Set (CanonicalSort d.ring s)) {n : ℕ} (A : Set (Fin n → K)),
       SortDefinable d.structureOn B .vf A →
       projectionDimensionWithBot (rvBoundary (fun a => d.structureOn.rvMap ∘ a) A) < (n : WithBot ℕ) := by
@@ -685,7 +676,7 @@ theorem lemma_2_26 (std : Section2Standing d) :
   letI := rvLinearOrder d.ring d.convex
   letI := rvOrderTopology d.ring d.convex
   letI := residueOrderTopology d.ring d.convex
-  intro induced tame B n A hA
+  intro B n A hA
   let Tc := interpretedValuedTheory (std.presentation.interpretation powerGraph) F.minusOne Tv
   obtain ⟨_, _, _, models⟩ := d.realizes_interpretedTheory std.tcvf std.presentation
   have extend {X : TCsort → Type u} (M : SortedStructure L E X)
@@ -700,12 +691,13 @@ theorem lemma_2_26 (std : Section2Standing d) :
       (fun φ => interpreted_qe std φ) M hM
   exact Cited.lemma_2_26 std.omin std.qe Tc (fun M ne hM => extend M ne hM) d
     (rv_denselyOrdered d.ring d.convex) (rv_noEndpoints d.ring d.convex).1
-    (rv_noEndpoints d.ring d.convex).2 models induced tame (fun s (b : B s) => b.val) n A hA
+    (rv_noEndpoints d.ring d.convex).2 models lit2.residueDefinability lit2.residueTame
+    (fun s (b : B s) => b.val) n A hA
 
 omit [IsStrictOrderedRing E] in
 /-- **Lemma 2.28.** A definable scalar field map is RV-contractible outside the pullback
 of an RV set definable over the same base and of dimension strictly less than the input arity. -/
-theorem lemma_2_28 (std : Section2Standing d) :
+theorem lemma_2_28 (std : Section2Standing d) (lit2 : Section2Literature d) :
     letI := d.field
     letI := d.order
     letI := d.orderedRing
@@ -713,9 +705,6 @@ theorem lemma_2_28 (std : Section2Standing d) :
     letI := d.residueStructure
     letI := rvOrderTopology d.ring d.convex
     letI := residueOrderTopology d.ring d.convex
-    HasInducedResidueDefinability d.ring d.structureOn →
-    (∀ n (R : Set (Fin n → Residue d.ring)), (univ : Set (Residue d.ring)).Definable L R →
-      interior R = ∅ → IsNowhereDense R) →
     ∀ (B : ∀ s, Set (CanonicalSort d.ring s)) {n : ℕ} (f : (Fin n → K) → K),
       (∃ G : SortedFormula L E (AddSortedBlock (AddSortedBlock (fun s => (B s : Type u)) .vf n) .vf 1),
         ∀ a (y : Fin 1 → K),
@@ -732,9 +721,10 @@ theorem lemma_2_28 (std : Section2Standing d) :
   letI := d.residueStructure
   letI := rvOrderTopology d.ring d.convex
   letI := residueOrderTopology d.ring d.convex
-  rintro induced tame B n f ⟨G, hG⟩
+  rintro B n f ⟨G, hG⟩
   exact Cited.lemma_2_28 d std.tcvf std.qe std.qeConvex std.omin std.presentation std.pair
-    std.residueModel std.powers std.pullback std.wilkie std.exchange std.tyne induced tame
+    std.residueModel std.powers std.pullback std.wilkie std.exchange std.tyne
+    lit2.residueDefinability lit2.residueTame
     (fun s (b : B s) => b.val) f G hG
 
 omit [LinearOrder E] [IsStrictOrderedRing E] [T.IsUniversal] in
@@ -904,6 +894,26 @@ private theorem pure_uniform_finiteness (d : CanonicalQEModel T Tv F powerGraph 
   · intro i j eq
     apply embed.injective
     exact Subtype.ext (congrFun (congrFun eq .vf) 0)
+
+omit [IsStrictOrderedRing E] in
+/-- A definable family of finite pure field sets has uniformly bounded cardinalities by
+the standing saturation hypothesis. This supplies the uniform bound in Lemma 2.44. -/
+theorem _root_.IntegrationTCVF.Section2.Section2Standing.pureUniformFiniteness
+    (std : Section2Standing d) :
+    letI := d.field
+    letI := d.languageStructure
+    ∀ {P : Type u} (U : (P → K) → Finset K),
+      (∅ : Set K).Definable L {w : Option P → K | w none ∈ U (w ∘ some)} →
+      ∃ N, ∀ a, (U a).card ≤ N := by
+  letI := d.field
+  letI := d.order
+  letI := d.orderedRing
+  letI := d.languageStructure
+  letI := d.residueStructure
+  intro P U hU
+  obtain ⟨R, _, _, _⟩ := d.realizes_interpretedTheory std.tcvf std.presentation
+  obtain ⟨S, hS, _, _⟩ := std.exists_base
+  exact pure_uniform_finiteness d std.aleph0_le std.saturated R S hS U hU
 
 omit [IsStrictOrderedRing E] in
 /-- Critical points of the unary field terms form a uniformly finite definable family. -/
