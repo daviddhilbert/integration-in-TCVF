@@ -72,7 +72,9 @@ public import TCVFSection4.PaperSpecialChain
 public import TCVFSection4.PaperSpecialPrepared
 public import TCVFSection4.PaperStatements
 public import TCVFSection4.RelativeProperSpecial
+public import TCVFSection4.RelativePaperSpecial
 public import TCVFSection4.Remark49SingleRadius
+public import TCVFSection4.Remark412Paper
 public import TCVFSection4.UnmeasuredFactorization
 
 /-!
