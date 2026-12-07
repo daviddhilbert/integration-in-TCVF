@@ -1,5 +1,5 @@
 {
-  "proof_revision": "970d7f290436cfa0e9af07190a38b6fd71993fee40253d5558210aa2615d8740",
+  "proof_revision": "575a0092f9f9288d88eaacca582540f22d4fe3ac367cc0087082b76912b32fdc",
   "pins": {
     "generalized_euler_section2": "fc88d5f750fe0d29e71ce1a211514256ac0e4ada",
     "generalized_euler_section3": "fc88d5f750fe0d29e71ce1a211514256ac0e4ada",
@@ -7,7 +7,7 @@
     "generalized_euler_section5": "fc88d5f750fe0d29e71ce1a211514256ac0e4ada"
   },
   "sha256": {
-    "paper/integration-tcvf.tex": "ce9094f57620b6ba9c7c7c31aa1714a192e04956f2ad171ac68e3cf1b96b5276",
+    "paper/integration-tcvf.tex": "0304d81bbf77714cbc602f115103f72dbc3699f3713a98e8514abdd8ec2abbf6",
     "section 2/lakefile.toml": "d7aac30bf41e6fbee22db00a858d502387f294058ad6ecd201c479bf144ee4d0",
     "section 2/lake-manifest.json": "802d713896c658db0f8b6e4685d9ee931cd8af316619a68c9bac67bb05a16f11",
     "section 2/lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
@@ -25,7 +25,7 @@
     "section 5/lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
     "section 5/TCVFSection5.lean": "082ec92cf3af4453b21997e7a02fd3e1a0ce3f513e35ce06edcbcc3916f4cb3f",
     "section 2/README.md": "b86f3a90886e3c3c8c4787eae06059031558e7dd71c7c2f47c5c03208c857fd5",
-    "section 3/README.md": "a74722567ed89fba1df758c0b4d3f52b26e53bcd4686d099007c501b17b8c6c4",
+    "section 3/README.md": "e83a75385f06f3a1a4c3131838baa0637f61ee70ce3323e35fbda77afac060b5",
     "section 4/README.md": "6fe6e1b440aa114157da23fbbd52794db26cd8f6701758a96d2e92d4052a1ef6",
     "section 5/README.md": "02d94d4e8a8a3d82e105e92edf90b0e3f9d224550fab54aae348975c108182b0"
   }
