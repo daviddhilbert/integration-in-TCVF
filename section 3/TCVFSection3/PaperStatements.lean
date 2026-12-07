@@ -34,13 +34,17 @@ hypotheses of Section 2 (`std : Section2Standing d`), the literature used in Sec
 (`lit : PaperLiterature d`), and a base `S` that is `VF`-generated with nontrivial value group
 (`hS : IsStandingBase S`) and small (`hsmall : IsSmallBase std S`). Besides these a statement takes
 only the hypotheses of the paper's statement, the Euler characteristics `χ` of `|Γ|` that the paper
-fixes (with their values on the ray `(0, ∞)` where the item uses them), and, where the proof goes
-through Proposition 3.19, the two facts about o-minimal fields `pd : PowerDerivatives` and
-`orient : HasPeterzilStarchenkoOrientation`, not yet derived from the standing hypotheses. All
-other inputs are derived in `TCVFSection3.StandingModel` and `TCVFSection3.StandingBase`: the
-value section `T = Standing.T d S`, the value submodule `G = Standing.G d S` of `|Γ|`, the
-parameters `A = Standing.A d S` of `Γ` with its language `Standing.JS d S`, the language of ordered
+fixes (with their values on the ray `(0, ∞)` where the item uses them). All other inputs are
+derived in `TCVFSection3.StandingModel` and `TCVFSection3.StandingBase`: the value section
+`T = Standing.T d S`, the value submodule `G = Standing.G d S` of `|Γ|`, the parameters
+`A = Standing.A d S` of `Γ` with its language `Standing.JS d S`, the language of ordered
 `E`-vector spaces on `|Γ|`, and the Euler characteristic `Standing.ordinary` of `K₊ RES[*]`.
+Where the proof goes through Proposition 3.19 it uses the derivatives at `1` of the residue
+powers, `Standing.pd std lit S` (Miller's theorem, proved from the model by
+`powerDerivativesOfModel`), and the constant-rank fibres of the residue field,
+`Standing.constRank std lit`, from which the Jacobian of a definable bijection of the residue
+field has constant sign on two definable pieces off a set with empty interior
+(`hasJacobianSignPieces_of_constantRank`).
 
 The standing conventions are those of the README: definable means definable over the base `S`, the
 signed value group `Γ` is `SignedValueGroup O`, and the unsigned value group `|Γ|` is
@@ -64,18 +68,19 @@ set_option linter.unusedSectionVars false
 namespace IntegrationTCVF.Section3.Paper
 
 set_option hygiene false in
-/-- `full% f`: `f` applied to the value-group data of the base, through `orient`. It refers to the
-binders `d std lit S hS hsmall pd orient` of the statements. -/
+/-- `full% f`: `f` applied to the value-group data of the base, through the constant-rank fibres
+of the residue field. It refers to the binders `d std lit S hS hsmall` of the statements. -/
 local macro "full% " f:ident : term =>
   `($f (Standing.hv d) (Standing.hs d S) (Standing.powers d) (Standing.reps d S)
     (Standing.interpret d S) (Standing.defSharp lit S) (Standing.witness std S hS)
     (Standing.lang std S) (Standing.semi lit S) (Standing.affine std lit S hsmall)
-    (Standing.laws std lit) (Standing.sat std S hsmall) pd (Standing.B d S) (Standing.g d)
-    (Standing.agrees d) (Standing.units d) (Standing.clamp d) (Standing.primitives std S)
-    (Standing.base d S) (Standing.rvQEFin std S) (Standing.gsat std lit S hsmall)
-    (Standing.pull lit S) (Standing.negOne_mem d S) (Standing.hres std) (Standing.trace std S)
-    (Standing.cells std lit S) (Standing.smooth std lit) (Standing.T d S)
-    (Standing.separate std S) (Standing.hmul std S) (Standing.ominRes std) orient)
+    (Standing.laws std lit) (Standing.sat std S hsmall) (Standing.pd std lit S) (Standing.B d S)
+    (Standing.g d) (Standing.agrees d) (Standing.units d) (Standing.clamp d)
+    (Standing.primitives std S) (Standing.base d S) (Standing.rvQEFin std S)
+    (Standing.gsat std lit S hsmall) (Standing.pull lit S) (Standing.negOne_mem d S)
+    (Standing.hres std) (Standing.trace std S) (Standing.cells std lit S) (Standing.smooth std lit)
+    (Standing.T d S) (Standing.separate std S) (Standing.hmul std S) (Standing.ominRes std)
+    (Standing.constRank std lit))
 
 set_option hygiene false in
 /-- `𝔼` for the Euler characteristic `c`. -/
@@ -203,14 +208,12 @@ theorem remark_3_21_bounded (d : CanonicalQEModel T Tv F powerGraph K)
   gamma% d std lit S fun hb s s' => bounded_signed hb s s'
 
 /-- **Notation 3.22** — `φ : K μΓRES[*] → ℤΓ ⊕ X ℤ|Γ|[X]`, `[U] ↦ φ_U X^k`, is a ring isomorphism
-(`phiRing`, corestricted to `phiTarget`). Its injectivity takes
-`orient : HasPeterzilStarchenkoOrientation L` on the residue field (constant sign of the Jacobian
-of a definable bijection off a small set, Peterzil–Starchenko), a fact about o-minimal fields not
-yet derived from the standing hypotheses. -/
+(`phiRing`, corestricted to `phiTarget`). Its injectivity uses the constant sign of the Jacobian
+of a definable bijection of the residue field on two definable pieces off a set with empty
+interior (`hasJacobianSignPieces_of_constantRank`, with `Standing.constRank std lit`). -/
 theorem notation_3_22 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
     (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S)
-    (orient : canonical% d HasPeterzilStarchenkoOrientation (k := Residue d.ring) L)
     (χ : values% d EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E)) :
     gamma% d std lit S
     Function.Bijective (φ⟪χ⟫.codRestrict phiTarget
@@ -222,8 +225,8 @@ theorem notation_3_22 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2
     (Standing.ordinary std lit S) (Standing.baseG d S) (Standing.defSharp lit S)
     (Standing.hmul std S) (Standing.laws std lit) (Standing.sat std S hsmall) (Standing.hres std)
     (Standing.negOne_mem d S) (Standing.trace std S) (Standing.cells std lit S)
-    (Standing.smooth std lit) (Standing.ominRes std) orient (Standing.hv d) (Standing.hs d S)
-    (Standing.reps d S) (Standing.unitLine std lit S)
+    (Standing.smooth std lit) (Standing.ominRes std) (Standing.constRank std lit) (Standing.hv d)
+    (Standing.hs d S) (Standing.reps d S) (Standing.unitLine std lit S)
 
 /-- **Notation 3.22, degree `0`** — `K μΓRES[0] ≅ ℤΓ`, by `[U] ↦ Σ_t χ(U_t) p_t`, where `Γ` is the
 signed value group of the base (`baseSignedGroup E G`). -/
@@ -250,15 +253,10 @@ def notation_3_22_volGamma_zero (d : CanonicalQEModel T Tv F powerGraph K)
 `I` the ideal generated by `(p₀ + 2q₀) X`. The ring homomorphisms `𝔼_g, 𝔼_b : K μΓRV[*] → B / I`
 (`eulerRetraction`) kill `P`, agree with `φ / I` on `K μΓRES[*]`, satisfy
 `𝔼_g(gh) = 2 p₀ X / I ≠ 0` and `𝔼_b(gh) = 0`, and are graded (the class of an object of `μΓRV[k]`
-goes to the image of the part of degree `k`); `B / I` vanishes in degrees at least two. The
-statement takes `pd : PowerDerivatives d.ring d.rvPowers.pow` (Miller) and
-`orient : HasPeterzilStarchenkoOrientation L` (Peterzil–Starchenko), used through
-Proposition 3.19: facts about o-minimal fields not yet derived from the standing hypotheses. -/
+goes to the image of the part of degree `k`); `B / I` vanishes in degrees at least two. -/
 theorem proposition_3_23 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
     (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S)
-    (pd : canonical% d PowerDerivatives d.ring d.rvPowers.pow)
-    (orient : canonical% d HasPeterzilStarchenkoOrientation (k := Residue d.ring) L)
     (χg χb : values% d EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E))
     (hg : values% d χg.rayValue = -1) (hb : values% d χb.rayValue = 0) :
     gamma% d std lit S
@@ -355,15 +353,10 @@ both sides) and `MuValueObject.IsDoublyBounded`; the full subcategories `RV^db[*
 `DoublyBounded`, `DoublyBoundedRV`, `LambdaDoublyBounded`). -/
 
 /-- **Remark 3.27** — `μΓD` restricts to an isomorphism of graded semirings
-`μΓD^db : K₊ μΓRES[*] ⊗_{K₊ μΓ^c[*]} K₊ μΓ^db[*] → K₊ μΓRV^db[*]`. The statement takes
-`pd : PowerDerivatives d.ring d.rvPowers.pow` and `orient : HasPeterzilStarchenkoOrientation L`,
-used through Proposition 3.19: facts about o-minimal fields not yet derived from the standing
-hypotheses. -/
+`μΓD^db : K₊ μΓRES[*] ⊗_{K₊ μΓ^c[*]} K₊ μΓ^db[*] → K₊ μΓRV^db[*]`. -/
 theorem remark_3_27 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
-    (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S)
-    (pd : canonical% d PowerDerivatives d.ring d.rvPowers.pow)
-    (orient : canonical% d HasPeterzilStarchenkoOrientation (k := Residue d.ring) L) :
+    (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S) :
     gamma% d std lit S
     letI := finiteValueCommSemiring E (Standing.hmul std S)
     letI := residueAlgebra (Standing.interpret d S) (Standing.defSharp lit S)
@@ -383,10 +376,11 @@ theorem remark_3_27 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2St
       (muGammaDdb (Standing.hv d) (Standing.hs d S) (Standing.powers d) (Standing.reps d S)
           (Standing.interpret d S) (Standing.defSharp lit S) (Standing.witness std S hS)
           (Standing.lang std S) (Standing.semi lit S) (Standing.affine std lit S hsmall)
-          (Standing.laws std lit) (Standing.sat std S hsmall) pd (Standing.B d S) (Standing.g d)
-          (Standing.agrees d) (Standing.units d) (Standing.clamp d) (Standing.primitives std S)
-          (Standing.base d S) (Standing.rvQEFin std S) (Standing.gsat std lit S hsmall)
-          (Standing.pull lit S) (Standing.negOne_mem d S) (Standing.hres std)
+          (Standing.laws std lit) (Standing.sat std S hsmall) (Standing.pd std lit S)
+          (Standing.B d S) (Standing.g d) (Standing.agrees d) (Standing.units d) (Standing.clamp d)
+          (Standing.primitives std S) (Standing.base d S) (Standing.rvQEFin std S)
+          (Standing.gsat std lit S hsmall) (Standing.pull lit S) (Standing.negOne_mem d S)
+          (Standing.hres std)
           (Standing.trace std S) (Standing.cells std lit S) (Standing.smooth std lit)
           (Standing.T d S) (Standing.separate std S) (Standing.hmul std S)) :=
   gamma% d std lit S full% remark_3_27_graded
@@ -477,14 +471,10 @@ theorem notation_3_30_congr (d : CanonicalQEModel T Tv F powerGraph K) (std : Se
 
 /-- **Notation 3.30, in `K μRV^db[*]`** — for degree-one classes, `[{t_γ}] = [1]` exactly when
 `|γ| = 0`. The direction `|γ| ≠ 0 → [{t_γ}] ≠ [1]` goes through Proposition 3.19 and an Euler
-characteristic `χ` of `|Γ|`; it takes `pd : PowerDerivatives d.ring d.rvPowers.pow` and
-`orient : HasPeterzilStarchenkoOrientation L`, facts about o-minimal fields not yet derived from
-the standing hypotheses. -/
+characteristic `χ` of `|Γ|`. -/
 theorem notation_3_30_muRV (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
     (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S)
-    (pd : canonical% d PowerDerivatives d.ring d.rvPowers.pow)
-    (orient : canonical% d HasPeterzilStarchenkoOrientation (k := Residue d.ring) L)
     (χ : values% d EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E)) :
     gamma% d std lit S
     ∀ {t : RV0 d.ring} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0),
@@ -498,14 +488,10 @@ theorem notation_3_30_muRV (d : CanonicalQEModel T Tv F powerGraph K) (std : Sec
 
 /-- **Notation 3.30, in `K μΓRV^db[*]`** — for degree-one classes, `[{t_γ}] = [1]` exactly when
 `|γ| = 0`. The direction `|γ| ≠ 0 → [{t_γ}] ≠ [1]` goes through Proposition 3.19 and an Euler
-characteristic `χ` of `|Γ|`; it takes `pd : PowerDerivatives d.ring d.rvPowers.pow` and
-`orient : HasPeterzilStarchenkoOrientation L`, facts about o-minimal fields not yet derived from
-the standing hypotheses. -/
+characteristic `χ` of `|Γ|`. -/
 theorem notation_3_30 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
     (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S)
-    (pd : canonical% d PowerDerivatives d.ring d.rvPowers.pow)
-    (orient : canonical% d HasPeterzilStarchenkoOrientation (k := Residue d.ring) L)
     (χ : values% d EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E)) :
     gamma% d std lit S
     ∀ {t : RV0 d.ring} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0),
@@ -517,15 +503,10 @@ theorem notation_3_30 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2
 
 /-- **Proposition 3.31** — the graded ring homomorphism `𝔼^db : K μΓRV^db[*] → ℤ[X]`
 (`eulerRetractionDB`, the composite with `B^db / P ≅ ℤ[X]`) kills every `P_γ`, agrees with
-`φ / P` on `K μΓRES[*]`, and sends the class of an object of `μΓRV^db[k]` to `ℤ X^k`. The
-statement takes `pd : PowerDerivatives d.ring d.rvPowers.pow` (Miller) and
-`orient : HasPeterzilStarchenkoOrientation L` (Peterzil–Starchenko), used through
-Proposition 3.19: facts about o-minimal fields not yet derived from the standing hypotheses. -/
+`φ / P` on `K μΓRES[*]`, and sends the class of an object of `μΓRV^db[k]` to `ℤ X^k`. -/
 theorem proposition_3_31 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
     (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S)
-    (pd : canonical% d PowerDerivatives d.ring d.rvPowers.pow)
-    (orient : canonical% d HasPeterzilStarchenkoOrientation (k := Residue d.ring) L)
     (χ : values% d EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E)) :
     gamma% d std lit S
     (∀ {t : RV0 d.ring} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
@@ -549,12 +530,11 @@ theorem proposition_3_31 (d : CanonicalQEModel T Tv F powerGraph K) (std : Secti
 
 /-- **Proposition 3.31, with values in `B^db / P`** — `𝔼^db : K μΓRV^db[*] → B^db / P`
 (`eulerRetractionDBQuot`), followed by the identification `B^db / P ≅ ℤ[X]` of Notation 3.28, is
-`eulerRetractionDB`. It takes `pd` and `orient` as Proposition 3.31 does. -/
+`eulerRetractionDB`. -/
 theorem proposition_3_31_quotient (d : CanonicalQEModel T Tv F powerGraph K)
     (std : Section2Standing d) (lit : PaperLiterature d)
     (S : canonical% d SortedSubstructure M₀[d]) (hS : canonical% d IsStandingBase S)
-    (hsmall : IsSmallBase std S) (pd : canonical% d PowerDerivatives d.ring d.rvPowers.pow)
-    (orient : canonical% d HasPeterzilStarchenkoOrientation (k := Residue d.ring) L)
+    (hsmall : IsSmallBase std S)
     (χ : values% d EulerCharacteristic (Additive d.ring.ValueGroupˣ) (orderedValueLanguage E)) :
     gamma% d std lit S
     ∀ x : (muGammaRVdb M₀[d] S).Ring,

@@ -643,7 +643,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
     isRVSet (canonicalStructure (L := J) O hO.out P) S D → D.Nonempty →
     ∃ x ∈ D, ∀ i, x i ∈ S.carrier .rv)
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
   {Tg : Type*} [Semiring Tg]
   (res : (muGammaRES (canonicalStructure (L := J) O hO.out P) S).Semiring →+* Tg)
   (val : (muGamma (J := JS) A F).Semiring →+* Tg)
@@ -822,7 +822,7 @@ theorem WRect.prod_tens :
         rw [hcomm]
         simp only [mul_assoc]
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp hcomm in
 /-- **The weight is multiplicative.** -/
@@ -840,17 +840,17 @@ theorem coverWeight_prod {U : MuGammaRVObject M₀ S k} {V : MuGammaRVObject M�
   let DW := Classical.choice (exists_cover (v := v) (G := G) (JG := JG) (A := A) interpret hv powers
     reflect neg sat decomp W W.definable subset_rfl)
   have hP := cover_sums_eq_of_hom interpret affine hmul laws sat neg hres trace cells smooth Tsec
-    separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base
+    separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base
     qe pd B prim baseRes rep balPt Φ' (WCover.prod interpret hmul powers C D) DW
   rw [coverWeight_eq interpret affine hmul laws sat neg hres trace cells smooth Tsec separate witness
-      omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B prim
-      baseRes rep balPt reflect decomp DW, ← hP,
+      omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B
+      prim baseRes rep balPt reflect decomp DW, ← hP,
     coverWeight_eq interpret affine hmul laws sat neg hres trace cells smooth Tsec separate witness
-      omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B prim
-      baseRes rep balPt reflect decomp C,
+      omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B
+      prim baseRes rep balPt reflect decomp C,
     coverWeight_eq interpret affine hmul laws sat neg hres trace cells smooth Tsec separate witness
-      omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B prim
-      baseRes rep balPt reflect decomp D]
+      omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B
+      prim baseRes rep balPt reflect decomp D]
   change ∑ t, ((C.rect ((Fintype.equivFin (Fin C.n × Fin D.n)).symm t).1).prod
     (D.rect ((Fintype.equivFin (Fin C.n × Fin D.n)).symm t).2) interpret hmul).tens interpret hv hs
       res val = _
@@ -861,7 +861,7 @@ theorem coverWeight_prod {U : MuGammaRVObject M₀ S k} {V : MuGammaRVObject M�
   exact WRect.prod_tens interpret hmul laws sat neg hres trace cells smooth Tsec separate witness res
     val balNeg hv hs hcomm (C.rect i) (D.rect j)
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp hcomm in
 /-- **The left inverse of `μΓD`**: the homomorphism `K₊ μΓRV[*] → T` induced by the weight. -/
@@ -870,46 +870,46 @@ def coverLift : (muGammaRV M₀ S).Semiring →+* Tg :=
   (muGammaRV M₀ S).semiringLift
     (fun X => coverWeight interpret sat neg res val hv hs powers reflect decomp X)
     (fun h => coverWeight_iso interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-      witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd
+      witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd
       B prim baseRes rep balPt reflect decomp h)
     (fun h => coverWeight_empty interpret affine hmul laws sat neg hres trace cells smooth Tsec
-      separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers
-      base qe pd B prim baseRes rep balPt reflect decomp h)
+      separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp
+      powers base qe pd B prim baseRes rep balPt reflect decomp h)
     (fun h => coverWeight_unit interpret affine hmul laws sat neg hres trace cells smooth Tsec
-      separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers
-      base qe pd B prim baseRes rep balPt reflect decomp h)
+      separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp
+      powers base qe pd B prim baseRes rep balPt reflect decomp h)
     (fun h => coverWeight_cut interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-      witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd
+      witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd
       B prim baseRes rep balPt reflect decomp h)
     (fun h => coverWeight_prod interpret affine hmul laws sat neg hres trace cells smooth Tsec
-      separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers
-      base qe pd B prim baseRes rep balPt reflect decomp hcomm h)
+      separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp
+      powers base qe pd B prim baseRes rep balPt reflect decomp hcomm h)
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp hcomm in
 theorem coverLift_cls {n : ℕ} (X : MuGammaRVObject M₀ S n) :
     coverLift interpret affine hmul laws sat neg hres trace cells smooth Tsec separate witness omin
-      orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B prim
+      constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B prim
       baseRes rep balPt reflect decomp hcomm ((muGammaRV M₀ S).cls X) =
       coverWeight interpret sat neg res val hv hs powers reflect decomp X := by
   unfold coverLift
   apply GradedScissors.semiringLift_cls
   · exact fun h => coverWeight_iso interpret affine hmul laws sat neg hres trace cells smooth Tsec
-      separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers
-      base qe pd B prim baseRes rep balPt reflect decomp h
+      separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp
+      powers base qe pd B prim baseRes rep balPt reflect decomp h
   · exact fun h => coverWeight_empty interpret affine hmul laws sat neg hres trace cells smooth Tsec
-      separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers
-      base qe pd B prim baseRes rep balPt reflect decomp h
+      separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp
+      powers base qe pd B prim baseRes rep balPt reflect decomp h
   · exact fun h => coverWeight_unit interpret affine hmul laws sat neg hres trace cells smooth Tsec
-      separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers
-      base qe pd B prim baseRes rep balPt reflect decomp h
+      separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp
+      powers base qe pd B prim baseRes rep balPt reflect decomp h
   · exact fun h => coverWeight_cut interpret affine hmul laws sat neg hres trace cells smooth Tsec
-      separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers
-      base qe pd B prim baseRes rep balPt reflect decomp h
+      separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp
+      powers base qe pd B prim baseRes rep balPt reflect decomp h
   · exact fun h => coverWeight_prod interpret affine hmul laws sat neg hres trace cells smooth Tsec
-      separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers
-      base qe pd B prim baseRes rep balPt reflect decomp hcomm h
+      separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp
+      powers base qe pd B prim baseRes rep balPt reflect decomp hcomm h
 
 end ProdWeight
 

@@ -112,7 +112,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
       {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
   (hmul : A.Definable JS {v : Fin 3 → SignedValueGroup O | v 2 = v 0 * v 1})
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
 local notation "M₀" => canonicalStructure (L := J) O hO.out P
 local notation "baseG" => (fun t => base_valueCoordinate hv hs t (And.left (base t)))
@@ -142,7 +142,7 @@ theorem muGamma_mem_iSup_homogeneous (x : (muGamma (J := JS) A F).Semiring) :
     (cls_point_one_gamma F (gdef_one hmul)) x
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Proposition 3.19, graded: `μΓD` is an isomorphism of graded semirings.** The tensor product
 `K₊ μΓRES[*] ⊗_{K₊ μΓ^c[*]} K₊ μΓ[*]`, graded by `tensorGrading`, and `K₊ μΓRV[*]` are graded
 semirings and internal direct sums of their homogeneous parts, and `μΓD` maps the part of degree
@@ -199,12 +199,12 @@ theorem muGammaD_isGradedIso :
     (muGamma_mem_iSup_homogeneous (A := A) (F := F) hmul)
   have hbij := muGammaD_bijective hv hs powers reps interpret defSharp witness lang semi affine
     laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-    separate hmul omin orient
+    separate hmul omin constRank
   obtain ⟨hI, hB⟩ := Grading.isInternal_and_bijOn D.toRingHom.toAddMonoidHom hbij hmaps hdec hint
   exact ⟨inferInstance, hRV, hI, hint, hbij, hB⟩
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Remark 3.27, graded: `μΓD^db` is an isomorphism of graded semirings.** The tensor product
 `K₊ μΓRES[*] ⊗_{K₊ μΓ^c[*]} K₊ μΓ^db[*]`, graded by `tensorGrading`, and `K₊ μΓRV^db[*]` are graded
 semirings and internal direct sums of their homogeneous parts, and `μΓD^db` maps the part of
@@ -231,7 +231,7 @@ theorem muGammaDdb_isGradedIso :
     separate hmul
   have hfull := muGammaD_isGradedIso hv hs powers reps interpret defSharp witness lang semi affine
     laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-    separate hmul omin orient
+    separate hmul omin constRank
   have Pres := muGammaRESPlusProducts laws sat (S := S)
   have Pdb := muGammaRVdbPlusProducts laws sat (S := S)
   have := Pres.gradedMonoid_homogeneous
@@ -277,7 +277,7 @@ theorem muGammaDdb_isGradedIso :
       (muGammaDBOne_cls (A := A) (F := F) hmul))
   have hbij := muGammaDdb_bijective hv hs powers reps interpret defSharp witness lang semi affine
     laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-    separate hmul omin orient
+    separate hmul omin constRank
   obtain ⟨hI, hB⟩ := Grading.isInternal_and_bijOn Ddb.toAddMonoidHom hbij hmaps hdec hint
   exact ⟨inferInstance, Pdb.gradedMonoid_homogeneous, hI, hint, hbij, hB⟩
 
@@ -290,7 +290,7 @@ alias remark_3_27_graded := muGammaDdb_isGradedIso
 /-! ### The parts of a given degree -/
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- The part of degree `n` of `K₊ μΓRES[*] ⊗ K₊ μΓ[*]` is isomorphic, by `μΓD`, to the
 Grothendieck semigroup `K₊ μΓRV[n]` of the category in degree `n`. -/
 @[expose]
@@ -304,7 +304,7 @@ def muGammaDLevelPlusEquiv (n : ℕ) :
       (muGammaRV M₀ S).LevelPlus n :=
   ((muGammaD_isGradedIso hv hs powers reps interpret defSharp witness lang semi affine laws sat pd
     B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul
-    omin orient).componentEquiv n).trans
+    omin constRank).componentEquiv n).trans
     ((muGammaRVPlusProducts laws sat).levelPlusEquivHomogeneous n).symm
 
 theorem levelPlusToSemiring_muGammaDLevelPlusEquiv (n : ℕ) :
@@ -317,13 +317,13 @@ theorem levelPlusToSemiring_muGammaDLevelPlusEquiv (n : ℕ) :
     ∀ z, (muGammaRV M₀ S).levelPlusToSemiring n
         (muGammaDLevelPlusEquiv hv hs powers reps interpret defSharp witness lang semi affine laws
           sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-          separate hmul omin orient n z) =
+          separate hmul omin constRank n z) =
       muGammaD hv hs powers reps interpret defSharp witness lang semi affine laws sat pd baseG neg
         hres trace cells smooth T separate hmul z := fun _ =>
   (muGammaRVPlusProducts laws sat).levelPlusToSemiring_levelPlusEquivHomogeneous_symm _
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- The part of degree `n` of `K₊ μΓRES[*] ⊗ K₊ μΓ^db[*]` is isomorphic, by `μΓD^db`, to the
 Grothendieck semigroup `K₊ μΓRV^db[n]` of the category in degree `n`. -/
 @[expose]
@@ -337,7 +337,7 @@ def muGammaDdbLevelPlusEquiv (n : ℕ) :
       (muGammaRVdb M₀ S).LevelPlus n :=
   ((muGammaDdb_isGradedIso hv hs powers reps interpret defSharp witness lang semi affine laws sat pd
     B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul
-    omin orient).componentEquiv n).trans
+    omin constRank).componentEquiv n).trans
     ((muGammaRVdbPlusProducts laws sat).levelPlusEquivHomogeneous n).symm
 
 theorem levelPlusToSemiring_muGammaDdbLevelPlusEquiv (n : ℕ) :
@@ -349,7 +349,7 @@ theorem levelPlusToSemiring_muGammaDdbLevelPlusEquiv (n : ℕ) :
     ∀ z, (muGammaRVdb M₀ S).levelPlusToSemiring n
         (muGammaDdbLevelPlusEquiv hv hs powers reps interpret defSharp witness lang semi affine laws
           sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-          separate hmul omin orient n z) =
+          separate hmul omin constRank n z) =
       muGammaDdb hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g
         agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate
         hmul z := fun _ =>

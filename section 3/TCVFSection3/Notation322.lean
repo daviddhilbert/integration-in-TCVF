@@ -205,9 +205,9 @@ variable (hres : ResidueFieldQE O J) (neg : rv O (-1) ∈ S.carrier .rv)
     isRVSet (canonicalStructure (L := J) O hO.out P) S D → D.Nonempty →
     ∃ x ∈ D, ∀ i, x i ∈ S.carrier .rv)
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
-include laws sat hres neg trace cells smooth separate witness omin orient in
+include laws sat hres neg trace cells smooth separate witness omin constRank in
 /-- **A bijection of sets of positive residues with a definable graph preserves the class** of
 their embedded images in `K₊ μΓRES[r]`, `r > 0`. -/
 theorem cls_posResObj_embedded_eq {r : ℕ} (hr : 0 < r) {C C' : Set (Fin r → Residue O)}
@@ -232,7 +232,7 @@ theorem cls_posResObj_embedded_eq {r : ℕ} (hr : 0 < r) {C C' : Set (Fin r → 
     rw [Equiv.symm_apply_apply]
     rfl
   refine cls_res_eq_of_bijection laws sat hres neg trace cells smooth T separate witness omin
-    orient hr _ _ _ _ q ?_
+    constRank hr _ _ _ _ q ?_
   convert isRVSet_embedded_base (S := S) hres hφ using 1
   ext w
   constructor
@@ -373,7 +373,7 @@ theorem posRcls_snocSet {n : ℕ} {A : Set (Fin n → RV0 O)} {E : Set (Fin 1 �
   rw [← GradedScissors.toRing_cls, ← GradedScissors.toRing_cls, ← GradedScissors.toRing_cls,
     cls_posResObj_snocSet laws sat hA hE hAp hEp, map_mul]
 
-include laws sat hres neg trace cells smooth separate witness omin orient in
+include laws sat hres neg trace cells smooth separate witness omin constRank in
 theorem posRcls_embedded_eq {r : ℕ} (hr : 0 < r) {C C' : Set (Fin r → Residue O)}
     (hC : (residueRV O ⁻¹' S.carrier .rv).Definable J C)
     (hC' : (residueRV O ⁻¹' S.carrier .rv).Definable J C')
@@ -386,10 +386,10 @@ theorem posRcls_embedded_eq {r : ℕ} (hr : 0 < r) {C C' : Set (Fin r → Residu
       posRcls (embeddedResidueSet O C') (isRVSet_embedded_base hres hC') (embedded_pos hC'pos) := by
   unfold posRcls
   rw [← GradedScissors.toRing_cls, ← GradedScissors.toRing_cls,
-    cls_posResObj_embedded_eq laws sat hres neg trace cells smooth T separate witness omin orient
+    cls_posResObj_embedded_eq laws sat hres neg trace cells smooth T separate witness omin constRank
       hr hC hC' hCpos hC'pos φ hφ hbij]
 
-include laws sat hres neg trace cells smooth separate witness omin orient in
+include laws sat hres neg trace cells smooth separate witness omin constRank in
 /-- **The class of a cell of positive residues is a multiple of `[1]^n`** in `K μΓRES[n]`: a
 graph over a cell `D` is in bijection with `D × {1}`, and a band over `D` with `D × K^+`, with
 `[K^+] = -[1]`. -/
@@ -461,7 +461,7 @@ theorem posRcls_cell {n : ℕ} {C : Set (Fin n → Residue O)} (hcell : IsOMinim
         rw [← h1]
         exact Fin.snoc_init_self z'
     refine ⟨N, ?_⟩
-    rw [posRcls_embedded_eq laws sat hres neg trace cells smooth T separate witness omin orient
+    rw [posRcls_embedded_eq laws sat hres neg trace cells smooth T separate witness omin constRank
         (Nat.succ_pos n) hC (definable_residueSnoc hDdef hOne) hpos
         (residueSnoc_pos hDpos hOnePos) φ hφdef hbij,
       posRcls_congr (embedded_residueSnoc D _) _ (isRVSet_snocSet (isRVSet_embedded_base hres hDdef)
@@ -569,7 +569,7 @@ theorem posRcls_cell {n : ℕ} {C : Set (Fin n → Residue O)} (hcell : IsOMinim
       · simpa [φ] using hψdef
       · simpa [φ, Fin.init] using Set.DefinableFun.proj (A := residueRV O ⁻¹' S.carrier .rv) J (i := Fin.castSucc i)
     refine ⟨-N, ?_⟩
-    rw [posRcls_embedded_eq laws sat hres neg trace cells smooth T separate witness omin orient
+    rw [posRcls_embedded_eq laws sat hres neg trace cells smooth T separate witness omin constRank
         (Nat.succ_pos n) hC (definable_residueSnoc hDdef hPos) hpos
         (residueSnoc_pos hDpos hPosPos) φ hφdef (bijOn_band ψ hψ),
       posRcls_congr (embedded_residueSnoc D _) _ (isRVSet_snocSet (isRVSet_embedded_base hres hDdef)
@@ -585,7 +585,7 @@ theorem posRcls_cell {n : ℕ} {C : Set (Fin n → Residue O)} (hcell : IsOMinim
       eq_neg_of_add_eq_zero_left (by rw [← mul_add, hT, mul_zero])
     rw [smul_mul_assoc, h1, smul_neg, ← pow_succ, neg_zsmul]
 
-include laws sat hres neg trace cells smooth separate witness omin orient in
+include laws sat hres neg trace cells smooth separate witness omin constRank in
 /-- **The class of a definable set of positive residues is a multiple of `[1]^n`** in
 `K μΓRES[n]`: cut it into cells. -/
 theorem posRcls_eq_zsmul {n : ℕ} {X : Set (Fin n → RV0 O)} (hX : isRVSet M₀ S X)
@@ -611,7 +611,7 @@ theorem posRcls_eq_zsmul {n : ℕ} {X : Set (Fin n → RV0 O)} (hX : isRVSet M�
   obtain ⟨m, C, hCdef, hCcell, hdisj, hcover⟩ := cells _ hD
   have hCD (i : Fin m) : C i ⊆ residueTrace O X := hcover ▸ subset_iUnion C i
   choose N hN using fun i => posRcls_cell laws sat hres neg trace cells smooth T separate witness
-    omin orient (hCcell i) (hCdef i) (fun y hy => hDpos y (hCD i hy))
+    omin constRank (hCcell i) (hCdef i) (fun y hy => hDpos y (hCD i hy))
   refine ⟨∑ i, N i, ?_⟩
   have hsub (i : Fin m) : embeddedResidueSet O (C i) ⊆ X := by
     rw [hXD, embeddedResidueSet_eq_image, embeddedResidueSet_eq_image]
@@ -659,7 +659,7 @@ def basicSpan (k : ℕ) : AddSubgroup (muGammaRES M₀ S).Ring :=
   AddSubgroup.closure {x | ∃ (t : RV0 O) (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0),
     x = basicRcls k t ht ht0}
 
-include laws sat hres neg trace cells smooth separate witness omin orient in
+include laws sat hres neg trace cells smooth separate witness omin constRank in
 /-- **A residue object with an injective label, a constant volume form and constant signed values
 of the label has its class in the span of the basic classes**: it is the image of its label, a
 scaled set `c · A` of positive residues with a constant volume form, so its class is
@@ -762,7 +762,7 @@ theorem rcls_mem_basicSpan_piece {k : ℕ} {Z : MuGammaRVObject M₀ S k} (hZ : 
         (MuGammaRVObject.relabel_isResidue _ hprod)]
     exact cls_res_prod laws sat X _ UA.2 hP
   obtain ⟨N, hN⟩ := posRcls_eq_zsmul laws sat hres neg trace cells smooth T separate witness omin
-    orient hA hApos
+    constRank hA hApos
   rw [← GradedScissors.toRing_cls, hcls, map_mul, GradedScissors.toRing_cls,
     GradedScissors.toRing_cls]
   change posRcls A hA hApos * _ ∈ _
@@ -771,7 +771,7 @@ theorem rcls_mem_basicSpan_piece {k : ℕ} {Z : MuGammaRVObject M₀ S k} (hZ : 
     AddSubgroup.subset_closure ⟨t₀, ht₀, ht₀0, rfl⟩
   exact zsmul_mem hmem N
 
-include laws sat hres neg trace cells smooth separate witness omin orient in
+include laws sat hres neg trace cells smooth separate witness omin constRank in
 /-- **The normal form**: the class of every object of `μΓRES[k]` is a `ℤ`-combination of the basic
 classes `[1]^k · [t]`. Cut it by Lemma 3.16 into pieces with constant volume forms and signed
 values of the labels, and these by the lexicographic tags into pieces with injective labels. -/
@@ -794,7 +794,7 @@ theorem rcls_mem_basicSpan {k : ℕ} (W : (muGammaRES M₀ S).Obj k) :
   refine sum_mem fun t _ => ?_
   rw [GradedScissors.toRing_cls]
   refine rcls_mem_basicSpan_piece laws sat hres neg trace cells smooth T separate witness omin
-    orient _ ?_ fun x y => ?_
+    constRank _ ?_ fun x y => ?_
   · exact Xi.tagPiece_injective lt (fun a b => lt_trans a b) (fun _ => lt_irrefl _)
       (fun a b ne => lt_or_gt_of_ne (fun he => ne (toLex.injective he))) t.val
   · have hx : x.val ∈ Q i := (hcoverT ▸ subset_iUnion _ t) x.property
@@ -1114,7 +1114,7 @@ variable (neg : rv O (-1) ∈ S.carrier .rv)
   (cells : HasCellDecomposition J (residueRV O ⁻¹' S.carrier .rv))
   (smooth : HasOMinimalGenericSmoothness J (Residue O))
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
 /-- The basic class with key `κ`, or `0` if there is none. -/
 @[expose]
@@ -1137,7 +1137,7 @@ theorem keyRcls_key (k : ℕ) (t : RV0 O) (ht : t ∈ S.carrier .rv) (ht0 : t �
   exact basicRcls_congr laws sat hres neg trace cells smooth T separate witness _ _ _ _
     (congrArg Prod.snd h.choose_spec.choose_spec.choose_spec)
 
-include laws sat hres neg trace cells smooth separate witness omin orient in
+include laws sat hres neg trace cells smooth separate witness omin constRank in
 omit [LinearOrder F] in
 /-- **`φ` is injective on `K μΓRES[*]`**: by the normal form every class is a combination of basic
 classes, which `φ` sends to `p_t` (degree `0`) and `p_{|t|} X^k` (degree `k > 0`), and a basic class
@@ -1159,7 +1159,7 @@ theorem phiRing_injective
     have hsub : {x | ∃ (t : RV0 O) (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0),
         x = basicRcls k t ht ht0} ⊆ Basic := fun x ⟨t, ht, ht0, hx⟩ => ⟨k, t, ht, ht0, hx⟩
     exact (AddSubgroup.closure_mono hsub)
-      (rcls_mem_basicSpan laws sat hres neg trace cells smooth T separate witness omin orient U)
+      (rcls_mem_basicSpan laws sat hres neg trace cells smooth T separate witness omin constRank U)
   have hrep (y : (muGammaRES M₀ S).Ring) : ∃ s : Finset (ℕ × SignedValueGroup O),
       (∀ κ ∉ s, evKey κ (φ y) = 0) ∧ y = ∑ κ ∈ s, evKey κ (φ y) • keyRcls (S := S) κ := by
     refine AddSubgroup.closure_induction (p := fun y _ => ∃ s : Finset (ℕ × SignedValueGroup O),
@@ -1401,7 +1401,7 @@ theorem phiRing_surjective [Module F (Additive (PositiveRV O))]
   rw [hsplit]
   exact add_mem (hdeg0 a) (sum_mem fun i _ => hhom (i + 1) _ _ (hcoef (i + 1)))
 
-include laws sat hres neg trace cells smooth separate witness omin orient in
+include laws sat hres neg trace cells smooth separate witness omin constRank in
 omit [LinearOrder F] in
 /-- **Notation 3.22: `φ : K μΓRES[*] → ℤΓ ⊕ X ℤ|Γ|[X]` is a ring isomorphism.** -/
 theorem notation_3_22 [Module F (Additive (PositiveRV O))]
@@ -1413,7 +1413,7 @@ theorem notation_3_22 [Module F (Additive (PositiveRV O))]
     Function.Bijective ((phiRing χ hV T separate witness ordinary base).codRestrict phiTarget
       (phiRing_mem χ hV T separate witness ordinary base laws sat)) := by
   refine ⟨fun y y' h => phiRing_injective χ hV T separate witness ordinary base defSharp hmul laws
-    sat hres neg trace cells smooth omin orient unitLine (congrArg Subtype.val h), fun x => ?_⟩
+    sat hres neg trace cells smooth omin constRank unitLine (congrArg Subtype.val h), fun x => ?_⟩
   obtain ⟨y, hy⟩ := phiRing_surjective χ hV T separate witness ordinary base defSharp hmul laws sat
     hres neg hv hs reps unitLine x.property
   exact ⟨y, Subtype.ext hy⟩

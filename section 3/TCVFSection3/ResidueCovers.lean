@@ -515,7 +515,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
     isRVSet (canonicalStructure (L := J) O hO.out P) S D → D.Nonempty →
     ∃ x ∈ D, ∀ i, x i ∈ S.carrier .rv)
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
   {Tg : Type*} [Semiring Tg]
   (res : (muGammaRES (canonicalStructure (L := J) O hO.out P) S).Semiring →+* Tg)
   (val : (muGamma (J := JS) A F).Semiring →+* Tg)
@@ -598,7 +598,7 @@ theorem gdef_signedLabel_base {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t �
   · rintro ⟨hx0, hx⟩
     exact ⟨fun j => by rw [Fin.fin_one_eq_zero j]; exact hx0, hx⟩
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp balPoint in
 /-- **The weight of a scaled residue set with a constant volume form is the image of its class.** -/
@@ -622,8 +622,8 @@ theorem coverWeight_scaled {k : ℕ} {V : Set (Fin k → RV0 O)} (hV : isRVSet M
     Fin.sum_univ_one (fun _ : Fin 1 =>
       (scaledRect (S := S) (G := G) (JG := JG) hv hV hcS hσ₀).tens interpret hv hs res val)
   rw [coverWeight_eq interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-      witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
-      pd B prim baseRes rep balPt reflect decomp C, hsum,
+      witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base
+      qe pd B prim baseRes rep balPt reflect decomp C, hsum,
     cls_res_scaled (G := G) (JG := JG) hv hV hnzV ω hω hcS hc0 hlab hσ₀ (fun y hy => hφ y hy) hσt
       laws sat hs ht₀ ht₀0 rfl, map_mul]
   unfold WRect.tens
@@ -633,7 +633,7 @@ theorem coverWeight_scaled {k : ℕ} {V : Set (Fin k → RV0 O)} (hV : isRVSet M
     (scaledRect_valueObj_isomorphic (G := G) (JG := JG) interpret hv hV hcS hσ₀))
 
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp in
 /-- The identity `coverWeight X = res [X]` passes to isomorphic residue objects. -/
@@ -644,11 +644,11 @@ theorem coverWeight_res_of_iso {k : ℕ} {X Y : MuGammaRVObject M₀ S k} (hX : 
     coverWeight interpret sat neg res val hv hs powers reflect decomp X =
       res ((muGammaRES M₀ S).cls (⟨X, hX⟩ : (muGammaRES M₀ S).Obj k)) := by
   rw [coverWeight_iso interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-      witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
-      pd B prim baseRes rep balPt reflect decomp h, hYw,
+      witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base
+      qe pd B prim baseRes rep balPt reflect decomp h, hYw,
     GradedScissors.cls_eq_of_iso (C := muGammaRES M₀ S) (U := ⟨X, hX⟩) (V := ⟨Y, hY⟩) h]
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp hcomm in
 /-- The identity `coverWeight X = res [X]` holds for a residue object as soon as it holds for the
@@ -662,15 +662,15 @@ theorem coverWeight_res_of_partition {k : ℕ} {X : MuGammaRVObject M₀ S k} (h
     coverWeight interpret sat neg res val hv hs powers reflect decomp X =
       res ((muGammaRES M₀ S).cls (⟨X, hX⟩ : (muGammaRES M₀ S).Obj k)) := by
   rw [← coverLift_cls interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-      witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
-      pd B prim baseRes rep balPt reflect decomp hcomm X,
+      witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base
+      qe pd B prim baseRes rep balPt reflect decomp hcomm X,
     cls_rv_partition laws sat n X Q hQ hdisj hcover, map_sum,
     cls_res_partition laws sat n X hX Q hQ hdisj hcover, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [coverLift_cls]
   exact hgood i
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp balPoint in
 /-- **A residue object with an injective label, a constant volume form and constant signed values
@@ -685,8 +685,8 @@ theorem coverWeight_res_piece {k : ℕ} {Z : MuGammaRVObject M₀ S k} (hZ : Z.I
   classical
   rcases Z.carrier.eq_empty_or_nonempty with hempty | ⟨x₀, hx₀⟩
   · rw [coverWeight_empty interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-      witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
-      pd B prim baseRes rep balPt reflect decomp hempty,
+      witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base
+      qe pd B prim baseRes rep balPt reflect decomp hempty,
       GradedScissors.cls_eq_zero (C := muGammaRES M₀ S) (U := ⟨Z, hZ⟩) hempty, map_zero]
   let Bl : Set (Fin k → RV0 O) := range fun x : Z.carrier => (Z.label x : Fin k → RV0 O)
   have hB : isRVSet M₀ S Bl := definable_range_of_rvGraph Z.label Z.graph
@@ -723,16 +723,17 @@ theorem coverWeight_res_piece {k : ℕ} {Z : MuGammaRVObject M₀ S k} (hZ : Z.I
     rw [signedLabel_mul O hO.out hw0 (Finset.prod_ne_zero_iff.mpr fun i _ => hc0 i),
       signedLabel_prod _ fun i _ => hc0 i, hwφ]
   refine coverWeight_res_of_iso interpret affine hmul laws sat neg hres trace cells smooth Tsec
-    separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers
+    separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers
     base qe pd B prim baseRes rep balPt reflect decomp hZ
     (ofSet_isResidue_of_lab hB hnzB Z.imageForm (Z.isRVSet_imageForm hinj) hlab)
     (isomorphic_ofSet_imageForm laws sat Z hinj) ?_
   exact coverWeight_scaled interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-    witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd
-    B prim baseRes rep balPt reflect decomp balPoint hB hnzB Z.imageForm (Z.isRVSet_imageForm hinj)
+    witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
+    pd B prim baseRes rep balPt reflect decomp balPoint hB hnzB Z.imageForm
+    (Z.isRVSet_imageForm hinj)
     hcS hc0 hlab hφ ht₀ ht₀0 hσt
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp hcomm balPoint in
 /-- **The weight of a residue object is the image of its class in `K₊ μΓRES[*]`.** -/
@@ -741,7 +742,7 @@ theorem coverWeight_residue {k : ℕ} (X : MuGammaRVObject M₀ S k) (hX : X.IsR
       res ((muGammaRES M₀ S).cls (⟨X, hX⟩ : (muGammaRES M₀ S).Obj k)) := by
   obtain ⟨n, Q, hQ, hdisj, hcover, hconst⟩ := exists_formLabel_partition Tsec separate witness X hX
   refine coverWeight_res_of_partition interpret affine hmul laws sat neg hres trace cells smooth
-    Tsec separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp
+    Tsec separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp
     powers base qe pd B prim baseRes rep balPt reflect decomp hcomm hX n Q hQ hdisj hcover
     fun i => ?_
   let Xi := X.restrict (Q i) (hQ i) (hcover ▸ subset_iUnion Q i)
@@ -752,11 +753,11 @@ theorem coverWeight_residue {k : ℕ} (X : MuGammaRVObject M₀ S k) (hX : X.IsR
   obtain ⟨N, hdisjT, hcoverT⟩ := Xi.tag_partition lt (fun D hD hanti hne => sat D hD hanti hne)
   have hT (t : Fin N) : isRVSet M₀ S (Xi.tagPiece lt t.val) := Xi.tagPiece_definable lt hlt t.val
   refine coverWeight_res_of_partition interpret affine hmul laws sat neg hres trace cells smooth
-    Tsec separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp
+    Tsec separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp
     powers base qe pd B prim baseRes rep balPt reflect decomp hcomm hXi N _ hT hdisjT hcoverT
     fun t => ?_
   refine coverWeight_res_piece interpret affine hmul laws sat neg hres trace cells smooth Tsec
-    separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers
+    separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers
     base qe pd B prim baseRes rep balPt reflect decomp balPoint _ ?_ fun x y => ?_
   · exact Xi.tagPiece_injective lt (fun a b => lt_trans a b) (fun _ => lt_irrefl _)
       (fun a b ne => lt_or_gt_of_ne (fun he => ne (toLex.injective he))) t.val
@@ -764,22 +765,22 @@ theorem coverWeight_residue {k : ℕ} (X : MuGammaRVObject M₀ S k) (hX : X.IsR
     have hy : y.val ∈ Q i := (hcoverT ▸ subset_iUnion _ t) y.property
     exact hconst i ⟨x.val, _⟩ ⟨y.val, _⟩ hx hy
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp hcomm balPoint in
 /-- **The left inverse is the identity on `K₊ μΓRES[*]`**: `coverLift` composed with the inclusion
 `K₊ μΓRES[*] → K₊ μΓRV[*]` is the given homomorphism `res`. -/
 theorem coverLift_residue :
     (coverLift interpret affine hmul laws sat neg hres trace cells smooth Tsec separate witness omin
-      orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B prim
+      constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B prim
       baseRes rep balPt reflect decomp hcomm).comp
         (GradedScissors.fullInclusion (muGammaRV M₀ S) (fun U => MuGammaRVObject.IsResidue U)) =
       res :=
   GradedScissors.semiringHom_ext _ fun U => by
     rw [RingHom.comp_apply, GradedScissors.fullInclusion_cls, coverLift_cls]
     exact coverWeight_residue interpret affine hmul laws sat neg hres trace cells smooth Tsec
-      separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers
-      base qe pd B prim baseRes rep balPt reflect decomp hcomm balPoint U.1 U.2
+      separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp
+      powers base qe pd B prim baseRes rep balPt reflect decomp hcomm balPoint U.1 U.2
 
 end ResidueWeight
 

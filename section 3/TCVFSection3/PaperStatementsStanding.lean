@@ -24,6 +24,7 @@ public import TCVFSection3.GammaToRV
 public import TCVFSection3.FiniteInclusion
 public import TCVFSection3.TensorMap
 public import TCVFSection3.GradedIsomorphisms
+public import TCVFSection3.PowerDerivativesModel
 
 /-!
 # Section 3 · The statements of §3.1 in the standing setting
@@ -39,15 +40,12 @@ Each statement takes, besides these, only the hypotheses of the paper's statemen
 input of the development (dimension laws, saturation, definable points, quantifier elimination,
 the value section `T` and the parameter sets of the base, the residue-field inputs, ...) is
 derived from them in `TCVFSection3.StandingModel` and `TCVFSection3.StandingBase`. A statement
-takes only those of `std`, `lit`, `hS` and `hsmall` that it uses.
-
-Exceptions, stated as explicit hypotheses in the items that use them:
-
-* `pd : PowerDerivatives d.ring d.rvPowers.pow` (the derivative at `1` of the residue powers,
-  Miller) and `orient : HasPeterzilStarchenkoOrientation L` on the residue field
-  (Peterzil–Starchenko), facts about o-minimal fields that are not yet derived from the standing
-  hypotheses;
-* the Euler characteristics `χ` of `|Γ|` in §3.2, which the paper fixes.
+takes only those of `std`, `lit`, `hS` and `hsmall` that it uses. In particular the derivatives
+at `1` of the residue powers (Miller, `PowerDerivatives`) are `Standing.pd std lit S`, proved
+from the model by `powerDerivativesOfModel`, and the constant-rank fibres of the residue field,
+from which the Jacobian sign pieces of definable bijections are derived
+(`hasJacobianSignPieces_of_constantRank`), are `Standing.constRank std lit`. The only further
+hypotheses are the Euler characteristics `χ` of `|Γ|` in §3.2, which the paper fixes.
 
 In this file and in `TCVFSection3.PaperStatements` the instances of `d` are put in scope by the
 macros `canonical% d`, `values% d` and `signed% d S` of `TCVFSection3.StandingBase` and by
@@ -89,14 +87,14 @@ scoped macro "gamma% " d:term:max ppSpace std:term:max ppSpace lit:term:max ppSp
     signed% $d $S $body)
 
 /-! The value-group data of the base, written out once. They refer to the binders
-`d std lit S hS hsmall pd` of the statements. -/
+`d std lit S hS hsmall` of the statements. -/
 
 set_option hygiene false in
 /-- The lift `K₊ μΓ[*] → K₊ μΓRV[*]`, `[I] ↦ [I^♯]`. -/
 scoped notation "μΓlift" => muGammaToRV (Standing.hv d) (Standing.hs d S) (Standing.powers d)
   (Standing.reps d S) (Standing.interpret d S) (Standing.defSharp lit S) (Standing.witness std S hS)
   (Standing.lang std S) (Standing.semi lit S) (Standing.affine std lit S hsmall)
-  (Standing.laws std lit) (Standing.sat std S hsmall) pd
+  (Standing.laws std lit) (Standing.sat std S hsmall) (Standing.pd std lit S)
 
 set_option hygiene false in
 /-- The restriction `K₊ μΓ^c[*] → K₊ μΓRES[*]`. -/
@@ -111,7 +109,9 @@ set_option hygiene false in
 scoped notation "μΓD" => muGammaD (Standing.hv d) (Standing.hs d S) (Standing.powers d)
   (Standing.reps d S) (Standing.interpret d S) (Standing.defSharp lit S) (Standing.witness std S hS)
   (Standing.lang std S) (Standing.semi lit S) (Standing.affine std lit S hsmall)
-  (Standing.laws std lit) (Standing.sat std S hsmall) pd (Standing.baseG d S)
+  (Standing.laws std lit) (Standing.sat std S hsmall)
+    (Standing.pd std lit S)
+  (Standing.baseG d S)
   (Standing.negOne_mem d S) (Standing.hres std) (Standing.trace std S) (Standing.cells std lit S)
   (Standing.smooth std lit) (Standing.T d S) (Standing.separate std S) (Standing.hmul std S)
 
@@ -138,6 +138,18 @@ universe u
 variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E] [IsStrictOrderedRing E]
   {K : Type u} {T : L.Theory} [T.IsUniversal] {Tv : (convexLanguage L).Theory}
   {F : OrderedFieldTerms L} {powerGraph : E → L.Formula (Fin 2)}
+
+/-- **Miller's theorem in the residue field, from the model** (`powerDerivativesOfModel`): the
+derivatives at `1` of the residue powers `x ↦ x^e` form an order-preserving embedding of the
+exponent field `E` in the residue field. It is proved from generic smoothness in the residue field
+and the monotonicity of the positive powers (`Standing.hmono`, from `PaperLiterature.hmono`). -/
+noncomputable def _root_.IntegrationTCVF.Section3.Standing.pd
+    {d : CanonicalQEModel T Tv F powerGraph K} (std : Section2Standing d) (lit : PaperLiterature d)
+    (S : canonical% d SortedSubstructure M₀[d]) :
+    canonical% d PowerDerivatives d.ring d.rvPowers.pow :=
+  values% d powerDerivativesOfModel (Standing.hv d) (Standing.hs d S) (Standing.powers d)
+    (Standing.hres std) (Standing.trace std S) (Standing.smooth std lit) (Standing.g d)
+    (Standing.agrees d) (Standing.hmono lit)
 
 /-! ## 3.1 The categories of definable sets with volume forms -/
 
@@ -494,12 +506,11 @@ theorem lemma_3_17_monomial (d : CanonicalQEModel T Tv F powerGraph K) (std : Se
 
 /-- **Remark 3.18, the lift** — the class of `(I, ω)` goes to the class of its lift
 `(I^♯, id, ω ∘ vrv)` under the graded semiring homomorphism `muGammaToRV : K₊ μΓ[*] → K₊ μΓRV[*]`.
-The map takes `pd : PowerDerivatives d.ring d.rvPowers.pow` (the derivative of the residue powers
-at `1`), a fact about o-minimal fields not yet derived from the standing hypotheses. -/
+The map uses the derivatives at `1` of the residue powers, `Standing.pd std lit S`
+(`powerDerivativesOfModel`). -/
 theorem remark_3_18_lift (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
-    (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S)
-    (pd : canonical% d PowerDerivatives d.ring d.rvPowers.pow) :
+    (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S) :
     gamma% d std lit S
     ∀ {k : ℕ} (U : MuValueObject (J := Standing.JS d S) (Standing.A d S) k),
       μΓlift ((muGamma (J := Standing.JS d S) (Standing.A d S) E).cls U) =
@@ -507,7 +518,8 @@ theorem remark_3_18_lift (d : CanonicalQEModel T Tv F powerGraph K) (std : Secti
   gamma% d std lit S fun U => muGammaToRV_cls (Standing.hv d) (Standing.hs d S)
     (Standing.powers d) (Standing.reps d S) (Standing.interpret d S) (Standing.defSharp lit S)
     (Standing.witness std S hS) (Standing.lang std S) (Standing.semi lit S)
-    (Standing.affine std lit S hsmall) (Standing.laws std lit) (Standing.sat std S hsmall) pd U
+    (Standing.affine std lit S hsmall) (Standing.laws std lit) (Standing.sat std S hsmall)
+    (Standing.pd std lit S) U
 
 /-- **Remark 3.18, the restriction** — the restriction `K₊ μΓ^c[*] → K₊ μΓRES[*]` is injective. -/
 theorem remark_3_18_injective (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
@@ -522,12 +534,10 @@ theorem remark_3_18_injective (d : CanonicalQEModel T Tv F powerGraph K) (std : 
     (Standing.ordinary std lit S) (Standing.he d S) (Standing.unitLine std lit S)
 
 /-- **Remark 3.18, compatibility** — the restriction `K₊ μΓ^c[*] → K₊ μΓRES[*]` is the restriction
-of the lift `K₊ μΓ[*] → K₊ μΓRV[*]`. The lift takes `pd : PowerDerivatives d.ring d.rvPowers.pow`,
-a fact about o-minimal fields not yet derived from the standing hypotheses. -/
+of the lift `K₊ μΓ[*] → K₊ μΓRV[*]`. -/
 theorem remark_3_18_compat (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
-    (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S)
-    (pd : canonical% d PowerDerivatives d.ring d.rvPowers.pow) :
+    (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S) :
     gamma% d std lit S
     (GradedScissors.fullInclusion (muGammaRV M₀[d] S) (fun U => MuGammaRVObject.IsResidue U)).comp
         μΓres =
@@ -536,18 +546,17 @@ theorem remark_3_18_compat (d : CanonicalQEModel T Tv F powerGraph K) (std : Sec
   gamma% d std lit S muGammaFiniteToRES_compat (Standing.hv d) (Standing.hs d S)
     (Standing.powers d) (Standing.reps d S) (Standing.interpret d S) (Standing.defSharp lit S)
     (Standing.witness std S hS) (Standing.lang std S) (Standing.semi lit S)
-    (Standing.affine std lit S hsmall) (Standing.laws std lit) (Standing.sat std S hsmall) pd
+    (Standing.affine std lit S hsmall) (Standing.laws std lit) (Standing.sat std S hsmall)
+    (Standing.pd std lit S)
     (Standing.baseG d S) (Standing.negOne_mem d S) (Standing.hres std) (Standing.trace std S)
     (Standing.cells std lit S) (Standing.smooth std lit) (Standing.T d S) (Standing.separate std S)
     (Standing.hmul std S)
 
 /-- **Remark 3.18, the map `μΓD`** — `μΓD([U] ⊗ [I]) = [U] · [I^♯]` on pure tensors of
-`K₊ μΓRES[*] ⊗_{K₊ μΓ^c[*]} K₊ μΓ[*]`. The lift takes `pd : PowerDerivatives d.ring d.rvPowers.pow`,
-a fact about o-minimal fields not yet derived from the standing hypotheses. -/
+`K₊ μΓRES[*] ⊗_{K₊ μΓ^c[*]} K₊ μΓ[*]`. -/
 theorem remark_3_18_tensor (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
-    (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S)
-    (pd : canonical% d PowerDerivatives d.ring d.rvPowers.pow) :
+    (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S) :
     gamma% d std lit S tensor%
     ∀ (a : (muGammaRES M₀[d] S).Semiring)
       (b : (muGamma (J := Standing.JS d S) (Standing.A d S) E).Semiring),
@@ -557,22 +566,21 @@ theorem remark_3_18_tensor (d : CanonicalQEModel T Tv F powerGraph K) (std : Sec
   gamma% d std lit S fun a b => muGammaD_tmul (Standing.hv d) (Standing.hs d S)
     (Standing.powers d) (Standing.reps d S) (Standing.interpret d S) (Standing.defSharp lit S)
     (Standing.witness std S hS) (Standing.lang std S) (Standing.semi lit S)
-    (Standing.affine std lit S hsmall) (Standing.laws std lit) (Standing.sat std S hsmall) pd
+    (Standing.affine std lit S hsmall) (Standing.laws std lit) (Standing.sat std S hsmall)
+    (Standing.pd std lit S)
     (Standing.baseG d S) (Standing.negOne_mem d S) (Standing.hres std) (Standing.trace std S)
     (Standing.cells std lit S) (Standing.smooth std lit) (Standing.T d S) (Standing.separate std S)
     (Standing.hmul std S) a b
 
 /-- **Proposition 3.19** — `μΓD : K₊ μΓRES[*] ⊗_{K₊ μΓ^c[*]} K₊ μΓ[*] → K₊ μΓRV[*]` is an
 isomorphism of graded semirings (`IsGradedIso`: bijective, and bijective from each homogeneous part
-onto the part of the same degree). The statement takes `pd : PowerDerivatives d.ring d.rvPowers.pow`
-(the derivative of the residue powers at `1`) and `orient : HasPeterzilStarchenkoOrientation L`
-(constant sign of the Jacobian of a definable bijection of the residue field off a small set),
-facts about o-minimal fields not yet derived from the standing hypotheses. -/
+onto the part of the same degree). The proof uses the derivatives at `1` of the residue powers
+(`Standing.pd std lit S`, Miller's theorem proved from the model) and, for definable bijections of
+the residue field, the constant sign of the Jacobian on two definable pieces off a set with empty
+interior (`hasJacobianSignPieces_of_constantRank` with `Standing.constRank std lit`). -/
 theorem proposition_3_19 (d : CanonicalQEModel T Tv F powerGraph K) (std : Section2Standing d)
     (lit : PaperLiterature d) (S : canonical% d SortedSubstructure M₀[d])
-    (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S)
-    (pd : canonical% d PowerDerivatives d.ring d.rvPowers.pow)
-    (orient : canonical% d HasPeterzilStarchenkoOrientation (k := Residue d.ring) L) :
+    (hS : canonical% d IsStandingBase S) (hsmall : IsSmallBase std S) :
     gamma% d std lit S tensor%
     IsGradedIso
       (tensorGrading
@@ -583,11 +591,13 @@ theorem proposition_3_19 (d : CanonicalQEModel T Tv F powerGraph K) (std : Secti
   gamma% d std lit S prop_3_19_graded (Standing.hv d) (Standing.hs d S) (Standing.powers d)
     (Standing.reps d S) (Standing.interpret d S) (Standing.defSharp lit S)
     (Standing.witness std S hS) (Standing.lang std S) (Standing.semi lit S)
-    (Standing.affine std lit S hsmall) (Standing.laws std lit) (Standing.sat std S hsmall) pd
+    (Standing.affine std lit S hsmall) (Standing.laws std lit) (Standing.sat std S hsmall)
+    (Standing.pd std lit S)
     (Standing.B d S) (Standing.g d) (Standing.agrees d) (Standing.units d) (Standing.clamp d)
     (Standing.primitives std S) (Standing.base d S) (Standing.rvQEFin std S)
     (Standing.gsat std lit S hsmall) (Standing.pull lit S) (Standing.negOne_mem d S)
     (Standing.hres std) (Standing.trace std S) (Standing.cells std lit S) (Standing.smooth std lit)
-    (Standing.T d S) (Standing.separate std S) (Standing.hmul std S) (Standing.ominRes std) orient
+    (Standing.T d S) (Standing.separate std S) (Standing.hmul std S) (Standing.ominRes std)
+    (Standing.constRank std lit)
 
 end IntegrationTCVF.Section3.Paper

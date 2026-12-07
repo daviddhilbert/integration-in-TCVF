@@ -248,7 +248,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
     isRVSet (canonicalStructure (L := J) O hO.out P) S D → D.Nonempty →
     ∃ x ∈ D, ∀ i, x i ∈ S.carrier .rv)
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
   {Tg : Type*} [Semiring Tg]
   (res : (muGammaRES (canonicalStructure (L := J) O hO.out P) S).Semiring →+* Tg)
   (val : (muGamma (J := JS) A F).Semiring →+* Tg)
@@ -283,7 +283,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
     (unitsObj hv hs l)) = val ((muGamma (J := JS) A F).cls (onesObj hmul l)))
   {k : ℕ} {X Y : MuGammaRVObject (canonicalStructure (L := J) O hO.out P) S k}
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt in
 /-- **The height induction**: for an isomorphism `Φ : X → Y` of `μΓRV[k]`, covers of a part of
 `X` and of its image by `Φ` have the same sum of tensors. -/
@@ -302,8 +302,8 @@ theorem cover_sums_eq (Φ : X.Hom Y) : ∀ (n : ℕ) {X' : Set (Fin X.arity → 
     let f := coverMap Φ hΦ C D
     have graph := coverMap_graph pull Φ hΦ C D
     let wc (i : Fin C.n) (j : Fin D.n) := Classical.choice (wpair_cut_exists interpret affine hmul
-      laws sat neg hres trace cells smooth Tsec separate witness omin orient res val balNeg avoid hv
-      hs pull g agrees units clamp powers base qe pd B prim baseRes rep Φ hΦ C D i j h)
+      laws sat neg hres trace cells smooth Tsec separate witness omin constRank res val balNeg avoid
+      hv hs pull g agrees units clamp powers base qe pd B prim baseRes rep Φ hΦ C D i j h)
     let cuts (i : Fin C.n) (j : Fin D.n) := (wc i j).cut
     let flip := flippedCuts C.family pull hv s hs D.family f (toPUnit _) (toPUnit _) cuts
     have bound : ∀ i, (C.family i).r ≤ h := fun i => Nat.le_of_lt_succ (hC i)

@@ -230,7 +230,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
       {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
   (hmul : A.Definable JS {v : Fin 3 → SignedValueGroup O | v 2 = v 0 * v 1})
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
   (χ : EulerCharacteristic (Additive O.ValueGroupˣ) JG)
   (hV : OrderedValueData JG G.toAddSubgroup)
@@ -245,10 +245,10 @@ local notation "baseG" => (fun t => base_valueCoordinate hv hs t (And.left (base
 /-- `(φ ⊗ λ^ι) ∘ μΓD⁻¹` on `K₊ μΓRV[*]`, with all its arguments. -/
 local notation "𝔼₊" => eulerRetractionSemiring hv hs powers reps interpret defSharp witness lang
     semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-    smooth T separate hmul omin orient χ hV ordinary unitLine
+    smooth T separate hmul omin constRank χ hV ordinary unitLine
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- `(φ ⊗ λ^ι) ∘ μΓD⁻¹` of the lift `(D^♯, σ ∘ vrv)` of a value object is `λ^ι` of its class. -/
 theorem eulerRetractionSemiring_sharp {k : ℕ} {D : Set (Fin k → SignedValueGroup O)}
     (hD : A.Definable JS D) (σ : D → SignedValueGroup O)
@@ -266,7 +266,7 @@ theorem eulerRetractionSemiring_sharp {k : ℕ} {D : Set (Fin k → SignedValueG
   rw [hcls, eulerRetractionSemiring_value]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- `(φ ⊗ λ^ι) ∘ μΓD⁻¹` of the point `[t]` of degree `0` (volume form `vrv(t)`) is `λ^ι` of the
 point `vrv(t)` of `μΓ[0]`, by the balance `[t] ⊗ 1 = 1 ⊗ [vrv(t)]` of the tensor product. -/
 theorem eulerRetractionSemiring_point {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
@@ -291,7 +291,7 @@ theorem eulerRetractionSemiring_point {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht
     T separate ordinary unitLine
         ((muGammaDEquiv hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B
         g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate
-        hmul omin orient).symm _) = _
+        hmul omin constRank).symm _) = _
   rw [muGammaDEquiv_symm_residue, tensor_balPoint interpret defSharp witness laws sat baseG neg
     hres trace cells smooth T separate hmul ht ht0 hc, phiLambda_tmul, map_one, one_mul]
 
@@ -532,7 +532,7 @@ theorem tpointObj_isomorphic {t t' : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t 
 /-! #### `(φ ⊗ λ^ι) ∘ μΓD⁻¹` on `K μΓRV[*]` -/
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **`(φ ⊗ λ^ι) ∘ μΓD⁻¹` on the Grothendieck ring `K μΓRV[*]`.** -/
 @[expose]
 def eulerRetractionRing : (muGammaRV M₀ S).Ring →+* lambdaTarget χ hV :=
@@ -541,30 +541,30 @@ def eulerRetractionRing : (muGammaRV M₀ S).Ring →+* lambdaTarget χ hV :=
 /-- `(φ ⊗ λ^ι) ∘ μΓD⁻¹` on `K μΓRV[*]`, with all its arguments. -/
 local notation "𝔼ᵣ" => eulerRetractionRing hv hs powers reps interpret defSharp witness lang semi
     affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-    smooth T separate hmul omin orient χ hV ordinary unitLine
+    smooth T separate hmul omin constRank χ hV ordinary unitLine
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 theorem eulerRetractionRing_rcls {k : ℕ} (W : MuGammaRVObject M₀ S k) :
     𝔼ᵣ ((muGammaRV M₀ S).rcls W) = 𝔼₊ ((muGammaRV M₀ S).cls W) := by
   unfold eulerRetractionRing
   exact GradedScissors.ringLift_rcls (muGammaRV M₀ S) _ W
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- `[K⁺] ↦ -p₀ X` in `B`, before any quotient. -/
 theorem eulerRetractionRing_Tobj :
     𝔼ᵣ ((muGammaRV M₀ S).rcls (Tobj (S := S))) = homogElt 1 one_ne_zero (-1) := by
   rw [rcls_Tobj_eq_sharp (defSharp := defSharp) (hmul := hmul) (laws := laws) (sat := sat),
     eulerRetractionRing_rcls, eulerRetractionSemiring_sharp hv hs powers reps interpret defSharp
         witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg
-        hres trace cells smooth T separate hmul omin orient χ hV ordinary unitLine,
+        hres trace cells smooth T separate hmul omin constRank χ hV ordinary unitLine,
     show MuValueObject.single ({fun _ => 1} : Set (Fin 1 → SignedValueGroup O))
       (ones_definable hmul 1) (fun _ => 1) (onesForm_definable hmul 1) = onesObj hmul 1 from rfl,
     lambdaIota_deg1 (hv := hv) (hs := hs) (base := base), lamE_ones]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- `[1] ↦ p₀ X` in `B`, before any quotient, from `[K⁺] + [1] = 0`. -/
 theorem eulerRetractionRing_one :
     𝔼ᵣ ((muGammaRV M₀ S).rcls (oneObj (S := S))) = homogElt 1 one_ne_zero 1 := by
@@ -574,7 +574,7 @@ theorem eulerRetractionRing_one :
     ← homogElt_neg, neg_neg]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- `[{t}] ↦ p_{|vrv(t)|} X`. -/
 theorem eulerRetractionRing_tpoint {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) :
     𝔼ᵣ ((muGammaRV M₀ S).rcls (tpointObj ht ht0)) =
@@ -591,14 +591,14 @@ theorem eulerRetractionRing_tpoint {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 :
   rw [← h, map_mul, eulerRetractionRing_one, eulerRetractionRing_rcls,
     eulerRetractionSemiring_point hv hs powers reps interpret defSharp witness lang semi affine laws
         sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-        separate hmul omin orient χ hV ordinary unitLine ht ht0 hc,
+        separate hmul omin constRank χ hV ordinary unitLine ht ht0 hc,
     lambdaIota_point_mul (hv := hv) (hs := hs) (base := base) (χ := χ) (hV := hV)
       (interpret := interpret) (defSharp := defSharp) (witness := witness) (hmul := hmul)
       (c := lab t) (hc := hc) (hcG := labValue_mem_base (defSharp := defSharp) (witness := witness)
         (hv := hv) (hs := hs) (base := base) (hc := hc)), mul_one]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- `[RV°° ∖ RV°°_γ] ↦ -λ(D) X = -2 (q₀ - q_g) X`. -/
 theorem eulerRetractionRing_annulus {u : O.ValueGroupˣ} (hg : Additive.ofMul u ∈ G)
     (hg1 : u < 1) :
@@ -609,14 +609,14 @@ theorem eulerRetractionRing_annulus {u : O.ValueGroupˣ} (hg : Additive.ofMul u 
   unfold annulusObj
   rw [eulerRetractionSemiring_sharp hv hs powers reps interpret defSharp witness lang semi affine
       laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-      separate hmul omin orient χ hV ordinary unitLine,
+      separate hmul omin constRank χ hV ordinary unitLine,
     show MuValueObject.single (annulusSet O u) (annulusSet_definable hV interpret hg) (fun _ => 1)
       (annulusForm_one_definable hV interpret hmul hg) = annulusVal hV interpret hmul hg from rfl,
     lambdaIota_deg1 (hv := hv) (hs := hs) (base := base), lamE_annulusVal χ hV interpret hmul hg
         hg1]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 theorem eulerRetractionRing_toRing (x : (muGammaRV M₀ S).Semiring) :
     𝔼ᵣ ((muGammaRV M₀ S).toRing x) = 𝔼₊ x := by
   unfold eulerRetractionRing
@@ -637,7 +637,7 @@ def Pgamma {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) (hG : Additive
     (muGammaRVdb M₀ S).rcls ⟨oneObj (S := S), oneObj_isDoublyBounded⟩
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Proposition 3.31: `𝔼^db : K μΓRV^db[*] → ℤ[X]`**: the composite of the inclusion
 `K μΓRV^db[*] → K μΓRV[*]`, of `(φ ⊗ λ^ι) ∘ μΓD⁻¹` and of `eulerPoly`, the Euler integral of the
 coefficients of the polynomial component, by which Notation 3.28 identifies
@@ -649,15 +649,15 @@ def eulerRetractionDB : (muGammaRVdb M₀ S).Ring →+* ℤ[X] :=
   (eulerPoly χ hV).comp
       ((eulerRetractionRing hv hs powers reps interpret defSharp witness lang semi affine laws sat
       pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate
-      hmul omin orient χ hV ordinary unitLine).comp dbToRV)
+      hmul omin constRank χ hV ordinary unitLine).comp dbToRV)
 
 /-- `𝔼^db`, with all its arguments. -/
 local notation "𝔼db" => eulerRetractionDB hv hs powers reps interpret defSharp witness lang semi
     affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-    smooth T separate hmul omin orient χ hV ordinary unitLine
+    smooth T separate hmul omin constRank χ hV ordinary unitLine
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **The computation in the proof of Proposition 3.31**:
 `(φ ⊗ λ^ι)(μΓD⁻¹(P_γ)) = (-2 o_γ - 2 p_γ + p_γ - p₀) X`, with `o_γ` the characteristic function
 of the open interval between `|γ|` and `0`. -/
@@ -676,13 +676,13 @@ theorem eulerRetractionRing_Pgamma {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 :
   rw [map_sub, map_add, dbToRV_rcls, dbToRV_rcls, dbToRV_rcls, map_sub, map_add,
     eulerRetractionRing_annulus hv hs powers reps interpret defSharp witness lang semi affine laws
         sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-        separate hmul omin orient χ hV ordinary unitLine hG hsmall,
+        separate hmul omin constRank χ hV ordinary unitLine hG hsmall,
     eulerRetractionRing_tpoint hv hs powers reps interpret defSharp witness lang semi affine laws
         sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-        separate hmul omin orient χ hV ordinary unitLine ht ht0,
+        separate hmul omin constRank χ hV ordinary unitLine ht ht0,
     eulerRetractionRing_one hv hs powers reps interpret defSharp witness lang semi affine laws sat
         pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-        separate hmul omin orient χ hV ordinary unitLine, ← homogElt_add, ← homogElt_sub,
+        separate hmul omin constRank χ hV ordinary unitLine, ← homogElt_add, ← homogElt_sub,
     EulerFn.lowRay_sub_lowRay (show Additive.ofMul (lab t).2 ∈ G.toAddSubgroup from hG)
       G.toAddSubgroup.zero_mem hg0]
   congr 1
@@ -690,7 +690,7 @@ theorem eulerRetractionRing_Pgamma {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 :
   abel
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Proposition 3.31, first property: every `P_γ` vanishes**: `𝔼^db(P_γ) =
 ε(-2 o_γ - 2 p_γ + p_γ - p₀) X = (2 - 2 + 1 - 1) X = 0`. -/
 theorem prop_3_31_Pgamma {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
@@ -700,7 +700,7 @@ theorem prop_3_31_Pgamma {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
   change eulerPoly χ hV (𝔼ᵣ (dbToRV (Pgamma interpret defSharp hmul hV ht ht0 hG hsmall))) = 0
   rw [eulerRetractionRing_Pgamma hv hs powers reps interpret defSharp witness lang semi affine laws
       sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-      separate hmul omin orient χ hV ordinary unitLine ht ht0 hG hsmall, eulerPoly_homogElt]
+      separate hmul omin constRank χ hV ordinary unitLine ht ht0 hG hsmall, eulerPoly_homogElt]
   simp only [map_sub, map_add, map_neg, map_zsmul, map_one, EulerFn.totalIntegral_ioo _ _ hg0,
     EulerFn.totalIntegral_pt]
   norm_num
@@ -735,7 +735,7 @@ theorem Pgamma_congr {t t' : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
       (tpointObj_isomorphic laws sat ht ht0 ht' ht0' h)]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient χ hV
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank χ hV
       ordinary unitLine in
 /-- **`[{t_γ}] ≠ [1]` in `K μΓRV^db[*]` when `|γ| ≠ 0`** (classes of degree one): their
 images under `(φ ⊗ λ^ι) ∘ μΓD⁻¹` are `p_{|γ|} X` and `p₀ X`. -/
@@ -747,10 +747,10 @@ theorem tpoint_ne_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) (h1
   simp only [dbToRV_rcls] at h'
   rw [eulerRetractionRing_tpoint hv hs powers reps interpret defSharp witness lang semi affine laws
       sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-      separate hmul omin orient χ hV ordinary unitLine ht ht0,
+      separate hmul omin constRank χ hV ordinary unitLine ht ht0,
     eulerRetractionRing_one hv hs powers reps interpret defSharp witness lang semi affine laws sat
         pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-        separate hmul omin orient χ hV ordinary unitLine] at h'
+        separate hmul omin constRank χ hV ordinary unitLine] at h'
   have hx : ∀ f : EulerFn χ hV, (homogElt 1 one_ne_zero f).val.2.coeff 1 = f := fun f => by
     change (monomial 1 f).coeff 1 = f
     rw [Polynomial.coeff_monomial, ite_pos_eq rfl]
@@ -761,7 +761,7 @@ theorem tpoint_ne_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) (h1
     exact one_ne_zero h'
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Proposition 3.31, second property: `𝔼^db(x) = φ(x) / P` on `K₊ μΓRES[*]`**, that is, the
 image of `φ(x)` under the identification `eulerPoly`. -/
 theorem prop_3_31_residue (x : (muGammaRES M₀ S).Semiring) :
@@ -775,7 +775,7 @@ theorem prop_3_31_residue (x : (muGammaRES M₀ S).Semiring) :
     eulerRetractionRing_toRing, eulerRetractionSemiring_residue]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Proposition 3.31: `𝔼^db` is graded**: the class of an object of `μΓRV^db[k]` goes to
 `ℤ X^k`. -/
 theorem prop_3_31_graded {k : ℕ} (W : (muGammaRVdb M₀ S).Obj k) :
@@ -785,7 +785,7 @@ theorem prop_3_31_graded {k : ℕ} (W : (muGammaRVdb M₀ S).Obj k) :
   exact eulerPoly_mem_homogPart χ hV
     (eulerRetractionSemiring_cls_mem hv hs powers reps interpret defSharp witness lang semi affine
         laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth
-        T separate hmul omin orient χ hV ordinary unitLine W.1)
+        T separate hmul omin constRank χ hV ordinary unitLine W.1)
 
 /-! #### Values in `B^db = ℤ|Γ| ⊕ X fn^db(|Γ|, ℤ)[X]` -/
 
@@ -839,7 +839,7 @@ theorem lambdaIota_snd_mem_dbTarget {r : ℕ} (U : MuValueObject (J := JS) A r)
       (zsmul_mem (U.lamE_mem_fnDB interpret semi hmul χ hV hU) _)
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- The polynomial component of `(φ ⊗ λ^ι) ∘ μΓD⁻¹` of the class of an object `(V, ω)` with `V`
 doubly bounded lies in `B^db`: the pieces `[(U', 1)] · [(I, σ)^♯]` of Lemma 3.17 have `I` doubly
 bounded. -/
@@ -907,7 +907,7 @@ theorem eulerRetractionSemiring_ofSet_mem_db {n : ℕ} (V : Set (Fin n → RV0 O
       (semi := semi) (U := MuValueObject.single I hI σ hσ) (hU := hIdb))
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **The polynomial component of `(φ ⊗ λ^ι) ∘ μΓD⁻¹` of the class of a doubly bounded object lies
 in `B^db`.** -/
 theorem eulerRetractionSemiring_cls_mem_db {k : ℕ} (W : MuGammaRVObject M₀ S k)
@@ -920,13 +920,13 @@ theorem eulerRetractionSemiring_cls_mem_db {k : ℕ} (W : MuGammaRVObject M₀ S
   refine sum_mem fun i _ => ?_
   rw [GradedScissors.cls_eq_of_iso (C := muGammaRV M₀ S)
     (isomorphic_ofSet_imageForm laws sat _ (hinj i))]
-  refine eulerRetractionSemiring_ofSet_mem_db hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul omin orient χ hV ordinary unitLine _ _ _ _ _
+  refine eulerRetractionSemiring_ofSet_mem_db hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul omin constRank χ hV ordinary unitLine _ _ _ _ _
     (γ := γ) ?_
   rintro _ ⟨x, rfl⟩ j
   exact hγ ⟨x.val, hQW i x.property⟩ j
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- The polynomial component of `(φ ⊗ λ^ι) ∘ μΓD⁻¹` on `K₊ μΓRV^db[*]`, with values in `B^db`
 (the component in `ℤΓ` is dropped). -/
 @[expose]
@@ -938,27 +938,27 @@ def eulerRetractionDBTarget : (muGammaRVdb M₀ S).Semiring →+* dbTarget χ hV
       change (𝔼₊ (GradedScissors.fullInclusion (muGammaRV M₀ S)
         (fun U => MuGammaRVObject.IsDoublyBounded U) ((muGammaRVdb M₀ S).cls U))).val.2 ∈ _
       rw [dbInclusion_cls]
-      exact eulerRetractionSemiring_cls_mem_db hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul omin orient χ hV ordinary unitLine U.1 U.2) x
+      exact eulerRetractionSemiring_cls_mem_db hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul omin constRank χ hV ordinary unitLine U.1 U.2) x
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Proposition 3.31 with values in `B^db / P`**: `𝔼^db : K μΓRV^db[*] → B^db / P`, built from
 the polynomial component (`eulerRetractionDBTarget`). -/
 @[expose]
 def eulerRetractionDBQuot : (muGammaRVdb M₀ S).Ring →+* dbTarget χ hV ⧸ dbIdeal χ hV :=
   (Ideal.Quotient.mk _).comp (GradedScissors.ringLift _
-    (eulerRetractionDBTarget hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul omin orient χ hV ordinary unitLine))
+    (eulerRetractionDBTarget hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul omin constRank χ hV ordinary unitLine))
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Proposition 3.31: `𝔼^db` with values in `B^db / P`, followed by the identification
 `B^db / P ≅ ℤ[X]` of Notation 3.28, is `eulerRetractionDB`.** -/
 theorem dbQuotientEquiv_eulerRetractionDBQuot (x : (muGammaRVdb M₀ S).Ring) :
     dbQuotientEquiv χ hV (fun D hD => semi D hD)
-        (eulerRetractionDBQuot hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul omin orient χ hV ordinary unitLine x) =
+        (eulerRetractionDBQuot hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul omin constRank χ hV ordinary unitLine x) =
       𝔼db x := by
   have h : (dbQuotientEquiv χ hV (fun D hD => semi D hD) : _ →+* ℤ[X]).comp
-      (eulerRetractionDBQuot hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul omin orient χ hV ordinary unitLine) = 𝔼db :=
+      (eulerRetractionDBQuot hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul omin constRank χ hV ordinary unitLine) = 𝔼db :=
     GradedScissors.ringHom_ext (muGammaRVdb M₀ S) fun {_} U => by
       rw [RingHom.comp_apply]
       unfold eulerRetractionDBQuot

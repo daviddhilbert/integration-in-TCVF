@@ -18,10 +18,10 @@ import all Section5.CanonicalPreparation
 # The model-level inputs of Section 3 under the standing hypotheses
 
 The statements of Section 3 take as hypotheses properties of the model (o-minimality, quantifier
-elimination, the dimension laws of `RV`, generic smoothness, the induced structure of the residue
-field, ...) and of the base `S` (saturation, definable points, the integration package of the
-first paper). This file derives each of them, in the exact form of the corresponding binder of
-the statements, from
+elimination, the dimension laws of `RV`, generic smoothness and constant-rank fibres, the induced
+structure of the residue field, ...) and of the base `S` (saturation, definable points, the
+integration package of the first paper). This file derives each of them, in the exact form of
+the corresponding binder of the statements, from
 
 * the standing hypotheses of Section 2 on the canonical model `d`, `std : Section2Standing d`;
 * the literature used in Section 3, `lit : PaperLiterature d`;
@@ -233,6 +233,19 @@ theorem smooth (std : Section2Standing d) (lit : PaperLiterature d) :
   letI := d.languageStructure; letI := d.residueStructure
   letI : Fact (IsOrderConvex d.ring) := ⟨d.convex⟩
   exact (lit.omCalculus (Residue d.ring) (residue_models std) (hFres std)).1
+
+/-- **Constant rank fibres in the residue field** (the first paper's `HasConstantRankFibers`, from
+`PaperLiterature.omCalculus` in the residue field, a model of `T`). With generic smoothness it
+gives the Jacobian sign pieces (`hasJacobianSignPieces_of_constantRank`). -/
+theorem constRank (std : Section2Standing d) (lit : PaperLiterature d) :
+    letI := d.field; letI := d.order; letI := d.orderedRing
+    letI := d.languageStructure; letI := d.residueStructure
+    letI : Fact (IsOrderConvex d.ring) := ⟨d.convex⟩
+    HasConstantRankFibers L (Residue d.ring) := by
+  letI := d.field; letI := d.order; letI := d.orderedRing
+  letI := d.languageStructure; letI := d.residueStructure
+  letI : Fact (IsOrderConvex d.ring) := ⟨d.convex⟩
+  exact (lit.omCalculus (Residue d.ring) (residue_models std) (hFres std)).2
 
 /-- **Maps of residue torsors are generically smooth** (first paper, Remark 3.29). -/
 theorem tsmooth (std : Section2Standing d) (lit : PaperLiterature d) :

@@ -151,7 +151,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
       {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
   (hmul : A.Definable JS {v : Fin 3 → SignedValueGroup O | v 2 = v 0 * v 1})
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
   (χ : EulerCharacteristic (Additive O.ValueGroupˣ) JG)
   (hV : OrderedValueData JG G.toAddSubgroup)
@@ -166,15 +166,15 @@ local notation "baseG" => (fun t => base_valueCoordinate hv hs t (And.left (base
 /-- `𝔼`, with all its arguments. -/
 local notation "𝔼" => eulerRetraction hv hs powers reps interpret defSharp witness lang semi affine
     laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
-    separate hmul omin orient χ hV ordinary unitLine
+    separate hmul omin constRank χ hV ordinary unitLine
 
 /-- `𝔼^db`, with all its arguments. -/
 local notation "𝔼db" => eulerRetractionDB hv hs powers reps interpret defSharp witness lang semi
     affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-    smooth T separate hmul omin orient χ hV ordinary unitLine
+    smooth T separate hmul omin constRank χ hV ordinary unitLine
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Proposition 3.23, second property, on `K μΓRES[*]`: `𝔼(x) = φ(x) / I`.** The inclusion
 `K μΓRES[*] → K μΓRV[*]` is the `GradedScissors.ringLift` extension of the inclusion of the
 semirings, and `φ` is `phiRing`. -/
@@ -188,7 +188,7 @@ theorem prop_3_23_residue_ring (x : (muGammaRES M₀ S).Ring) :
   erw [prop_3_23_residue, prop_3_23_residue]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Proposition 3.31, second property, on `K μΓRES[*]`: `𝔼^db(x)` is the image of `φ(x)` under
 `eulerPoly`.** The inclusion `K μΓRES[*] → K μΓRV^db[*]` is the `GradedScissors.ringLift`
 extension of `resToDB`, and `φ` is `phiRing`. -/

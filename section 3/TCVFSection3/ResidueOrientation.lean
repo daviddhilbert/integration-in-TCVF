@@ -3,6 +3,7 @@ module
 public import TCVFSection3.CellConnected
 public import TCVFSection3.ResidueCommutative
 public import TCVFSection3.MonomialPieces
+public import TCVFSection3.JacobianSigns
 import all Section3.RegularOrientation
 import all Section4.ResidueEulerMeasure
 
@@ -10,14 +11,15 @@ import all Section4.ResidueEulerMeasure
 # A definable bijection of residue sets preserves the class in `K₊ μΓRES[r]`, `r > 0`
 
 Let `U, V ⊆ (K^+)^r` be definable residue sets, with the identity label and the volume form `1`,
-and `q : U → V` a definable bijection. Cut `U` into cells on which `q`, read in residue
-coordinates, is continuous (`exists_continuous_cells`). On an open cell, Peterzil–Starchenko's
-orientation theorem (`HasPeterzilStarchenkoOrientation`, a literature input of the first paper)
-gives a definable exceptional set with empty interior off which `q` has partial derivatives with
-a determinant of constant sign `ε`; so `q` is an isomorphism of `μΓRES[r]` from the cell with the
-volume form `1` onto its image with the volume form `ε`. On a cell with empty interior the
-condition on the Jacobian is void. Since `[−1]` acts trivially on `K₊ μΓRES[r]` for `r > 0`
-(`cls_res_negForm_pos`), the signs disappear: `[(U, 1)] = [(V, 1)]` (`cls_res_eq_of_bijection`).
+and `q : U → V` a definable bijection, read in residue coordinates as a definable injective map
+`q̄`. By generic smoothness and the first paper's constant-rank fibres
+(`hasJacobianSignPieces_of_constantRank`), the points where `q̄` has partial derivatives with a
+Jacobian determinant of sign `+1`, resp. `−1`, form two definable pieces, and the rest of `U` has
+empty interior (`HasJacobianSignPieces`). On the piece of sign `ε`, `q` is an isomorphism of
+`μΓRES[r]` from the piece with the volume form `1` onto its image with the volume form `ε`; on the
+rest the condition on the Jacobian is void. Since `[−1]` acts trivially on `K₊ μΓRES[r]` for
+`r > 0` (`cls_res_negForm_pos`), the signs disappear: `[(U, 1)] = [(V, 1)]`
+(`cls_res_eq_of_bijection`).
 -/
 
 public section
@@ -384,9 +386,9 @@ variable (neg : rv O (-1) ∈ S.carrier .rv)
     isRVSet (canonicalStructure (L := J) O hO.out P) S D → D.Nonempty →
     ∃ x ∈ D, ∀ i, x i ∈ S.carrier .rv)
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
-include laws sat neg hres trace cells smooth separate witness omin orient in
+include laws sat neg hres trace cells smooth separate witness omin constRank in
 /-- **A definable bijection of sets of positive residues of positive dimension preserves the class
 in `K₊ μΓRES[r]`.** -/
 theorem cls_res_eq_of_bijection {r : ℕ} (hr : 0 < r) {U V : Set (Fin r → RV0 O)}
@@ -457,25 +459,45 @@ theorem cls_res_eq_of_bijection {r : ℕ} (hr : 0 < r) {U V : Set (Fin r → RV0
       rw [hqbar _ hxU, Function.comp_apply, h1, Function.comp_apply, Function.comp_apply,
         rvResidue_residueRV]
       rfl
-  have hGraph' : Pset.Definable J {w : Fin (r + r) → Residue O | prefixPart w ∈ X ∧
-      (fun i => w (Fin.natAdd r i)) = qbar (prefixPart w)} := by
-    have h := Set.Definable.preimage_comp (finSumFinEquiv : Fin r ⊕ Fin r → Fin (r + r)) hGraph
-    convert h using 1
-    ext w
-    simp only [mem_ofPred_eq, mem_preimage]
-    have e1 : (w ∘ (finSumFinEquiv : Fin r ⊕ Fin r → Fin (r + r))) ∘ Sum.inl =
-        fun i => w (Fin.castAdd r i) := by
-      funext i
-      simp
-    have e2 : (w ∘ (finSumFinEquiv : Fin r ⊕ Fin r → Fin (r + r))) ∘ Sum.inr =
-        fun i => w (Fin.natAdd r i) := by
-      funext i
-      simp
-    rw [e1, e2]
-    rfl
   have hqbarDef : Pset.DefinableMap J qbar := definableMap_of_graph hXdef qbar hGraph hqbar_id
-  -- cells on which `qbar` is continuous
-  obtain ⟨k, C, hCdef, hCcell, hCcont, hCdisj, hCcover⟩ := exists_continuous_cells cells qbar hGraph'
+  -- the two sign pieces and the rest
+  have signs : HasJacobianSignPieces J (Residue O) :=
+    hasJacobianSignPieces_of_constantRank F terms smooth constRank
+  obtain ⟨hPdef, hNdef, hBint⟩ := signs Pset X qbar hXdef hqbarDef hqbar_inj
+  let k := 3
+  let C : Fin 3 → Set (Fin r → Residue O) := ![jacobianSignLocus qbar X 1,
+    jacobianSignLocus qbar X (-1), X \ (jacobianSignLocus qbar X 1 ∪ jacobianSignLocus qbar X (-1))]
+  have hCdef (i : Fin 3) : Pset.Definable J (C i) := by
+    fin_cases i
+    exacts [hPdef, hNdef, hXdef.sdiff (hPdef.union hNdef)]
+  have hCcover : ⋃ i, C i = X := by
+    ext y
+    simp only [mem_iUnion]
+    constructor
+    · rintro ⟨i, hi⟩
+      fin_cases i
+      exacts [hi.1, hi.1, hi.1]
+    · intro hy
+      by_cases h1 : y ∈ jacobianSignLocus qbar X 1
+      · exact ⟨0, h1⟩
+      by_cases h2 : y ∈ jacobianSignLocus qbar X (-1)
+      · exact ⟨1, h2⟩
+      exact ⟨2, hy, fun h => h.elim h1 h2⟩
+  have hCdisj : Pairwise fun i j => Disjoint (C i) (C j) := by
+    have h12 : Disjoint (jacobianSignLocus qbar X 1) (jacobianSignLocus qbar X (-1)) :=
+      Set.disjoint_left.mpr fun y h1 h2 => by
+        have := h1.2.2.symm.trans h2.2.2
+        exact absurd this (by decide)
+    intro i j hij
+    fin_cases i <;> fin_cases j
+    all_goals first
+      | exact absurd rfl hij
+      | exact h12
+      | exact h12.symm
+      | exact Set.disjoint_left.mpr fun y h h' => h'.2 (Or.inl h)
+      | exact Set.disjoint_left.mpr fun y h h' => h'.2 (Or.inr h)
+      | exact Set.disjoint_left.mpr fun y h h' => h.2 (Or.inl h')
+      | exact Set.disjoint_left.mpr fun y h h' => h.2 (Or.inr h')
   have hCX (i : Fin k) : C i ⊆ X := hCcover ▸ subset_iUnion C i
   -- the pieces
   have hgraphC (i : Fin k) : Pset.Definable J {w : Fin r ⊕ Fin r → Residue O |
@@ -541,53 +563,25 @@ theorem cls_res_eq_of_bijection {r : ℕ} (hr : 0 < r) {U V : Set (Fin r → RV0
           (∀ a b, IntegrationTCVF.Section2.HasOrderDerivAt
             (fun t => qbar (Function.update y b t) a) (D a b) (y b)) ∧ D.det ≠ 0 ∧
           signTypeUnitToInt (if 0 < D.det then 1 else -1) = s₀ := by
-      have hopen_or : (IsOMinimalCell J r (C i) ∧ IsOpen (C i)) ∨ interior (C i) = ∅ := by
-        rcases hCcell i with he | hcell
-        · right
-          rw [he]
-          exact interior_empty
-        · rcases IsOMinimalCell.isOpen_or_interior_eq_empty hcell with ho | hint
-          · exact Or.inl ⟨hcell, ho⟩
-          · exact Or.inr hint
-      rcases hopen_or with ⟨hcell, hopen⟩ | hint
-      · have hconn := definablyConnectedDomain_of_cell F terms omin hcell
-          ((hCdef i).mono (subset_univ _)) hopen
-        have hinj : LocallyInjectiveOn qbar (C i) := fun y _ =>
-          ⟨univ, isOpen_univ, mem_univ _, fun a ha b hb h =>
-            hqbar_inj (hCX i ha.1) (hCX i hb.1) h⟩
-        obtain ⟨hEdef, hEint, hsign⟩ := orient Pset (C i) qbar (hCdef i) hqbarDef hopen hconn
-          (hCcont i) hinj
-        have hreg (y : Fin r → Residue O) (hy : y ∈ C i) (hyE : y ∉ C i \ regularLocus qbar 1) :
-            ∃ D : Matrix (Fin r) (Fin r) (Residue O),
-              (∀ a b, IntegrationTCVF.Section2.HasOrderDerivAt
-                (fun t => qbar (Function.update y b t) a) (D a b) (y b)) ∧ D.det ≠ 0 ∧
-              D = orderJacobian qbar y := by
-          have hyreg : y ∈ regularLocus qbar 1 := by
-            by_contra h
-            exact hyE ⟨hy, h⟩
-          obtain ⟨W, hW, hyW, J', hrank⟩ := hyreg
-          refine ⟨orderJacobian qbar y, fun a b => ?_, ?_, rfl⟩
-          · rw [orderJacobian_eq_jet J' hyW]
-            have h := J'.derivative [] (by simp) y hyW b a
-            rw [J'.base] at h
-            exact IntegrationTCVF.Section2.hasOrderDerivAt_iff_hasOrderDerivativeAt.mpr h
-          · rw [orderJacobian_eq_jet J' hyW]
-            have := (square_rank_iff_det_ne_zero (J'.jacobian y)).mp (by rw [hrank]; simp)
-            exact this
-        rcases hsign with hpos | hneg
-        · refine ⟨C i \ regularLocus qbar 1, 1, hEdef, hEint, fun y hy hyE => ?_⟩
-          obtain ⟨D, hD, hD0, rfl⟩ := hreg y hy hyE
-          refine ⟨orderJacobian qbar y, hD, hD0, ?_⟩
-          have h := hpos y ⟨hy, by by_contra h; exact hyE ⟨hy, h⟩⟩
-          simp only [h, ↓reduceIte]
-          rfl
-        · refine ⟨C i \ regularLocus qbar 1, -1, hEdef, hEint, fun y hy hyE => ?_⟩
-          obtain ⟨D, hD, hD0, rfl⟩ := hreg y hy hyE
-          refine ⟨orderJacobian qbar y, hD, hD0, ?_⟩
-          have h := hneg y ⟨hy, by by_contra h; exact hyE ⟨hy, h⟩⟩
-          simp only [not_lt.mpr h.le, ↓reduceIte]
-          exact signTypeUnitToInt_neg_one
-      · exact ⟨C i, 1, hCdef i, hint, fun y hy hyE => absurd hy hyE⟩
+      have hD (y : Fin r → Residue O) (hy : HasAllPartials qbar y) (a b : Fin r) :
+          IntegrationTCVF.Section2.HasOrderDerivAt (fun t => qbar (Function.update y b t) a)
+            (orderJacobian qbar y a b) (y b) := by
+        obtain ⟨d, hd⟩ := hy a b
+        have he : orderJacobian qbar y a b = d := orderPartial_eq_of_derivative hd
+        rw [he]
+        exact IntegrationTCVF.Section2.hasOrderDerivAt_iff_hasOrderDerivativeAt.mpr hd
+      fin_cases i
+      · refine ⟨∅, 1, Set.definable_empty, interior_empty, fun y hy _ => ?_⟩
+        have hpos : 0 < (orderJacobian qbar y).det := sign_eq_one_iff.mp hy.2.2
+        refine ⟨orderJacobian qbar y, hD y hy.2.1, hpos.ne', ?_⟩
+        simp only [hpos, ↓reduceIte]
+        rfl
+      · refine ⟨∅, -1, Set.definable_empty, interior_empty, fun y hy _ => ?_⟩
+        have hneg : (orderJacobian qbar y).det < 0 := sign_eq_neg_one_iff.mp hy.2.2
+        refine ⟨orderJacobian qbar y, hD y hy.2.1, hneg.ne, ?_⟩
+        simp only [not_lt.mpr hneg.le, ↓reduceIte]
+        exact signTypeUnitToInt_neg_one
+      · exact ⟨C 2, 1, hCdef 2, hBint, fun y hy hyE => absurd hy hyE⟩
     -- the form graph of the constant sign
     have hωV : isRVSet M₀ S {w : Fin r ⊕ Fin 1 → RV0 O |
         w ∘ Sum.inl ∈ embeddedResidueSet O (qbar '' C i) ∧
@@ -686,7 +680,7 @@ theorem cls_res_eq_of_bijection {r : ℕ} (hr : 0 < r) {U V : Set (Fin r → RV0
   exact Finset.sum_congr rfl fun i _ => hpiece i
 
 
-include laws sat neg hres trace cells smooth separate witness omin orient in
+include laws sat neg hres trace cells smooth separate witness omin constRank in
 /-- `cls_res_eq_of_bijection` for sets given in two degrees that are equal. -/
 theorem cls_res_eq_of_bijection_cast {r r' : ℕ} (hrr : r = r') (hr : 0 < r)
     {U : Set (Fin r → RV0 O)} {V : Set (Fin r' → RV0 O)} (hU : isRVSet M₀ S U)
@@ -697,8 +691,8 @@ theorem cls_res_eq_of_bijection_cast {r r' : ℕ} (hrr : r = r') (hr : 0 < r)
     (muGammaRES M₀ S).cls (posResObj U hU hUpos (fun _ => 1) (isRVSet_unitForm hU)) =
       (muGammaRES M₀ S).cls (posResObj V hV hVpos (fun _ => 1) (isRVSet_unitForm hV)) := by
   subst hrr
-  exact cls_res_eq_of_bijection laws sat hres neg trace cells smooth T separate witness omin orient
-    hr hU hV hUpos hVpos q hq
+  exact cls_res_eq_of_bijection laws sat hres neg trace cells smooth T separate witness omin
+    constRank hr hU hV hUpos hVpos q hq
 
 end Orientation
 

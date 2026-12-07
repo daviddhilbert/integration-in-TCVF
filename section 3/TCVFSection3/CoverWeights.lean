@@ -68,7 +68,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
     isRVSet (canonicalStructure (L := J) O hO.out P) S D → D.Nonempty →
     ∃ x ∈ D, ∀ i, x i ∈ S.carrier .rv)
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
   {Tg : Type*} [Semiring Tg]
   (res : (muGammaRES (canonicalStructure (L := J) O hO.out P) S).Semiring →+* Tg)
   (val : (muGamma (J := JS) A F).Semiring →+* Tg)
@@ -120,7 +120,7 @@ def coverWeight {k : ℕ} (X : MuGammaRVObject M₀ S k) : Tg :=
   ∑ i, ((Classical.choice (exists_cover (v := v) (G := G) (JG := JG) (A := A) interpret hv powers
     reflect neg sat decomp X X.definable subset_rfl)).rect i).tens interpret hv hs res val
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt in
 /-- **Covers of the carriers of two isomorphic objects have the same sum of tensors.** -/
 theorem cover_sums_eq_of_hom {k : ℕ} {X Y : MuGammaRVObject M₀ S k} (Φ : X.Hom Y)
@@ -128,12 +128,13 @@ theorem cover_sums_eq_of_hom {k : ℕ} {X Y : MuGammaRVObject M₀ S k} (Φ : X.
     (D : WCover (v := v) (G := G) (JG := JG) (JS := JS) (A := A) Y Y.carrier) :
     ∑ i, (C.rect i).tens interpret hv hs res val = ∑ j, (D.rect j).tens interpret hv hs res val :=
   cover_sums_eq interpret affine hmul laws sat neg hres trace cells smooth Tsec separate witness
-    omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B prim
-    baseRes rep balPt Φ (k + 1) (fun x => ⟨fun _ => (Φ.toEquiv x).property, fun _ => x.property⟩)
+    omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B
+    prim baseRes rep balPt Φ (k + 1)
+    (fun x => ⟨fun _ => (Φ.toEquiv x).property, fun _ => x.property⟩)
     C D (fun i => by have := (C.rect i).rect.degree; omega)
     (fun j => by have := (D.rect j).rect.degree; omega)
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp in
 /-- **The weight is the sum over any cover.** -/
@@ -142,10 +143,10 @@ theorem coverWeight_eq {k : ℕ} {X : MuGammaRVObject M₀ S k}
     coverWeight interpret sat neg res val hv hs powers reflect decomp X =
       ∑ i, (C.rect i).tens interpret hv hs res val :=
   cover_sums_eq_of_hom interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-    witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd
-    B prim baseRes rep balPt (Classical.choice (MuGammaRVObject.isomorphic_refl laws sat X)) _ C
+    witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
+    pd B prim baseRes rep balPt (Classical.choice (MuGammaRVObject.isomorphic_refl laws sat X)) _ C
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp in
 /-- **Isomorphic objects have the same weight.** -/
@@ -153,18 +154,18 @@ theorem coverWeight_iso {k : ℕ} {X Y : MuGammaRVObject M₀ S k} (h : X.Isomor
     coverWeight interpret sat neg res val hv hs powers reflect decomp X =
       coverWeight interpret sat neg res val hv hs powers reflect decomp Y :=
   cover_sums_eq_of_hom interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-    witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd
-    B prim baseRes rep balPt (Classical.choice h) _ _
+    witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
+    pd B prim baseRes rep balPt (Classical.choice h) _ _
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp in
 /-- **An empty object has the weight `0`.** -/
 theorem coverWeight_empty {k : ℕ} {X : MuGammaRVObject M₀ S k} (h : X.carrier = ∅) :
     coverWeight interpret sat neg res val hv hs powers reflect decomp X = 0 := by
   rw [coverWeight_eq interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-    witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd
-    B prim baseRes rep balPt reflect decomp ⟨0, Fin.elim0, fun i => i.elim0, fun i => i.elim0,
+    witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
+    pd B prim baseRes rep balPt reflect decomp ⟨0, Fin.elim0, fun i => i.elim0, fun i => i.elim0,
       by rw [h]; exact iUnion_of_empty _⟩]
   rfl
 
@@ -227,7 +228,7 @@ def WCover.ofRestrict {k : ℕ} {X : MuGammaRVObject M₀ S k} {A' : Set (Fin X.
     · intro hx
       exact ⟨⟨x, hx⟩, hx, rfl⟩)
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp in
 /-- **The weight is additive on cuts.** -/
@@ -238,25 +239,25 @@ theorem coverWeight_cut {k : ℕ} {U V W : MuGammaRVObject M₀ S k}
         coverWeight interpret sat neg res val hv hs powers reflect decomp W := by
   obtain ⟨A₁, A₂, h₁, h₂, h₁U, h₂U, hdisj, hcov, hV, hW⟩ := h
   rw [← coverWeight_iso interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-      witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
-      pd B prim baseRes rep balPt reflect decomp hV,
+      witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base
+      qe pd B prim baseRes rep balPt reflect decomp hV,
     ← coverWeight_iso interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-      witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
-      pd B prim baseRes rep balPt reflect decomp hW]
+      witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base
+      qe pd B prim baseRes rep balPt reflect decomp hW]
   let C₁ := Classical.choice (exists_cover (v := v) (G := G) (JG := JG) (A := A) interpret hv powers
     reflect neg sat decomp (U.restrict A₁ h₁ h₁U) (U.restrict A₁ h₁ h₁U).definable subset_rfl)
   let C₂ := Classical.choice (exists_cover (v := v) (G := G) (JG := JG) (A := A) interpret hv powers
     reflect neg sat decomp (U.restrict A₂ h₂ h₂U) (U.restrict A₂ h₂ h₂U).definable subset_rfl)
   rw [coverWeight_eq interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-      witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
-      pd B prim baseRes rep balPt reflect decomp
+      witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base
+      qe pd B prim baseRes rep balPt reflect decomp
       (((WCover.ofRestrict h₁ h₁U C₁).union (WCover.ofRestrict h₂ h₂U C₂) hdisj).congrSet hcov),
     coverWeight_eq interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-      witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
-      pd B prim baseRes rep balPt reflect decomp C₁,
+      witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base
+      qe pd B prim baseRes rep balPt reflect decomp C₁,
     coverWeight_eq interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-      witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
-      pd B prim baseRes rep balPt reflect decomp C₂]
+      witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base
+      qe pd B prim baseRes rep balPt reflect decomp C₂]
   exact WCover.union_sum interpret res val hv hs (WCover.ofRestrict h₁ h₁U C₁)
     (WCover.ofRestrict h₂ h₂U C₂) hdisj
 
@@ -331,7 +332,7 @@ def unitChart (X : MuGammaRVObject M₀ S 0) (x₀ : X.carrier) (hX : X.carrier 
     rw [hform]
     simp [valueJacobian, detSign, WRect.formAt, unitWRect]
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp in
 /-- **The unit has the weight `1`.** -/
@@ -341,8 +342,8 @@ theorem coverWeight_unit {X : MuGammaRVObject M₀ S 0} (h : (muGammaRV M₀ S).
   let x₀ : X.carrier := ⟨x, by rw [hx]; rfl⟩
   have hX : X.carrier = {x₀.val} := hx
   rw [coverWeight_eq interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-    witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd
-    B prim baseRes rep balPt reflect decomp ⟨1, fun _ => unitWRect hmul hv,
+    witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
+    pd B prim baseRes rep balPt reflect decomp ⟨1, fun _ => unitWRect hmul hv,
       fun _ => unitChart hmul hv X x₀ hX hform, fun i j h => (h (Subsingleton.elim i j)).elim, ?_⟩,
     Fin.sum_univ_one, unitWRect_tens interpret hmul res val hv hs]
   rw [iUnion_const, hX]

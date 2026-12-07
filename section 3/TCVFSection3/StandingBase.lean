@@ -27,7 +27,8 @@ each of them for a canonical model `d` under the standing hypotheses of Section 
 saturation is used, the smallness of `S` (`IsSmallBase std S`). The derived data have exactly the
 types of the hypotheses of the statements in `TCVFSection3.PaperStatements`.
 
-* The exponent action and the value map: `v`, `hv`, `powers`, `g`, `agrees`, `units`, `clamp`.
+* The exponent action and the value map: `v`, `hv`, `powers`, `g`, `agrees`, `units`, `clamp`,
+  and the monotonicity of the positive powers, `hmono` (from `PaperLiterature.hmono`).
 * The parameter sets of the base: `G` (the `E`-submodule of `|Γ|` of the values of the base), `A`
   (the signed values over `G`), `B` (the residues of the base), with the value section `s`, `hs`,
   `reps`, `base`, `baseG` and `T`.
@@ -128,6 +129,12 @@ theorem units (d : CanonicalQEModel Th Tv F powerGraph K) :
     canonical% d ∀ e (x : PositiveField K), d.ring.valuation (x : K) = 1 →
       d.ring.valuation (g d e x : K) = 1 :=
   canonical% d d.rvPowers.units
+
+omit [IsStrictOrderedRing E] in
+/-- The field powers with a positive exponent are strictly increasing (`PaperLiterature.hmono`). -/
+theorem hmono {d : CanonicalQEModel Th Tv F powerGraph K} (lit : PaperLiterature d) :
+    canonical% d ∀ e : E, 0 < e → StrictMono (g d e) :=
+  canonical% d lit.hmono K d.orderedTerms d.models d.powers
 
 omit [LinearOrder E] [IsStrictOrderedRing E] [Th.IsUniversal] in
 /-- The `RV`-powers vanish off the positive elements. -/

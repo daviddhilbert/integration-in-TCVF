@@ -14,8 +14,10 @@ is empty or the whole interval (`dichotomy_of_isClopen`): otherwise the supremum
 to which it contains the interval would be a boundary point. By induction on the cell, an open cell
 is definably connected in the sense of the first paper (`DefinablyConnectedDomain`): a definable
 set that is open and closed in the cell contains every fiber it meets, and its projection is open
-and closed in the base (`definablyConnectedDomain_of_cell`). This is the connectedness asked for by
-Peterzil–Starchenko's orientation theorem (`HasPeterzilStarchenkoOrientation`).
+and closed in the base (`definablyConnectedDomain_of_cell`). Open cells on which a definable map is
+continuous (`exists_continuous_cells`) are the setting of Peterzil–Starchenko's orientation theorem;
+the orientation of residue bijections in this section (`cls_res_eq_of_bijection`) uses instead the
+Jacobian sign pieces (`HasJacobianSignPieces`), which need neither cells nor connectedness.
 -/
 
 public section

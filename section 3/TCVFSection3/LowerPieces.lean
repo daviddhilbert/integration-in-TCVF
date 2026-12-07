@@ -89,7 +89,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
     isRVSet (canonicalStructure (L := J) O hO.out P) S D → D.Nonempty →
     ∃ x ∈ D, ∀ i, x i ∈ S.carrier .rv)
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
   {Tg : Type*} [Semiring Tg]
   (res : (muGammaRES (canonicalStructure (L := J) O hO.out P) S).Semiring →+* Tg)
   (val : (muGamma (J := JS) A F).Semiring →+* Tg)
@@ -122,7 +122,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
   {k : ℕ} {X Y : MuGammaRVObject (canonicalStructure (L := J) O hO.out P) S k}
   {X' : Set (Fin X.arity → RV0 O)} {Y' : Set (Fin Y.arity → RV0 O)}
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid hv hs pull g agrees units clamp powers base qe pd in
 /-- **A matched slice of two covers gives two weighted subrectangles with the same tensor**, in
 every residue degree. -/
@@ -151,8 +151,8 @@ theorem slice_tens_eq_all (Φ : X.Hom Y) (hΦ : ∀ x : X.carrier, x.val ∈ X' 
       Φ hΦ C D i j hm0 q height dv dr slice
   · exact slice_tens_eq (interpret := interpret) (affine := affine) (hmul := hmul) (laws := laws)
       (sat := sat) (neg := neg) (hres := hres) (trace := trace) (cells := cells) (smooth := smooth)
-      (Tsec := Tsec) (separate := separate) (witness := witness) (omin := omin) (orient := orient)
-      (res := res) (val := val) (balNeg := balNeg) (hv := hv) (hs := hs) (pull := pull)
+      (Tsec := Tsec) (separate := separate) (witness := witness) (omin := omin) (constRank :=
+      constRank) (res := res) (val := val) (balNeg := balNeg) (hv := hv) (hs := hs) (pull := pull)
       Φ hΦ C D i j hm q height dv dr slice
 
 variable (s) in
@@ -169,7 +169,7 @@ structure WPairCut (Φ : X.Hom Y) (hΦ : ∀ x : X.carrier, x.val ∈ X' ↔ (Φ
   weights : ∀ t, ((C.rect i).sub interpret (cut.left t)).tens interpret hv hs res val =
     ((D.rect j).sub interpret (cut.right t)).tens interpret hv hs res val
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid hv hs pull g agrees units clamp powers base qe pd prim baseRes rep in
 /-- **Weighted pair cuts exist at every height.** -/
 theorem wpair_cut_exists (Φ : X.Hom Y) (hΦ : ∀ x : X.carrier, x.val ∈ X' ↔ (Φ.toEquiv x).val ∈ Y')
@@ -183,8 +183,8 @@ theorem wpair_cut_exists (Φ : X.Hom Y) (hΦ : ∀ x : X.carrier, x.val ∈ X' �
       D.family (coverMap Φ hΦ C D) (coverMap_graph pull Φ hΦ C D) g agrees units clamp powers
       base qe B prim baseRes rep witness i j
     have each (t : Fin n) := slice_tens_eq_all interpret affine hmul laws sat neg hres trace cells
-      smooth Tsec separate witness omin orient res val balNeg avoid hv hs pull g agrees units clamp
-      powers base qe pd Φ hΦ C D i j (q t) (top.1.trans top.2.symm) (defs t).1 (defs t).2.2
+      smooth Tsec separate witness omin constRank res val balNeg avoid hv hs pull g agrees units
+      clamp powers base qe pd Φ hΦ C D i j (q t) (top.1.trans top.2.symm) (defs t).1 (defs t).2.2
       (slice t)
     choose left right eq dom ran using each
     refine ⟨⟨⟨n, left, right, fun t => withinSlice C.family D.family i j (q t),

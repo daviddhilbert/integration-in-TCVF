@@ -221,7 +221,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
       {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
   (hmul : A.Definable JS {v : Fin 3 → SignedValueGroup O | v 2 = v 0 * v 1})
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
 local notation "M₀" => canonicalStructure (L := J) O hO.out P
 local notation "baseG" => (fun t => base_valueCoordinate hv hs t (And.left (base t)))
@@ -619,7 +619,7 @@ theorem dbInclusion_muGammaDdb :
   exact h
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Remark 3.27, injectivity**: `μΓD` and `id ⊗ j` are injective. -/
 theorem muGammaDdb_injective :
     letI := finiteValueCommSemiring F hmul
@@ -643,7 +643,7 @@ theorem muGammaDdb_injective :
   exact tensorDB_injective hv hs interpret defSharp witness semi laws sat B base neg hres trace cells
     smooth T separate hmul (muGammaD_injective hv hs powers reps interpret defSharp witness lang semi
       affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-      smooth T separate hmul omin orient h')
+      smooth T separate hmul omin constRank h')
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
   clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul in
@@ -781,7 +781,7 @@ theorem muGammaDdb_surjective :
   exact RingHom.mem_rangeS.mp (sum_mem fun i _ => hcls (gs i).2)
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient in
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank in
 /-- **Remark 3.27: `μΓD^db` is an isomorphism.** -/
 theorem muGammaDdb_bijective :
     letI := finiteValueCommSemiring F hmul
@@ -790,7 +790,7 @@ theorem muGammaDdb_bijective :
     letI := dbValueAlgebra interpret semi hmul
     letI := valueAlgebra (A := A) (JS := JS) (F := F) hmul
     Function.Bijective (muGammaDdb hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul) :=
-  ⟨muGammaDdb_injective hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul omin orient,
+  ⟨muGammaDdb_injective hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul omin constRank,
     muGammaDdb_surjective hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul⟩
 
 end Tensor

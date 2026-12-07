@@ -165,7 +165,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
       {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
   (hmul : A.Definable JS {v : Fin 3 → SignedValueGroup O | v 2 = v 0 * v 1})
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
   (χ : EulerCharacteristic (Additive O.ValueGroupˣ) JG)
   (hV : OrderedValueData JG G.toAddSubgroup)
@@ -250,7 +250,7 @@ theorem muRVdbToGamma_PgammaMuRV {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t
   rfl
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient χ hV
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank χ hV
       ordinary unitLine in
 /-- **`[{t_γ}] ≠ [1]` in `K μRV^db[*]` when `|γ| ≠ 0`** (classes of degree one): their images in
 `K μΓRV^db[*]` differ (`tpoint_ne_one`). -/
@@ -263,7 +263,7 @@ theorem muRV_point_ne_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
   rw [rcls_withUnitForm_toGamma _ _ fun _ => rfl, rcls_withUnitForm_toGamma _ _ fun _ => rfl] at h'
   exact tpoint_ne_one hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g
     agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul
-    omin orient χ hV ordinary unitLine ht ht0 h1 h'
+    omin constRank χ hV ordinary unitLine ht ht0 h1 h'
 
 omit [IsStrictOrderedModule F (Additive O.ValueGroupˣ)] [DenselyOrdered O.ValueGroupˣ]
   [Nontrivial O.ValueGroupˣ] [IsStrictOrderedRing F] [Module F (Additive (PositiveRV O))]
@@ -299,7 +299,7 @@ theorem muRV_point_eq_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
   rw [absGammaJacobian_point ht0 h1 x.property (e x).property, mul_one]
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient χ hV
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank χ hV
       ordinary unitLine in
 /-- **Notation 3.30: for the degree-one classes in `K μRV^db[*]`, `[{t_γ}] = [1]` exactly when
 `|γ| = 0`.** -/
@@ -310,7 +310,7 @@ theorem muRV_point_eq_one_iff {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t �
       (lab t).2 = 1 :=
   ⟨fun h => by_contra fun h1 => muRV_point_ne_one hv hs powers reps interpret defSharp witness lang
       semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace
-      cells smooth T separate hmul omin orient χ hV ordinary unitLine ht ht0 h1 h,
+      cells smooth T separate hmul omin constRank χ hV ordinary unitLine ht ht0 h1 h,
     muRV_point_eq_one ht ht0⟩
 
 /-! #### In `K μΓRV^db[*]` -/
@@ -327,7 +327,7 @@ theorem tpoint_eq_one {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0) (h1
   rwa [rcls_withUnitForm_toGamma _ _ fun _ => rfl, rcls_withUnitForm_toGamma _ _ fun _ => rfl] at h
 
 include hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g agrees units
-  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin orient χ hV
+  clamp primitives base qe gsat pull neg hres trace cells smooth separate hmul omin constRank χ hV
       ordinary unitLine in
 /-- **Notation 3.30: for the degree-one classes in `K μΓRV^db[*]`, `[{t_γ}] = [1]` exactly when
 `|γ| = 0`.** -/
@@ -336,7 +336,7 @@ theorem tpoint_eq_one_iff {t : RV0 O} (ht : t ∈ S.carrier .rv) (ht0 : t ≠ 0)
       (muGammaRVdb M₀ S).rcls ⟨oneObj (S := S), oneObj_isDoublyBounded⟩ ↔ (lab t).2 = 1 :=
   ⟨fun h => by_contra fun h1 => tpoint_ne_one hv hs powers reps interpret defSharp witness lang
       semi affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace
-      cells smooth T separate hmul omin orient χ hV ordinary unitLine ht ht0 h1 h,
+      cells smooth T separate hmul omin constRank χ hV ordinary unitLine ht ht0 h1 h,
     tpoint_eq_one ht ht0⟩
 
 end Notation330

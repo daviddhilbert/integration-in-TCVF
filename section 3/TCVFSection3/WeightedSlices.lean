@@ -413,7 +413,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
     isRVSet (canonicalStructure (L := J) O hO.out P) S D → D.Nonempty →
     ∃ x ∈ D, ∀ i, x i ∈ S.carrier .rv)
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
   {Tg : Type*} [Semiring Tg]
   (res : (muGammaRES (canonicalStructure (L := J) O hO.out P) S).Semiring →+* Tg)
   (val : (muGamma (J := JS) A F).Semiring →+* Tg)
@@ -538,7 +538,7 @@ theorem slice_weight (Φ : X.Hom Y) (hΦ : ∀ x : X.carrier, x.val ∈ X' ↔ (
   rw [hp1, hp2]
   exact congrArg₂ (fun x y => x⁻¹ * y) hq1 hq2
 
-include interpret affine laws sat hres trace cells smooth separate witness omin orient balNeg in
+include interpret affine laws sat hres trace cells smooth separate witness omin constRank balNeg in
 /-- **A matched slice of two covers of an isomorphism gives two weighted subrectangles with the
 same tensor**, when the residue degree is positive. -/
 theorem slice_tens_eq (Φ : X.Hom Y) (hΦ : ∀ x : X.carrier, x.val ∈ X' ↔ (Φ.toEquiv x).val ∈ Y')
@@ -608,7 +608,7 @@ theorem slice_tens_eq (Φ : X.Hom Y) (hΦ : ∀ x : X.carrier, x.val ∈ X' ↔ 
       (muGammaRES M₀ S).cls (((D.rect j).sub interpret right).unitObj hv hs) := by
     obtain ⟨e, he⟩ := iso
     exact cls_res_eq_of_bijection_cast laws sat hres neg trace cells smooth Tsec separate witness
-      omin orient sameM hm hu hw (fun _ hx i => unitSet_mem_positiveResidues hv hs hx i)
+      omin constRank sameM hm hu hw (fun _ hx i => unitSet_mem_positiveResidues hv hs hx i)
       (fun _ hx i => unitSet_mem_positiveResidues hv hs hx i) e he
   rw [hres_eq]
   let φ : (muGamma (J := JS) A F).Semiring →+ Tg :=

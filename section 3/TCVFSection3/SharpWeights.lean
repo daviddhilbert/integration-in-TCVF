@@ -722,7 +722,7 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
     isRVSet (canonicalStructure (L := J) O hO.out P) S D → D.Nonempty →
     ∃ x ∈ D, ∀ i, x i ∈ S.carrier .rv)
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
   {Tg : Type*} [Semiring Tg]
   (res : (muGammaRES (canonicalStructure (L := J) O hO.out P) S).Semiring →+* Tg)
   (val : (muGamma (J := JS) A F).Semiring →+* Tg)
@@ -857,7 +857,7 @@ theorem patRect_tens {h : ℕ} {Z : Set (Fin h → SignedValueGroup O)}
   exact (GradedScissors.cls_eq_of_iso (C := muGamma (J := JS) A F)
     (patPiece_isomorphic interpret hmul hv hZ σ hσ b)).symm
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp in
 /-- **The weight of the pullback `(Z^♯, σ ∘ vrv)` is the image of `[(Z, σ)]`.** -/
@@ -869,8 +869,8 @@ theorem coverWeight_sharpObject {h : ℕ} {Z : Set (Fin h → SignedValueGroup O
         (sharpObject defSharp hZ σ hσ) =
       val ((muGamma (J := JS) A F).cls (MuValueObject.single Z hZ σ hσ)) := by
   rw [coverWeight_eq interpret affine hmul laws sat neg hres trace cells smooth Tsec separate
-      witness omin orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe
-      pd B prim baseRes rep balPt reflect decomp
+      witness omin constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base
+      qe pd B prim baseRes rep balPt reflect decomp
       (sharpCover interpret hmul hv powers neg pull defSharp hZ σ hσ)]
   have hsum : ∑ t, ((sharpCover interpret hmul hv powers neg pull defSharp hZ σ hσ).rect t).tens
       interpret hv hs res val = ∑ b, (patRect (S := S) (G := G) interpret hmul hv hZ σ hσ b).tens
@@ -901,21 +901,21 @@ theorem coverWeight_sharpObject {h : ℕ} {Z : Set (Fin h → SignedValueGroup O
     (fun _ => patPiece_subset) hdisj hcov]
   exact (Fintype.sum_equiv e.symm _ _ fun _ => rfl).symm
 
-include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin orient
+include interpret affine hmul laws sat neg hres trace cells smooth separate witness omin constRank
   balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd prim baseRes rep balPt reflect
   decomp hcomm in
 /-- **The left inverse undoes the lift of `μΓ`**: the image under `coverLift` of the lift
 `Σ_t [(I_t^♯, ω_t ∘ vrv)]` of an object `(I, ω)` of `μΓ[k]` is the image of `[(I, ω)]`. -/
 theorem coverLift_gammaValue {k : ℕ} (U : MuValueObject (J := JS) A k) :
     coverLift interpret affine hmul laws sat neg hres trace cells smooth Tsec separate witness omin
-      orient res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B prim
+      constRank res val balNeg avoid lang hv hs pull g agrees units clamp powers base qe pd B prim
       baseRes rep balPt reflect decomp hcomm (gammaValue defSharp U) =
       val ((muGamma (J := JS) A F).cls U) := by
   unfold gammaValue
   rw [map_sum, cls_eq_sum_single U, map_sum]
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [coverLift_cls, coverWeight_sharpObject interpret affine hmul laws sat neg hres trace cells
-    smooth Tsec separate witness omin orient res val balNeg avoid lang hv hs pull g agrees units
+    smooth Tsec separate witness omin constRank res val balNeg avoid lang hv hs pull g agrees units
     clamp powers base qe pd B prim baseRes rep balPt reflect decomp defSharp]
 
 end SharpWeight

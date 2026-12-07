@@ -435,12 +435,12 @@ variable (interpret : SignedInterpretation (J := JG) (H := JS) (G : Set (Additiv
       {w : (I → O.ValueGroupˣ) × (I → Residue O) | (fun i => T.join (w.1 i) (w.2 i)) ∈ D})
   (hmul : A.Definable JS {v : Fin 3 → SignedValueGroup O | v 2 = v 0 * v 1})
   (omin : IsOMinimal (K := Residue O) J)
-  (orient : HasPeterzilStarchenkoOrientation (k := Residue O) J)
+  (constRank : HasConstantRankFibers J (Residue O))
 
 local notation "M₀" => canonicalStructure (L := J) O hO.out P
 
 include interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives
-  base qe gsat pull neg hres trace cells smooth separate hmul omin orient reps powers in
+  base qe gsat pull neg hres trace cells smooth separate hmul omin constRank reps powers in
 /-- **The weight is a left inverse of `μΓD`.** -/
 theorem coverLift_leftInverse :
     letI := finiteValueCommSemiring F hmul
@@ -499,7 +499,7 @@ theorem coverLift_leftInverse :
       base reps qe gsat pull neg (formGraph V ω)
       (by rw [mixedValuePullback_formGraph]; exact hω) (fun q hq => hnz q.1 hq.1)
   obtain ⟨L, hL⟩ : ∃ L, L = coverLift (Tg := (muGammaRES M₀ S).Semiring ⊗[R] (muGamma (J := JS) A F).Semiring) interpret affine hmul laws sat neg
-      hres trace cells smooth T separate witness omin orient res val balNeg (lang.avoidance gsat) lang hv hs pull g
+      hres trace cells smooth T separate witness omin constRank res val balNeg (lang.avoidance gsat) lang hv hs pull g
       agrees units clamp powers (fun t => (base t).1) (qe_of_fin qe) pd B primitives (fun t => (base t).2) reps
       balPt reflect decomp hcomm := ⟨_, rfl⟩
   have hval : L.comp (muGammaToRV hv hs powers reps interpret defSharp witness lang semi affine
@@ -507,7 +507,7 @@ theorem coverLift_leftInverse :
     GradedScissors.semiringHom_ext _ fun U => by
       rw [RingHom.comp_apply, muGammaToRV_cls, hL]
       have h := coverLift_gammaValue (Tg := (muGammaRES M₀ S).Semiring ⊗[R] (muGamma (J := JS) A F).Semiring) interpret affine hmul laws sat neg hres trace
-        cells smooth T separate witness omin orient res val balNeg (lang.avoidance gsat) lang hv hs pull g agrees
+        cells smooth T separate witness omin constRank res val balNeg (lang.avoidance gsat) lang hv hs pull g agrees
         units clamp powers (fun t => (base t).1) (qe_of_fin qe) pd B primitives (fun t => (base t).2) reps balPt
         reflect decomp hcomm defSharp U
       exact h
@@ -515,7 +515,7 @@ theorem coverLift_leftInverse :
       (fun U => MuGammaRVObject.IsResidue U) a) = res a := fun a => by
     rw [hL]
     have h := RingHom.congr_fun (coverLift_residue (Tg := (muGammaRES M₀ S).Semiring ⊗[R] (muGamma (J := JS) A F).Semiring) interpret affine hmul laws sat
-      neg hres trace cells smooth T separate witness omin orient res val balNeg (lang.avoidance gsat) lang hv hs
+      neg hres trace cells smooth T separate witness omin constRank res val balNeg (lang.avoidance gsat) lang hv hs
       pull g agrees units clamp powers (fun t => (base t).1) (qe_of_fin qe) pd B primitives
       (fun t => (base t).2) reps balPt reflect decomp hcomm balPoint) a
     rw [RingHom.comp_apply] at h
@@ -532,7 +532,7 @@ theorem coverLift_leftInverse :
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
 include interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives
-  base qe gsat pull neg hres trace cells smooth separate hmul omin orient reps powers in
+  base qe gsat pull neg hres trace cells smooth separate hmul omin constRank reps powers in
 /-- **Proposition 3.19, injectivity: `μΓD` is injective.** -/
 theorem muGammaD_injective :
     letI := finiteValueCommSemiring F hmul
@@ -545,11 +545,11 @@ theorem muGammaD_injective :
       laws sat pd (fun t => base_valueCoordinate hv hs t (base t).1) neg hres trace cells smooth T separate hmul) := by
   obtain ⟨L, hL⟩ := coverLift_leftInverse hv hs powers reps interpret defSharp witness lang semi
     affine laws sat pd B g agrees units clamp primitives base qe gsat pull neg hres trace cells
-    smooth T separate hmul omin orient
+    smooth T separate hmul omin constRank
   exact hL.injective
 
 include interpret defSharp witness lang semi affine laws sat pd B g agrees units clamp primitives
-  base qe gsat pull neg hres trace cells smooth separate hmul omin orient reps powers in
+  base qe gsat pull neg hres trace cells smooth separate hmul omin constRank reps powers in
 /-- **Proposition 3.19: `μΓD` is an isomorphism** of graded semirings (a bijective homomorphism
 of `K₊ μΓ^c[*]`-algebras). -/
 theorem muGammaD_bijective :
@@ -563,7 +563,7 @@ theorem muGammaD_bijective :
       laws sat pd (fun t => base_valueCoordinate hv hs t (base t).1) neg hres trace cells smooth T separate hmul) :=
   ⟨muGammaD_injective hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B g
       agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T separate hmul
-      omin orient,
+      omin constRank,
     muGammaD_surjective hv hs powers reps interpret defSharp witness lang semi affine laws sat pd B
       g agrees units clamp primitives base qe gsat pull neg hres trace cells smooth T
       separate hmul⟩
