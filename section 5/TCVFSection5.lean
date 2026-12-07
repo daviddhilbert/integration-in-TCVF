@@ -55,6 +55,8 @@ public import TCVFSection5.PaperBlowups
 public import TCVFSection5.Lemma511Zero
 public import TCVFSection5.PaperInputsGamma
 public import TCVFSection5.PaperStatements
+public import TCVFSection5.PaperStatementsIntegrals
+public import TCVFSection5.IntegralsGammaWeightUnique
 
 /-!
 # Section 5 · Integration
