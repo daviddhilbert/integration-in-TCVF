@@ -9,6 +9,7 @@ public import TCVFSection2.FiberContinuityFixedBase
 public import TCVFSection2.SignedValueQuotient
 public import TCVFSection2.PaperStatementsCited
 public import TCVFSection2.PaperStatementsAnalysis
+public import TCVFSection2.PaperStatementsValue
 
 /-!
 # The numbered statements of Section 2

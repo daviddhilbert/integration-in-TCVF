@@ -4,7 +4,7 @@ public import Section2.SignedValue
 public import Section2.LeadingTermOrder
 public import Mathlib.GroupTheory.Congruence.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import all Section2.SignedValue
+public import TCVFSection2.UnfoldingsCited
 
 /-!
 # Remark 2.2: signed values modulo sign, and the sign of a tuple
@@ -23,6 +23,9 @@ signed valuation `signedValuation` (the composite of `rv` and `vrv`), and the ma
   inversion the remark mentions;
 * the sign of a tuple `γ ∈ Γ^n` is the sign of `Π γ` (`tupleSign`), the product of the signs of
   the coordinates.
+
+The defining equations of `signedToUnsignedWithZero`, `signedValuation` and `signedValue` are in
+`UnfoldingsCited`.
 -/
 
 public section
@@ -39,22 +42,6 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] (O : Valu
 @[expose]
 def signedNegOne : SignedValueGroup O := (-1, 1)
 
-omit [LinearOrder K] [IsStrictOrderedRing K] in
-theorem signedToUnsignedWithZero_coe (g : SignedValueGroup O) :
-    signedToUnsignedWithZero O (g : WithZero (SignedValueGroup O)) = (g.2 : O.ValueGroup) := by
-  unfold signedToUnsignedWithZero
-  rfl
-
-/-- The signed valuation is `vrv ∘ rv`. -/
-theorem signedValuation_apply (hO : IsOrderConvex O) (x : K) :
-    signedValuation O hO x = signedValue O hO (rv O x) := by
-  unfold signedValuation
-  rfl
-
-theorem signedValue_coe_unit (hO : IsOrderConvex O) (t : RV O) :
-    signedValue O hO (t : RV0 O) = (signedValueUnit O hO t : WithZero (SignedValueGroup O)) := by
-  unfold signedValue
-  rfl
 
 private theorem signType_units_eq_or_eq_neg (u v : SignTypeˣ) : u = v ∨ u = -1 * v := by
   revert u v
@@ -253,7 +240,7 @@ def nonnegSignedValueOrderIso : NonnegSignedValue O hO ≃o O.ValueGroup := by
         by_cases hγ : γ = 0
         · simp [hγ]
         · simp only [hγ, ↓reduceDIte]
-          rfl
+          exact signedToUnsignedWithZero_coe O _
       map_rel_iff' := by
         rintro ⟨a, ha⟩ ⟨b, hb⟩
         exact (signedValue_le_iff_of_nonneg O hO ha hb).symm }

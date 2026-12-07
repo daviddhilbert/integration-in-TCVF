@@ -28,9 +28,12 @@ public import TCVFSection2.FixedBase
 public import TCVFSection2.FiberContinuityFixedBase
 public import TCVFSection2.Darboux
 public import TCVFSection2.Standing
+public import TCVFSection2.RVEuler
+public import TCVFSection2.RVClassification
 public import TCVFSection2.DefinableOPartition
 public import TCVFSection2.SignedValueQuotient
 public import TCVFSection2.PaperStatements
+public import TCVFSection2.ResidueDifferential
 
 /-!
 # Section 2 · Definability in T-convex valued fields

@@ -4,9 +4,12 @@ public import TCVFSection2.Standing
 public import TCVFSection2.DiscToDiscFixedBase
 public import TCVFSection2.AdjustC1FixedBase
 public import TCVFSection2.DarbouxOMinimal
+public import TCVFSection2.RVEuler
+public import TCVFSection2.RVClassification
+public import TCVFSection2.ResidueDifferential
 
 /-!
-# The numbered statements of §2.3: Lemmas 2.41–2.43
+# The numbered statements of Remark 2.11, Theorem 2.12, Lemmas 2.41–2.43 and Lemma 2.44
 
 Lemmas 2.41 and 2.42 in the paper's form under `Section2Standing`: definability is over a base `B`
 of named field and `RV` elements (`FixedDef`), and `Γ` of the base is nontrivial, as the paper
@@ -130,6 +133,33 @@ alias lemma_2_43 := OMinimalFieldLiterature.lemma_2_43
 /-- **Lemma 2.43**, second claim: in an o-minimal field, the derivative of a definable function
 that is differentiable on an open set is continuous there. -/
 alias lemma_2_43_deriv := OMinimalFieldLiterature.lemma_2_43_deriv
+
+/-- **Remark 2.11.** For a set `U ⊆ RVⁿ` definable over the base with finitely many signed values,
+`χ(U)` is the sum over its signed values `γ` of the o-minimal Euler characteristic of the
+translate `U_γ / u_γ` in the residue field, for any choice of `u_γ ∈ U_γ`
+(`geometricRVEuler`). -/
+alias remark_2_11 := geometricRVEuler_eq_sum
+
+/-- **Remark 2.11**, the extension to sets in `RVⁿ × Γᵐ`: `χ(U)` is the sum of `χ` over the
+finitely many `Γ`-sections, each computed as in Remark 2.11 (`geometricRVGammaEuler`). -/
+alias remark_2_11_gamma := geometricRVGammaEuler_eq_sum
+
+/-- **Remark 2.11**, the extension to finite disjoint unions: `χ` of a tagged union is the sum
+of `χ` of its parts (`geometricTaggedRVEuler`). -/
+alias remark_2_11_tagged := geometricTaggedRVEuler_append
+
+/-- **Theorem 2.12.** For sets `U, V` in `RV` definable over a small base, each with finitely many
+signed values, there is a bijection between them definable over the base exactly when they have
+the same `RV`-dimension and the same Euler characteristic `χ` of Remark 2.11. The inputs are the
+o-minimal Euler characteristic and the classification by dimension and Euler characteristic in
+the residue field (van den Dries, *Tame topology*, Chapter 4, §2 and 8.2.11), the induced
+structure on the residue field (Theorem A), and invariance of `RV`-dimension. -/
+alias theorem_2_12 := rvDefinablyEquivalent_iff_geometricRVEuler
+
+/-- **Lemma 2.44.** Outside a lower-dimensional set definable over the given names, the words of
+partial derivatives of the given functions exist on both the valued-field side and the residue
+side, and differential-polynomial evaluation commutes with residue (`lemma_2_44_actual`). -/
+alias lemma_2_44 := lemma_2_44_actual
 
 end Paper
 
