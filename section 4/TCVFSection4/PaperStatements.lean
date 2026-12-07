@@ -10,6 +10,7 @@ public import TCVFSection4.DiamondNontrivial
 public import TCVFSection4.DiamondPreparationPaper
 public import TCVFSection4.FormGraph
 public import TCVFSection4.LiftCompletion
+public import TCVFSection4.LiftFactorizationPaper
 public import TCVFSection4.MeasuredLift
 public import TCVFSection4.PaperForms
 public import TCVFSection4.PaperProperObjects
@@ -52,8 +53,6 @@ import all Section4.Objects
   compositions of definable relative steps.
 * Definition 4.26 is encoded by `DiamondStep`, `GammaDiamondStep`, `DiamondHom`, and
   `GammaDiamondHom`, with proper invariant objects in the two diamond presentations.
-
-Items 4.22, 4.24, and 4.31 are stated elsewhere.
 -/
 
 public section
@@ -1537,6 +1536,125 @@ theorem definition_4_21 :
     exact Section4.IsPaperSpecialCovariant.exists_relativelyPaperPseudoSpecialChain
       M.d.orderedTerms hf hA
 
+/-- Lemma 4.22 for RV, measured RV and measured VF. Each morphism is a composite of
+relatively unary morphisms. The measured VF composite agrees with the given morphism
+up to the congruence of Remark 3.5, which also applies to the essential-bijection version. -/
+theorem lemma_4_22 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀} (hS : IsStandingBase S)
+      (hSmall : IsSmallBase M.toSection2Standing S) {k : ℕ},
+      let dim := M.muVFInputs_of_standing lit hS hSmall
+      (∀ {U V : RVObject M₀ S k} (f : RVCat.Hom M₀ S U V),
+        IntegrationTCVF.Section4.RVObject.UnaryChain (fun _ => True) U V f.toEquiv) ∧
+      (∀ {U V : MuRVObject M₀ S k} (f : U.Hom V),
+        IntegrationTCVF.Section4.MuRVObject.UnaryChain (fun _ => True) U V f.toEquiv) ∧
+      (∀ {A B : MuVFObject M₀ S k} (f : A.Hom B),
+        IntegrationTCVF.Section4.MuVFObject.UnaryChain dim A B f) ∧
+      (∀ {r r' : ℕ}
+        {D : Set (SortedAssignment (CanonicalSort 𝒪) (MixedVariables k (Fin r)))}
+        {D' : Set (SortedAssignment (CanonicalSort 𝒪) (MixedVariables k (Fin r')))}
+        (hD : SortedDefinableOver M₀ S.carrier D) (hD' : SortedDefinableOver M₀ S.carrier D')
+        (f : EssentialBijection (M := M₀) (S := S) k D D'),
+        IntegrationTCVF.Section4.EssentialBijection.UnaryChain
+          dim.toVFDimensionInputs D D' hD hD' f) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall k
+  have sat : RVCountableSaturation S := M.rvCountableSaturation hS hSmall
+  have tame := IntegrationTCVF.Section3.Standing.tame M.toSection2Standing
+  have laws := M.ordinaryRVProjectionLaws lit hS hSmall
+  have smooth : TorsorGenericSmoothness 𝒪 M₀ := M.torsorGenericSmoothness lit hS hSmall
+  obtain ⟨τ, separate⟩ := M.exists_valueSection hS hSmall
+  have rdi := M.residueDifferentialInputs lit hS hSmall
+  have pure := M.residueUnaryCalculus lit hS hSmall
+  have dim := M.muVFInputs_of_standing lit hS hSmall
+  have Pin := M.preparationInputs hS hSmall
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro U V f
+    exact IntegrationTCVF.Section4.lemma_4_22_rv sat tame f.toEquiv f.definable
+  · intro U V f
+    exact IntegrationTCVF.Section4.lemma_4_22_muRV
+      M.d.orderedTerms laws sat smooth τ separate rdi tame pure f
+  · intro A B f
+    exact IntegrationTCVF.Section4.lemma_4_22_muVF M.d.orderedTerms dim Pin f
+  · intro r r' D D' hD hD' f
+    exact IntegrationTCVF.Section4.lemma_4_22_vf M.d.orderedTerms dim Pin hD hD' f
+
+/-- Lemma 4.22 for doubly bounded RV and measured RV. The relatively unary factorizations
+have doubly bounded labels throughout. -/
+theorem lemma_4_22_rv_db (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S → ∀ {k : ℕ},
+      (∀ {U V : RVObject M₀ S k}, RVObject.IsDoublyBounded U → RVObject.IsDoublyBounded V →
+        ∀ (f : RVCat.Hom M₀ S U V),
+          IntegrationTCVF.Section4.RVObject.UnaryChain RVObject.IsDoublyBounded U V f.toEquiv) ∧
+      (∀ {U V : MuRVObject M₀ S k},
+        MuRVObject.IsDoublyBounded U → MuRVObject.IsDoublyBounded V →
+        ∀ (f : U.Hom V),
+          IntegrationTCVF.Section4.MuRVObject.UnaryChain
+            MuRVObject.IsDoublyBounded U V f.toEquiv) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall k
+  have sat : RVCountableSaturation S := M.rvCountableSaturation hS hSmall
+  have tame := IntegrationTCVF.Section3.Standing.tame M.toSection2Standing
+  have laws := M.ordinaryRVProjectionLaws lit hS hSmall
+  have smooth : TorsorGenericSmoothness 𝒪 M₀ := M.torsorGenericSmoothness lit hS hSmall
+  obtain ⟨τ, separate⟩ := M.exists_valueSection hS hSmall
+  have rdi := M.residueDifferentialInputs lit hS hSmall
+  have pure := M.residueUnaryCalculus lit hS hSmall
+  refine ⟨?_, ?_⟩
+  · intro U V hU hV f
+    exact IntegrationTCVF.Section4.lemma_4_22_rvdb sat tame hU hV f.toEquiv f.definable
+  · intro U V hU hV f
+    exact IntegrationTCVF.Section4.lemma_4_22_muRVdb
+      M.d.orderedTerms laws sat smooth τ separate rdi tame pure hU hV f
+
+/-- Lemma 4.22 for unmeasured VF. A definable bijection factors on the whole carrier
+precisely when its endpoints have the same ambient field arity. Zero padding along the
+supplied embeddings gives such a factorization in a common ambient presentation. -/
+theorem lemma_4_22_vf_unmeasured (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∀ {k : ℕ} {A B : FieldObject M₀ S k} (f : VFCat.Hom M₀ S A B),
+        (IntegrationTCVF.Section4.VFCat.Hom.UnaryChain f ↔ A.vfArity = B.vfArity) ∧
+        (∀ {n : ℕ} (i : Fin A.vfArity ↪ Fin n) (j : Fin B.vfArity ↪ Fin n),
+          ∃ (A' B' : FieldObject M₀ S k) (ha : A'.vfArity = n) (hb : B'.vfArity = n)
+            (p : VFCat.Hom M₀ S A A') (q : VFCat.Hom M₀ S B B') (g : VFCat.Hom M₀ S A' B'),
+            IntegrationTCVF.Section4.VFCat.Hom.UnaryChain g ∧
+            p.toEquiv.trans g.toEquiv = f.toEquiv.trans q.toEquiv ∧
+            (∀ x : A.carrier, let a := (p.toEquiv x).val .vf ∘ Fin.cast ha.symm
+              a ∘ i = x.val .vf ∧ ∀ l ∉ Set.range i, a l = 0) ∧
+            (∀ y : B.carrier, let b := (q.toEquiv y).val .vf ∘ Fin.cast hb.symm
+              b ∘ j = y.val .vf ∧ ∀ l ∉ Set.range j, b l = 0)) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall k A B f
+  have dim := M.muVFInputs_of_standing lit hS hSmall
+  have Pin := M.preparationInputs hS hSmall
+  exact ⟨⟨IntegrationTCVF.Section4.VFCat.Hom.UnaryChain.vfArity_eq,
+    IntegrationTCVF.Section4.lemma_4_22_vf_unmeasured M.d.orderedTerms dim Pin f⟩,
+    fun i j => IntegrationTCVF.Section4.lemma_4_22_vf_unmeasured_padded
+      M.d.orderedTerms dim Pin f i j⟩
+
 /-- Remark 4.23. Two definable RV-discs admit a definable affine bijection whose derivative
 is the prescribed signed field element of the required value. -/
 theorem remark_4_23 :
@@ -1555,6 +1673,107 @@ theorem remark_4_23 :
   intro S hS t s ht hs ht0 hs0 c hc hcv
   exact IntegrationTCVF.Section4.remark_4_23 M.d.orderedTerms (M.baseVFPoints hS)
     ht hs ht0 hs0 hc hcv
+
+section MeasuredLifts
+
+local notation "μL" => IntegrationTCVF.Section4.MuRVObject.lift
+local notation "SortedPts[" k ", " r "]" =>
+  SortedAssignment (CanonicalSort 𝒪) (MixedVariables k (Fin r))
+
+/-- Lemma 4.24. A measured RV morphism lifts to a definable bijection of the whole carriers.
+On each piece of a finite definable partition, the lift is a composite of differentiable
+relatively unary bijections with the restricted lifted volume forms at the endpoints. -/
+theorem lemma_4_24 (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∀ {k : ℕ} {U V : MuRVObject M₀ S k} (Φ : U.Hom V),
+        ∃ G : Pts[k, U.arity] → Pts[k, V.arity],
+          BijOn G (fromSorted (μL U).carrier) (fromSorted (μL V).carrier) ∧
+          (∀ x ∈ (μL U).carrier, ∃ hu : x .rv ∈ U.carrier,
+            (G (x .vf, x .rv)).2 = (Φ.toEquiv ⟨x .rv, hu⟩).val) ∧
+          DefinableRelation M₀ S.carrier
+            (fun (x : SortedPts[k, U.arity]) (y : SortedPts[k, V.arity]) =>
+              x ∈ (μL U).carrier ∧ G (x .vf, x .rv) = (y .vf, y .rv)) ∧
+          ∃ (ι : Type) (_ : Finite ι) (D : ι → Set SortedPts[k, U.arity])
+            (hD : ∀ i, SortedDefinableOver M₀ S.carrier (D i)) (hDμ : ∀ i, D i ⊆ (μL U).carrier),
+            Pairwise (Function.onFun Disjoint D) ∧ (⋃ i, D i) = (μL U).carrier ∧
+            ∀ i, ∃ (E : Set SortedPts[k, V.arity]) (hE : SortedDefinableOver M₀ S.carrier E)
+              (hEμ : E ⊆ (μL V).carrier) (g : Pts[k, U.arity] → Pts[k, V.arity]),
+              PointwiseUnaryPath
+                (IntegrationTCVF.Section4.MuVFObject.restrict (μL U) (D i) (hD i) (hDμ i))
+                (IntegrationTCVF.Section4.MuVFObject.restrict (μL V) E hE hEμ) g ∧
+              EqOn G g (fromSorted (D i)) ∧ G '' fromSorted (D i) = fromSorted E := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall k U V Φ
+  have dim := M.muVFInputs_of_standing lit hS hSmall
+  have Pin := M.preparationInputs hS hSmall
+  have Lin := M.liftInputs lit hS hSmall
+  have laws := M.ordinaryRVProjectionLaws lit hS hSmall
+  have smooth : TorsorGenericSmoothness 𝒪 M₀ := M.torsorGenericSmoothness lit hS hSmall
+  obtain ⟨τ, separate⟩ := M.exists_valueSection hS hSmall
+  have rdi := M.residueDifferentialInputs lit hS hSmall
+  exact IntegrationTCVF.Section4.MuRVObject.lemma_4_24_pointwise
+    dim Pin Lin laws smooth τ separate rdi M.d.orderedTerms Φ
+
+/-- Lemma 4.24 for the doubly bounded representatives with nonzero carrier coordinates
+from the note after Definition 4.16. On a finite definable partition, the lift is a
+composite of differentiable, continuous, proper covariant relatively unary steps.
+The source and target of each composite carry the restricted lifted volume forms. -/
+theorem lemma_4_24_proper (lit : IntegrationTCVF.Section3.PaperLiterature M.d) :
+    letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+    letI := M.d.languageStructure; letI := M.d.residueStructure
+    letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+    letI := Preorder.topology K
+    ∀ {S : SortedSubstructure M₀}, IsStandingBase S →
+      IsSmallBase M.toSection2Standing S →
+      ∀ {k : ℕ} {U V : MuRVObject M₀ S k},
+        MuRVObject.IsDoublyBounded U → MuRVObject.IsDoublyBounded V →
+        (∀ t ∈ U.carrier, ∀ j, t j ≠ 0) → (∀ t ∈ V.carrier, ∀ j, t j ≠ 0) →
+        ∀ (Φ : U.Hom V),
+          ∃ G : Pts[k, U.arity] → Pts[k, V.arity],
+            BijOn G (fromSorted (μL U).carrier) (fromSorted (μL V).carrier) ∧
+            (∀ x ∈ (μL U).carrier, ∃ hu : x .rv ∈ U.carrier,
+              (G (x .vf, x .rv)).2 = (Φ.toEquiv ⟨x .rv, hu⟩).val) ∧
+            DefinableRelation M₀ S.carrier
+              (fun (x : SortedPts[k, U.arity]) (y : SortedPts[k, V.arity]) =>
+                x ∈ (μL U).carrier ∧ G (x .vf, x .rv) = (y .vf, y .rv)) ∧
+            ∃ (ι : Type) (_ : Finite ι) (D : ι → Set SortedPts[k, U.arity])
+              (hD : ∀ i, SortedDefinableOver M₀ S.carrier (D i))
+              (hDμ : ∀ i, D i ⊆ (μL U).carrier),
+              Pairwise (Function.onFun Disjoint D) ∧ (⋃ i, D i) = (μL U).carrier ∧
+              ∀ i, ∃ (C : MuVFObject M₀ S k) (hC : C.rvArity = V.arity)
+                (g : Pts[k, U.arity] → Pts[k, C.rvArity]),
+                let recode := fun y : Pts[k, C.rvArity] =>
+                  (y.1, fun j => y.2 (Fin.cast hC.symm j))
+                DiamondPath
+                  (IntegrationTCVF.Section4.MuVFObject.restrict (μL U) (D i) (hD i) (hDμ i)) C g ∧
+                (∀ x ∈ fromSorted (D i), G x = recode (g x)) ∧
+                recode '' fromSorted C.carrier = G '' fromSorted (D i) ∧
+                ∀ y ∈ fromSorted C.carrier, IntegrationTCVF.Section4.MuVFObject.formExt C y =
+                  IntegrationTCVF.Section4.MuVFObject.formExt (μL V) (recode y) := by
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex 𝒪) := ⟨M.d.convex⟩
+  letI := Preorder.topology K
+  intro S hS hSmall k U V hU hV hUnz hVnz Φ
+  have dim := M.muVFInputs_of_standing lit hS hSmall
+  have Pin := M.preparationInputs hS hSmall
+  have Lin := M.liftInputs lit hS hSmall
+  have laws := M.ordinaryRVProjectionLaws lit hS hSmall
+  have smooth : TorsorGenericSmoothness 𝒪 M₀ := M.torsorGenericSmoothness lit hS hSmall
+  obtain ⟨τ, separate⟩ := M.exists_valueSection hS hSmall
+  have rdi := M.residueDifferentialInputs lit hS hSmall
+  exact IntegrationTCVF.Section4.MuRVObject.lemma_4_24_db_of_nonzero
+    M.covarianceInputs dim Pin Lin laws smooth τ separate rdi hU hV hUnz hVnz Φ
+
+end MeasuredLifts
 
 /-- Definition 4.26 for RV volume forms. A continuous proper covariant relatively unary
 bijection gives a diamond step precisely when it preserves the volume forms as a measured
