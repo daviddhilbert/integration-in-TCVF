@@ -478,7 +478,8 @@ Doubly bounded objects: `RVObject.IsDoublyBounded`, `MuRVObject.IsDoublyBounded`
 `MuGammaRVObject.IsDoublyBounded` (the values `|vrv|` of the coordinates of `f(U)` are bounded on
 both sides) and `MuValueObject.IsDoublyBounded`; the full subcategories `RV^db[*]`, `μRV^db[*]`,
 `μΓRV^db[*]` and `μΓ^db[*]` are `rvdb`, `muRVdb`, `muGammaRVdb` and `muGammaDB` (modules
-`DoublyBounded`, `DoublyBoundedRV`, `LambdaDoublyBounded`). -/
+`DoublyBounded`, `DoublyBoundedRV`, `LambdaDoublyBounded`). As a groupoid, `RV^db[k]` is the full
+subcategory `RVdbCat` of `RV[k]` (module `PlainSubcategories`, `RVdbCat.instGroupoid`). -/
 
 /-- **Remark 3.27** — `μΓD` restricts to an isomorphism of graded semirings
 `μΓD^db : K₊ μΓRES[*] ⊗_{K₊ μΓ^c[*]} K₊ μΓ^db[*] → K₊ μΓRV^db[*]`. -/

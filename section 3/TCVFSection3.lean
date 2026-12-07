@@ -131,6 +131,7 @@ public import TCVFSection3.DegreeZeroFormed
 public import TCVFSection3.DifferentiablePieces
 public import TCVFSection3.Remark324Value
 public import TCVFSection3.ResidueEulerUnique
+public import TCVFSection3.PlainSubcategories
 public import TCVFSection3.PaperStatements
 public import TCVFSection3.Standing
 public import TCVFSection3.StandingModel

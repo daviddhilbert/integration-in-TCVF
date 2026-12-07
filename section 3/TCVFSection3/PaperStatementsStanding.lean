@@ -349,7 +349,8 @@ theorem notation_3_7_family (d : CanonicalQEModel T Tv F powerGraph K)
 /-! ### Definition 3.8
 
 `RES[k]` is the full subcategory of `RV[k]` on the objects with `RVObject.IsResidue`, the first
-paper's predicate that `vrv(U)` is finite. -/
+paper's predicate that `vrv(U)` is finite; as a groupoid it is `RESCat` (module
+`PlainSubcategories`, `RESCat.instGroupoid`). -/
 
 /-- **Remark 3.9, the differentiable pieces** — for a morphism `Φ : (U, f) → (V, g)` of `RV[k]`,
 the correspondence `Φ†` is the union of the graphs of finitely many pairwise disjoint definable
