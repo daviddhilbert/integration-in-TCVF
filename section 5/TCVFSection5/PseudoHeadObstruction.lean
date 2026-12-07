@@ -162,7 +162,6 @@ variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E] [IsStrictO
   {K : Type u} {F : OrderedFieldTerms L} {powerGraph : E → L.Formula (Fin 2)} {T : L.Theory}
   [T.IsUniversal] {Tv : (convexLanguage L).Theory}
 
-omit [IsStrictOrderedRing E] in
 /-- For the zero-one grid with constant volume form, neither coordinate order admits a first
 pseudo head with lifts directly on all pinned unary fibers. The initially regularized fibers
 have the leading-term coordinate that these pinned sources lack. -/

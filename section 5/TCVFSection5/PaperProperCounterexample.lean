@@ -536,6 +536,9 @@ private theorem discLift_covariant {a₀ a₁ : K} (ha₀ : a₀ ∈ S.carrier .
     exact ⟨z, (isInvariant_const_iff hγ).mp hdom x hx hz, funext fun i => by
       simp only [htranslate, z, sub_add_cancel]⟩
 
+/-- Preparation translates a pinned origin disc to a disc with nonzero leading term.
+The descending chain on the prepared domain has length zero. Its regularized form adds
+only the constant leading term of the translated disc. -/
 private theorem pinnedDiscPrepared {F : OrderedFieldTerms L}
     (hF : InterpretsOrderedFieldTerms (A := K) F)
     {B : SortedSubstructure M₀} {a : K} (ha : a ∈ B.carrier .vf) (ha0 : a ≠ 0)
@@ -583,9 +586,9 @@ private theorem pinnedDiscPrepared {F : OrderedFieldTerms L}
     point_ne_zero := fun _ => ha0
     invariant := fun _ => hInv }
   obtain ⟨hQ, hQvf⟩ := partitionPreparation_image_bounds Q
+  let mask := partitionPreparationMask Q
   have hChain : IsDescendingSpecialOfLength B .proper (fun _ _ => True) 0
-      (partitionPreparation Q '' D) (partitionPreparationMask Q) id
-      (partitionPreparationMask Q) :=
+      (partitionPreparation Q '' D) mask id mask :=
     .id _ ⟨hQ, hQvf, hQ.doublyBounded⟩ (fun _ _ => rfl)
   let z : Fin 4 → RV0 O := Fin.snoc (Fin.append (discTags a) (fun _ : Fin 1 => rv O 2))
     (natRVEmbedding O hO.out 1)
@@ -612,16 +615,10 @@ private theorem pinnedDiscPrepared {F : OrderedFieldTerms L}
     have hep : partitionPreparation Q p = (fun i => p.1 i + a, z) := by
       rw [partitionPreparation_piece_eq Q (i := 0) hp]
       simp [Q, boundedPreparation, hv, hp₀.1, z]
-    refine ⟨congrFun (congrArg Prod.fst hep) 0, ?_⟩
-    rw [hep]
     have he := (rv_eq_rv_iff_valuation O ha0).mpr
       (by simpa only [add_sub_cancel_right] using hp₀.2 :
         O.valuation (p.1 0 + a - a) < O.valuation a)
-    funext j
-    cases j with
-    | inl _ => exact he
-    | inr _ => rfl
-
+    simp only [hep, paperRawLabels, he, w, and_self]
 
 private theorem constant_fiber_presentation {n k r s : ℕ} {A : Fam (n + 1) k}
     {e : Fin r ≃ A.tags} {J : Type} [Finite J] {b : Fin n → K} {t : A.tags → RV0 O}

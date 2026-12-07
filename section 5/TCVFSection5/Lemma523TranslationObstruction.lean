@@ -7,18 +7,15 @@ public import TCVFSection5.PaperProperHeads
 /-!
 # Translating proper fiber chains
 
-A proper special covariant map on a zero-free unary domain never increases the valuation of the
-field coordinate (`paperProperSpecial_valuation_le_of_zero_free`). Consequently a translation
-`x ↦ x + c` by an element of larger value is not the field part of any proper special covariant
-map on a nonempty zero-free domain, although the regularization of the translated domain is
-(`paperProperSpecial_regularize_translation`).
+A proper unary chain weakly decreases the valuation of the field coordinate. Regularization
+leaves that coordinate fixed. On a zero-free domain, the invariance radius at each preparation
+piece also forces the preparation to leave that coordinate fixed
+(`paperProperSpecial_valuation_le_of_zero_free`).
 
-So the heads of a proper standard contraction of a translate `A + c` do not in general give
-proper special covariant heads on `A` when conjugated by the translation: translating the moved
-coordinate changes the leading terms required of the foci and the collapse radii. This blocks
-deducing the proper case of Lemma 5.23 for pairs that are not doubly bounded from the doubly
-bounded case by translation. It does not show that Lemma 5.23 fails for such pairs; the proper
-statements of Lemmas 5.21 and 5.23 here assume doubly bounded field coordinates.
+The regularization of a dominating translate admits a proper certificate. Precomposing it with
+the translation strictly increases the field valuation on the original domain, which rules out
+a proper certificate for that field map (`paperProperSpecial_regularize_translation`). This
+obstructs transferring proper certificates for Lemma 5.23 by precomposing with a translation.
 -/
 
 public section

@@ -108,7 +108,7 @@ private theorem singletonPlanePair_noHead (a : S.carrier .vf) {z : K}
 
 end Singleton
 
-variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E]
+variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E] [IsStrictOrderedRing E]
   {K : Type u} {F : OrderedFieldTerms L} {powerGraph : E → L.Formula (Fin 2)}
   {T : L.Theory} [T.IsUniversal] {Tv : (convexLanguage L).Theory}
 

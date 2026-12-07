@@ -35,7 +35,6 @@ variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E] [IsStrictO
 
 set_option linter.style.haveILetI false
 
-omit [IsStrictOrderedRing E] in
 /-- Adjoining a finite field tuple to a small, `VF`-generated base with nontrivial value group
 preserves those three properties. -/
 theorem isPaperBase_baseAt (M : TCVFModel T Tv F powerGraph K) :
@@ -88,7 +87,6 @@ theorem muVFInputs_of_paperBase (M : TCVFModel T Tv F powerGraph K) :
   intro S hS
   exact M.toPaperModel.muVFInputs_of_standing M.literature hS.1 hS.2
 
-omit [IsStrictOrderedRing E] in
 /-- An admissible base has the `RV`-dimension and regularity inputs for `μRV` morphisms. The
 value section and residue–value separation are taken together, and the terms are those of the
 canonical ordered field. -/

@@ -5,6 +5,7 @@ public import TCVFSection4.PaperSpecialChain
 public import TCVFSection4.PaperSpecialPrepared
 public import TCVFSection4.RelativePaperSpecial
 public import TCVFSection4.PaperCovarianceUniform
+import TCVFSection5.PseudoLiftedChains
 
 /-! Fiberwise special covariant heads on proper invariant sets and their measured standard contractions. -/
 
@@ -34,13 +35,28 @@ attribute [local instance] Preorder.topology
 
 variable {n k d r s m : ℕ}
 
-/-- The two kinds of unary special covariant maps. The proper kind permits a finite
-preparation partition before the descending chain. -/
+/-- A pseudo unary map on the source agrees with an alternating lift composed with
+the initial regularization. A proper descending chain already admits regularization
+and has an alternating form after regularization. When bounded preparation is needed,
+the partition preparation comes first so that regularization preserves the proper domain. -/
 @[expose] def PaperUnarySpecial (B : SortedSubstructure M₀) (kind : SpecialKind)
     (D : Set (Pt 1 (Fin r))) (G : Pt 1 (Fin r) → Pt 1 (Fin s)) : Prop :=
   match kind with
-  | .pseudo => IsPaperSpecialCovariant B .pseudo D G
+  | .pseudo => ∃ G' : Pt 1 (Fin (1 + r)) → Pt 1 (Fin s),
+      IsPaperSpecialCovariant B .pseudo (regularize O '' D) G' ∧
+      EqOn (G' ∘ regularize O) G D
   | .proper => IsPaperProperSpecialCovariant B (fun _ _ => True) D G
+
+/-- The regularization and alternating lift give an ordinary pseudo chain on the source. -/
+theorem PaperUnarySpecial.pseudo_exists_ofLength {B : SortedSubstructure M₀}
+    {D : Set (Pt 1 (Fin r))} {G : Pt 1 (Fin r) → Pt 1 (Fin s)}
+    (h : PaperUnarySpecial B .pseudo D G) :
+    ∃ ℓ, IsSpecialCovariantOfLength B .pseudo ℓ D G := by
+  obtain ⟨G', ⟨ℓ, _, hG'⟩, hG⟩ := h
+  refine ⟨ℓ, ?_⟩
+  simpa only [Nat.zero_add] using
+    ((IsSpecialCovariantOfLength.regularize (kind := .pseudo) D trivial).comp
+      (pseudoAlternatingChain_toOfLength hG'.toChain)).congr hG
 
 /-- Both kinds of unary special covariant maps are injective on their domains. -/
 theorem PaperUnarySpecial.injOn {B : SortedSubstructure M₀} {kind : SpecialKind}
@@ -48,22 +64,18 @@ theorem PaperUnarySpecial.injOn {B : SortedSubstructure M₀} {kind : SpecialKin
     (h : PaperUnarySpecial B kind D G) : InjOn G D := by
   cases kind with
   | pseudo =>
-    obtain ⟨_, J, hG⟩ := h
-    have hChain := hG.toChain
-    clear hG J
-    induction hChain with
-    | nil _ _ => exact injOn_id _
-    | cons _ T hT _ _ ih =>
-      exact regularize_injective.injOn.comp ((T.lift_injOn hT).comp ih (mapsTo_image _ _))
-        (mapsTo_image _ _)
+    obtain ⟨_, hG⟩ := h.pseudo_exists_ofLength
+    exact hG.injOn
   | proper =>
     exact IsPaperProperSpecialCovariant.injOn h
 
 /-- A proper head fixes the other field coordinates and all original RV coordinates.
 The entire map is continuous on its VF fibers and proper covariant over the base. Over
-each fixed tail and original RV tuple the unary map is special covariant, with the kind
-and the preparation allowed to vary with the fiber. The image contains every point
-of each selected leading-term disc. The target bundles finiteness over the selected
+each fixed tail and original RV tuple the unary map is presented by a special covariant
+lift, with the kind and the preparation allowed to vary with the fiber. On a pseudo fiber,
+`PaperFiberPresentation` presents the alternating lift composed with the initial regularization,
+as in `PaperPseudoFiberSpecial`. The image contains every point of each selected leading-term
+disc. The target bundles finiteness over the selected
 coordinates, derived in the contraction construction from head-start finiteness and
 the special covariant maps. -/
 structure PaperProperHead (A : Fam (n + 1) k) where

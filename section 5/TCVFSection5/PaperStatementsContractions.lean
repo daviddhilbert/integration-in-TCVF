@@ -40,11 +40,12 @@ contractions with the same terminal and composite (`PaperStandardContraction.toG
 
 For a proper invariant pair, **Definition 5.13** is encoded by `PaperProperHead`,
 `PaperProperRun` and `PaperProperStandardContraction` (`PaperProperHeads`), with the measured
-component `ContractionPair.measuredPaperProperDb` in `μRV^db`: the head is in addition continuous
-and proper covariant, and on each fiber its chain is special covariant of either kind
-(`PaperUnarySpecial`; Section 4's `IsPaperProperSpecialCovariant` puts the preparation of
-Remark 4.9 on a partition in front of a proper chain). A proper paper contraction need not have
-an encoded proper contraction with an isomorphic measured component
+component `ContractionPair.measuredPaperProperDb` in `μRV^db`. The head is continuous and proper
+covariant. On each pinned fiber, `PaperUnarySpecial` allows a pseudo lift after initial
+regularization or a proper descending chain. A proper chain can be put in alternating form
+after initial regularization on its domain (`IsDescendingSpecialOfLength.exists_liftedChain`).
+With a preparation partition, that domain is the prepared fiber. A proper paper contraction
+need not have an encoded proper contraction with an isomorphic measured component
 (`paperProper_twoDisc_counterexample`), so the proper statements are transferred through the
 diamond lift: the lift of the measured component of every proper paper contraction is related
 to the sharp source by a diamond morphism (`PaperProperStandardContraction.lift_diamond`,

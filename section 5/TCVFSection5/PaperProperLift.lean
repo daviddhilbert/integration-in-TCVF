@@ -32,23 +32,6 @@ attribute [local instance] Preorder.topology
 
 variable {n m k d : ℕ}
 
-private theorem liftedUnary_tags_sub {B : SortedSubstructure M₀} {kind : SpecialKind}
-    {r s ℓ : ℕ} {D : Set (Pt 1 (Fin r))} {G : Pt 1 (Fin r) → Pt 1 (Fin s)}
-    (h : IsSpecialCovariantChain B kind ℓ D G) :
-    ∀ p ∈ D, ∀ q ∈ D, (G p).2 = (G q).2 →
-      p.2 = q.2 ∧ (G p).1 0 - (G q).1 0 = p.1 0 - q.1 0 := by
-  induction h with
-  | nil _ _ => exact fun _ _ _ _ he => ⟨he, rfl⟩
-  | @cons _ _ s _ g _ T hT _ _ ih =>
-    intro p hp q hq he
-    have ht : (T.lift (g p)).2 = (T.lift (g q)).2 := funext fun j => by
-      simpa only [Function.comp_apply, IntegrationTCVF.Section4.regularize, Fin.append_right]
-        using congrFun he (Fin.natAdd 1 j)
-    obtain ⟨hg, hd⟩ := centripetal_unary_tags_sub hT (mem_image_of_mem _ hp)
-      (mem_image_of_mem _ hq) ht
-    obtain ⟨hi, he'⟩ := ih p hp q hq hg
-    exact ⟨hi, hd.trans he'⟩
-
 private theorem partitionPreparation_sub {B : SortedSubstructure M₀} {r N : ℕ}
     {D : Set (Pt 1 (Fin r))} (Q : ProperPreparationPartition (S := B) D N)
     {p q : Pt 1 (Fin r)} (hp : p ∈ D) (hq : q ∈ D)
@@ -76,8 +59,8 @@ private theorem PaperUnarySpecial.sub_eq {B : SortedSubstructure M₀} {kind : S
     (he : (G p).2 = (G q).2) : (G p).1 0 - (G q).1 0 = p.1 0 - q.1 0 := by
   cases kind with
   | pseudo =>
-    obtain ⟨_, _, hG⟩ := h
-    exact (liftedUnary_tags_sub hG.toChain p hp q hq he).2
+    obtain ⟨_, hG⟩ := h.pseudo_exists_ofLength
+    exact (unarySpecial_tags_sub hG p hp q hq he).2
   | proper =>
     change IsPaperProperSpecialCovariant B (fun _ _ => True) D G at h
     cases h with
