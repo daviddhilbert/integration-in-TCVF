@@ -129,6 +129,11 @@ public import TCVFSection3.VFFilteredUnion
 public import TCVFSection3.ValueGroupoids
 public import TCVFSection3.PaperStatements
 public import TCVFSection3.Standing
+public import TCVFSection3.StandingModel
+public import TCVFSection3.StandingBase
+public import TCVFSection3.PaperStatementsStanding
+public import TCVFSection3.PowerDerivativesModel
+public import TCVFSection3.JacobianSigns
 
 /-!
 # Section 3 · Grothendieck semirings
