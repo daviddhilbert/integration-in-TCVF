@@ -116,7 +116,7 @@ theorem pureCalculus (M : TCVFModel T Tv F powerGraph K) :
   M.literature.pureCalculus
 
 /-- A base of the paper: it satisfies the standing assumption (`VF`-generated with nontrivial
-value group) and has at most `μ` elements. -/
+value group) and has at most `μ` elements (Section 3's `IsSmallBase`). -/
 @[expose] def IsPaperBase (M : TCVFModel T Tv F powerGraph K) :
     letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
     letI := M.d.languageStructure; letI := M.d.residueStructure
@@ -125,7 +125,7 @@ value group) and has at most `μ` elements. -/
   letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
   letI := M.d.languageStructure; letI := M.d.residueStructure
   letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
-  fun S => IntegrationTCVF.Section4.IsStandingBase S ∧ #(TaggedVar (fun s => (S.carrier s : Type u))) ≤ M.μ
+  fun S => IntegrationTCVF.Section4.IsStandingBase S ∧ IsSmallBase M.toSection2Standing S
 
 end TCVFModel
 

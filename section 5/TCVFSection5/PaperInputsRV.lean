@@ -29,12 +29,13 @@ open GeneralizedEuler.Section2 GeneralizedEuler.Section3 GeneralizedEuler.Sectio
 
 universe u
 
-variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E]
+variable {L : Language.{u, u}} {E : Type u} [Field E] [LinearOrder E] [IsStrictOrderedRing E]
   {K : Type u} {F : OrderedFieldTerms L} {powerGraph : E → L.Formula (Fin 2)}
   {T : L.Theory} [T.IsUniversal] {Tv : (convexLanguage L).Theory}
 
 set_option linter.style.haveILetI false
 
+omit [IsStrictOrderedRing E] in
 /-- Adjoining a finite field tuple to a small, `VF`-generated base with nontrivial value group
 preserves those three properties. -/
 theorem isPaperBase_baseAt (M : TCVFModel T Tv F powerGraph K) :
@@ -67,55 +68,11 @@ theorem vfDimensionInputs (M : TCVFModel T Tv F powerGraph K) :
     letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
     ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex
       M.d.rvPowers.pow)}, M.IsPaperBase S → VFDimensionInputs S := by
-  letI instField := M.d.field
-  letI instOrder := M.d.order
-  letI instOrderedRing := M.d.orderedRing
-  letI instLanguage := M.d.languageStructure
-  letI instResidue := M.d.residueStructure
-  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
-  letI instModel := M.d.models
-  letI instValued := convexStructure M.d.ring L
-  letI instTopology := Preorder.topology K
-  letI instOrderTopology : OrderTopology K := ⟨rfl⟩
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
   intro S hS
-  have sat : ∀ Names : Type u, #Names ≤ M.μ →
-      RealizesFinitelySatisfiableFieldTypes (convexLanguage L) K Names :=
-    fun Names hNames => M.saturated Names hNames
-  obtain ⟨R, repVF, repRV, _⟩ := M.d.realizes_interpretedTheory M.tcvf M.presentation
-  have sortedQE {W : TCsort → Type u} (φ : SortedFormula L E W) :
-      ∃ ψ : SortedFormula L E W, ψ.IsQF ∧
-        ∀ v, ψ.realize M.d.structureOn v ↔ φ.realize M.d.structureOn v := by
-    obtain ⟨ψ, hψ, eq⟩ := M.qeSorted φ
-    refine ⟨ψ, hψ, fun v => ?_⟩
-    exact (eq (⟨CanonicalSort M.d.ring, M.d.structureOn, v,
-      fun s => by cases s <;> exact ⟨0⟩, M.model⟩ : M.Tc.PointedModel W)).symm
-  have adjunction : M.d.hasAdjunctionInputs M.d :=
-    M.d.adjunctionInputs_of_residue_sections M.d M.qe M.tcvf M.tcvf M.pullback M.wilkie M.exchange
-  have detect := detects_new_RV_of_tyne F M.d.orderedTerms M.d.ring (M.tyne M.d M.tcvf)
-  have closureExchange := termClosure_exchange M.qe F.zero (M.exchange K)
-  have hSvf : #(S.carrier .vf : Type u) ≤ M.μ :=
-    (Cardinal.mk_le_of_injective
-      (f := fun y : S.carrier .vf => (⟨.vf, y⟩ : TaggedVar (fun s => (S.carrier s : Type u))))
-      (fun _ _ h => by cases h; rfl)).trans hS.2
-  have satMixed (n : ℕ) (I : Type) (hI : Finite I) :
-      RealizesFinitelySatisfiableTypes M.d.structureOn
-        (WithBase S.carrier (MixedVariables n I)) (BaseAssignments S.carrier (MixedVariables n I)) := by
-    letI instFinite := hI
-    exact realizes_fixed_base_types_of_field_saturation R M.aleph0_le sat S.carrier hS.2
-      (MixedVariables n I)
-  have recovery := canonical_unary_recovery M.d adjunction M.omin M.qe sortedQE M.aleph0_le
-    M.functions_le M.nontrivial sat detect closureExchange S hSvf satMixed
-  have dclSub := canonical_convex_dcl_subset_closure M.d adjunction M.omin M.qe sortedQE M.aleph0_le
-    M.functions_le M.residues M.nontrivial sat detect closureExchange R
-  have weak := canonical_weak_of_holly M.d (M.d.canonical_unaryValuativeSet M.tcvf M.presentation
-    M.residueModel M.powers M.tyne M.vanDenDries)
-  have hκ : ℵ₀ ≤ Cardinal.mk K := M.aleph0_le.trans M.small.le
-  refine ⟨recovery, hasVFProjectionRankBySingletons_of_mms M.mms44 M.mms412 R repVF repRV F
-    M.d.orderedTerms M.saturatedModel hκ M.nontrivial weak closureExchange dclSub, ?_⟩
-  intro n m y
-  letI instFinite := finite_tagged_variables (RVVariables (Fin m))
-  exact realizes_generated_base_types_of_field_saturation R M.aleph0_le sat S hS.2
-    (rvTermAssignment (Z := CanonicalSort M.d.ring) y) (MixedVariables n Empty)
+  exact M.toPaperModel.vfDimensionInputs M.literature hS.1 hS.2
 
 /-- The `VF`-dimension inputs and generic smoothness give the regularity inputs for
 `μVF` morphisms over every admissible base. -/
@@ -125,15 +82,13 @@ theorem muVFInputs_of_paperBase (M : TCVFModel T Tv F powerGraph K) :
     letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
     ∀ {S : SortedSubstructure (canonicalStructure (L := L) M.d.ring M.d.convex
       M.d.rvPowers.pow)}, M.IsPaperBase S → MuVFInputs S := by
-  letI instField := M.d.field
-  letI instOrder := M.d.order
-  letI instOrderedRing := M.d.orderedRing
-  letI instLanguage := M.d.languageStructure
-  letI instResidue := M.d.residueStructure
-  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
   intro S hS
-  exact MuVFInputs.of_smoothness (M.vfDimensionInputs hS) M.d.orderedTerms M.toPaperModel.smooth
+  exact M.toPaperModel.muVFInputs_of_standing M.literature hS.1 hS.2
 
+omit [IsStrictOrderedRing E] in
 /-- An admissible base has the `RV`-dimension and regularity inputs for `μRV` morphisms. The
 value section and residue–value separation are taken together, and the terms are those of the
 canonical ordered field. -/

@@ -49,17 +49,18 @@ Steinhorn 4.4, 4.7, 4.12, results of o-minimality, and the Euler characteristics
 `|Γ|`); `TCVFModel.geometry`, `euler`, `hmono`, `mms44`, `mms47`, `mms412`, `omCalculus` and
 `pureCalculus` read them off. No field is a result of this paper. A base of the
 paper (`TCVFModel.IsPaperBase`) is `VF`-generated, has nontrivial value group (`IsStandingBase`)
-and has at most `μ` elements.
+and has at most `μ` elements (Section 3's `IsSmallBase`).
 
 In this setting every input of the general theorems is derived:
 
 | Input | Constructor (module) | Built from |
 | --- | --- | --- |
-| `VFDimensionInputs`, `MuVFInputs` | `TCVFModel.vfDimensionInputs`, `TCVFModel.muVFInputs_of_paperBase` (`PaperInputsRV`) | `canonical_unary_recovery`, `hasVFProjectionRankBySingletons_of_mms`, saturation; Section 3's `MuVFInputs.of_smoothness` |
+| `VFDimensionInputs`, `MuVFInputs` | `TCVFModel.vfDimensionInputs`, `TCVFModel.muVFInputs_of_paperBase` (`PaperInputsRV`) | Section 4's `PaperModel.vfDimensionInputs`, `PaperModel.muVFInputs_of_standing` |
 | `RVAlgebraInputs` (with the field terms of the model) | `TCVFModel.exists_rvAlgebraInputs` (`PaperInputsRV`) | `ordinaryRVProjectionLaws_of_mms`, saturation, the first paper's value section with separation (`CanonicalFiberLemmas`), Section 3's `torsorGenericSmoothness` and `residueUnaryCalculus`, Section 4's `residueDifferentialInputs` |
-| `PreparationInputs`, `LiftInputs`, `PositioningChartHypotheses`, `ChartsAtMixedBases S n`, `FieldwiseContractionHypotheses` | `TCVFModel.preparationInputs`, `liftInputs`, `positioningCharts`, `chartsAtMixedBases`, `fieldwiseHypotheses` (`PaperInputsPreparation`) | `canonical_head_preparation`, `canonical_liftsRVIsomorphisms`, `canonical_elementary_field_bases`, `canonical_positioning_charts`, `canonical_unary_fieldwise` |
+| `PreparationInputs`, `LiftInputs` | `TCVFModel.preparationInputs`, `liftInputs` (`PaperInputsPreparation`) | Section 4's `PaperModel.preparationInputs`, `PaperModel.liftInputs` |
+| `PositioningChartHypotheses`, `ChartsAtMixedBases S n`, `FieldwiseContractionHypotheses` | `TCVFModel.positioningCharts`, `chartsAtMixedBases`, `fieldwiseHypotheses` (`PaperInputsPreparation`) | `canonical_positioning_charts`, `canonical_unary_fieldwise` |
 | `CovarianceInputs` (Lemmas 2.31, 2.33, 2.35 among them) | Section 4's `PaperModel.covarianceInputs` | Sections 2 and 4 |
-| `GammaLiftInputs` | `TCVFModel.gammaLiftInputs` (`PaperInputsGamma`) | the first paper's fixed-base tensor presentation, with semilinearity from `euler` |
+| `GammaLiftInputs` | `TCVFModel.gammaLiftInputs` (`PaperInputsGamma`) | Section 4's `PaperModel.gammaLiftInputs` |
 | the inputs over the bases `S⟨a⟩` | `TCVFModel.isPaperBase_baseAt` | a base of the paper with a field tuple adjoined is again one |
 
 `PaperIntegration` collects the inputs of the main theorems over `S` and over all bases `S⟨a⟩`

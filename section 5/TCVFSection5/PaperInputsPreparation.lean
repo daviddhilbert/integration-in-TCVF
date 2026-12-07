@@ -149,20 +149,11 @@ theorem preparationInputs :
     ∀ {S : SortedSubstructure
       (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)},
       M.IsPaperBase S → PreparationInputs (L := L) (P := M.d.rvPowers.pow) S := by
-  letI instField := M.d.field
-  letI instOrder := M.d.order
-  letI instOrderedRing := M.d.orderedRing
-  letI instLanguage := M.d.languageStructure
-  letI instResidue := M.d.residueStructure
-  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
-  letI instValued := convexStructure M.d.ring L
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
   intro S hS
-  let head := canonical_head_preparation M.d (adjunctionInputs M) M.omin M.qe
-    (fun φ => sortedQE M φ) (detectNewRV M M.d M.tcvf) S (fun n I hI => by
-      letI instFiniteI : Finite I := hI
-      exact fixedBaseSaturation M S hS.2 (VerticalPairVariables n I))
-  exact ⟨⟨head.minusOne, head.minusOne_realizes⟩, ⟨head.fieldTerms, head.fieldTerms_realize⟩,
-    head.saturated, head.immediate⟩
+  exact M.toPaperModel.preparationInputs hS.1 hS.2
 
 /-- Over a small field-generated base of nontrivial valuation, elementarity,
 saturation, and RV dimension give the inputs for definable field lifting. -/
@@ -176,87 +167,11 @@ theorem liftInputs :
     ∀ {S : SortedSubstructure
       (canonicalStructure (L := L) M.d.ring M.d.convex M.d.rvPowers.pow)},
       M.IsPaperBase S → LiftInputs S := by
-  letI instField := M.d.field
-  letI instOrder := M.d.order
-  letI instOrderedRing := M.d.orderedRing
-  letI instLanguage := M.d.languageStructure
-  letI instResidue := M.d.residueStructure
-  letI instConvex : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
-  letI instValued := convexStructure M.d.ring L
-  letI instFieldTopology := Preorder.topology K
-  letI instRVOrder := rvLinearOrder M.d.ring M.d.convex
-  letI instRVTopology := rvOrderTopology M.d.ring M.d.convex
-  letI instRVOrderTopology : OrderTopology (RV0 M.d.ring) := ⟨rfl⟩
-  letI instResidueTopology := residueOrderTopology M.d.ring M.d.convex
+  letI := M.d.field; letI := M.d.order; letI := M.d.orderedRing
+  letI := M.d.languageStructure; letI := M.d.residueStructure
+  letI : Fact (IsOrderConvex M.d.ring) := ⟨M.d.convex⟩
   intro S hS
-  obtain ⟨base, small⟩ := hS
-  obtain ⟨R, _, rep, interpretedModel⟩ := M.d.realizes_interpretedTheory M.tcvf M.presentation
-  obtain ⟨induced, residueTame, ambientCells, _⟩ := M.geometry M.d M.tcvf
-  obtain ⟨elemBase, elem⟩ := canonical_elementary_field_bases M.d M.qe M.Tc M.qeSorted
-    M.model M.nontrivial M.residues M.bases S base.vfGenerated base.nontrivial
-  have satRV (n : ℕ) := fixedBaseSaturation M S small (RVVariables (Fin n))
-  have neg : rv M.d.ring (-1) ∈ S.carrier .rv := by
-    let B := vfReductOfSortedSubstructure M.d.ring M.d.convex M.d.rvPowers.pow S
-    have minus : (-1 : K) ∈ S.carrier .vf :=
-      (mem_subfieldOfFieldSubstructure F M.d.orderedTerms B _).mp (neg_mem (one_mem _))
-    rw [← canonicalStructure_rvMap M.d.ring M.d.convex M.d.rvPowers.pow (L := L)]
-    exact S.rvMap_mem minus
-  letI instResidueModel : Residue M.d.ring ⊨ T := by
-    letI instResidueOrder := residueLinearOrder M.d.ring M.d.convex
-    letI instResiduePreorderTopology := Preorder.topology (Residue M.d.ring)
-    exact M.tcvf.1.residueModel
-  obtain ⟨exchange, closed⟩ := M.d.rvClosure_pregeometry M.omin M.qe M.tcvf
-    (adjunctionInputs M) M.Tc M.qeSorted M.model
-    (fun C gen ⟨t, ht, hn, hv⟩ => M.bases C gen ⟨⟨t, ht⟩, hn, hv⟩)
-    (M.d.residueOrderedTerms M.tcvf) (smallBase_powers_continuous M.d M.powers)
-    (M.exchange (Residue M.d.ring)) S neg
-    (base.nontrivial.elim fun t ht => ⟨t.val, t.property, ht⟩)
-  have labelNowhereDense {n : ℕ} {A : Set (labelAssignment n (CanonicalSort M.d.ring))}
-      (defA : SortedDefinableOver M.d.structureOn S.carrier A) :
-      interior (rvTupleAssignment ⁻¹' A) = ∅ → IsNowhereDense (rvTupleAssignment ⁻¹' A) := by
-    apply rv_nowhereDense_of_empty_interior M.d.ring M.d.convex M.d.rvPowers.pow induced residueTame
-    have eq : {v : labelAssignment n (CanonicalSort M.d.ring) |
-        v .rv ∈ rvTupleAssignment ⁻¹' A} = A := by
-      ext v
-      change rvTupleAssignment (v .rv) ∈ A ↔ v ∈ A
-      rw [show rvTupleAssignment (v .rv) = v from rvAssignment_eta v]
-    rw [eq]
-    exact defA.mono (fun _ => Set.subset_univ _)
-  have rvOrder : InterpretsRVOrder M.d.structureOn := fun _ _ => Iff.rfl
-  letI instRVDense := rv_denselyOrdered M.d.ring M.d.convex
-  obtain ⟨noMin, noMax⟩ := rv_noEndpoints M.d.ring M.d.convex
-  letI instRVNoMin := noMin
-  letI instRVNoMax := noMax
-  let rank := rvProjectionRank_of_termClosure S exchange closed satRV labelNowhereDense
-    (fun A hA => rv_projection_charts_of_ambient_cells rvOrder ambientCells (sortedQE M) S elemBase A hA)
-  refine
-    { satVF := fun n => fixedBaseSaturation M S small (MixedVariables n Empty)
-      satRV := satRV
-      elem := elem
-      elemBase := elemBase
-      generated := base.vfGenerated
-      tame := canonical_label_finiteConvexUnion M.d.ring M.d.convex M.d.rvPowers.pow S R rep
-        (canonical_weak_of_holly M.d (holly M))
-      dimUnion := fun _ _ _ defA defB =>
-        canonical_labelProjectionDimension_union_le M.d.ring M.d.convex M.d.rvPowers.pow
-          induced residueTame defA defB
-      dimTransport := by
-        intro _ _ _ e graph _ defC
-        exact RVProjectionRank.preimage_le S rank e graph defC
-      pointwiseBasis := fun _ _ le _ defA dim _ ha =>
-        RVProjectionRank.pointwiseBasis S rank le defA dim ha
-      boundary := ?_ }
-  let Tc := interpretedValuedTheory (M.presentation.interpretation powerGraph) F.minusOne Tv
-  have interpretedQE {W : TCsort → Type u} (φ : SortedFormula L E W) :
-      ∃ ψ : SortedFormula L E W, ψ.IsQF ∧ ∀ P : Tc.PointedModel W, P.realizes φ ↔ P.realizes ψ :=
-    exists_qf_equivalent_of_proper_tconvex_inputs M.qe M.qev M.omin M.presentation M.pair
-      M.residueModel M.powers M.pullback M.wilkie M.exchange φ
-  have extend {X : TCsort → Type u} (N : SortedStructure L E X) (_ : ∀ s, Nonempty (X s))
-      (hN : ∀ φ ∈ Tc, φ.realize N) : Nonempty (CanonicalBoundaryExtension T Tv F powerGraph N) :=
-    canonical_boundary_extension_of_interpreted_model M.presentation M.pair M.residueModel
-      M.powers M.qe M.pullback M.wilkie M.exchange (fun c hc => detectNewRV M c hc) interpretedQE N hN
-  exact canonical_rv_boundary_dimension_lt M.omin M.qe Tc extend M.d instRVDense noMin noMax
-    interpretedModel induced residueTame (fun s (a : S.carrier s) => a.val)
+  exact M.toPaperModel.liftInputs M.literature hS.1 hS.2
 
 /-- Every small base admits positioning charts, including the branch data
 over its extensions by finite RV tuples. -/
