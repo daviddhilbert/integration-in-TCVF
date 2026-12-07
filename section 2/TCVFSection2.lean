@@ -22,7 +22,13 @@ public import TCVFSection2.OPartitionBoundedDerived
 public import TCVFSection2.FiberwiseBounds
 public import TCVFSection2.InvariantBoundedDerived
 public import TCVFSection2.FiberContinuity
+public import TCVFSection2.FixedBase
+public import TCVFSection2.FiberContinuityFixedBase
 public import TCVFSection2.Darboux
+public import TCVFSection2.Standing
+public import TCVFSection2.DefinableOPartition
+public import TCVFSection2.SignedValueQuotient
+public import TCVFSection2.PaperStatements
 
 /-!
 # Section 2 · Definability in T-convex valued fields
