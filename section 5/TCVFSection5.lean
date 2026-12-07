@@ -47,6 +47,14 @@ public import TCVFSection5.IntegralsSupplementsReindex
 public import TCVFSection5.IntegralsSupplementsRVReindex
 public import TCVFSection5.IntegralsSupplementsGammaReindex
 public import TCVFSection5.IntegralsSupplementsWeight
+public import TCVFSection5.PaperSetting
+public import TCVFSection5.PaperInputsRV
+public import TCVFSection5.PaperInputsPreparation
+public import TCVFSection5.PaperIntegration
+public import TCVFSection5.PaperBlowups
+public import TCVFSection5.Lemma511Zero
+public import TCVFSection5.PaperInputsGamma
+public import TCVFSection5.PaperStatements
 
 /-!
 # Section 5 · Integration
