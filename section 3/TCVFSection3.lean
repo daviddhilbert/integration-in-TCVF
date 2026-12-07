@@ -140,6 +140,9 @@ public import TCVFSection3.StandingBase
 public import TCVFSection3.PaperStatementsStanding
 public import TCVFSection3.PowerDerivativesModel
 public import TCVFSection3.JacobianSigns
+public import TCVFSection3.ValueLinearParts
+public import TCVFSection3.ValueTameness
+public import TCVFSection3.MuGammaGroupoid
 
 /-!
 # Section 3 · Grothendieck semirings
