@@ -5,6 +5,7 @@ public import TCVFSection4.ContinuousSpecial
 public import TCVFSection3.Remark35Groupoid
 public import TCVFSection3.CanonicalVFSmoothness
 public import Section5.CanonicalPreparation
+public import TCVFSection2.Standing
 
 /-!
 # The standing hypotheses of the paper
@@ -19,6 +20,7 @@ paper cites. From them:
   `CanonicalQEModel.covarianceInputs`;
 * `PaperModel.muVFInputs`: the inputs of Remark 3.5 (generic regularity of definable bijections),
   by `MuVFInputs.of_smoothness`;
+* `PaperModel.toSection2Standing`: the standing hypotheses of Section 2;
 * `PaperModel.elementary` and `PaperModel.baseVFPoints`: a base `S` satisfying the standing
   assumption of the paper from Section 3 on (`IsStandingBase`: `S` is `VF`-generated and `Γ(S)` is
   nontrivial) is an elementary substructure (Remark 2.8, `remark_2_8_canonical`), so every nonempty
@@ -66,7 +68,9 @@ form), the literature on the value group, the first paper's facts about the fiel
 Section 2 (`section2`), generic smoothness of definable maps of `VF` (`smooth`, which holds in
 canonical models by `CanonicalQEModel.vfGenericSmoothness` under o-minimal generic smoothness and
 calculus), and the first paper's Hypothesis 5.11 on `VF`-generated bases (`Tc`, `qeSorted`,
-`model`, `residues`, `bases`), which makes such bases elementary (Remark 2.8). -/
+`model`, `residues`, `bases`), which makes such bases elementary (Remark 2.8), and the
+axiomatization of `T_convex`, the calculus input and the saturation hypotheses of Section 2
+(`universalPart` to `small`; `toSection2Standing` gives Section 2's `Section2Standing`). -/
 structure PaperModel (T : L.Theory) [T.IsUniversal] (Tv : (convexLanguage L).Theory)
     (F : OrderedFieldTerms L) (powerGraph : E → L.Formula (Fin 2)) (K : Type u) where
   /-- The canonical model. -/
@@ -149,6 +153,40 @@ structure PaperModel (T : L.Theory) [T.IsUniversal] (Tv : (convexLanguage L).The
     ∀ S : SortedSubstructure d.structureOn, S.structureOn.IsVFGenerated →
       (∃ t : S.carrier .rv, t.val ≠ 0 ∧ unsignedValue d.ring t.val ≠ 1) →
       ∀ ψ ∈ Tc, ψ.realize S.structureOn
+  /-- A universal theory axiomatizing `T_convex` together with properness. -/
+  universalPart : (convexLanguage L).Theory
+  /-- `universalPart` is universal. -/
+  universal : universalPart.IsUniversal
+  /-- The models of `T_convex` are the proper models of `universalPart`. -/
+  axioms : ∀ (A : Type u) [(convexLanguage L).Structure A],
+    A ⊨ Tv ↔ A ⊨ insert (properValuationSentence L) universalPart
+  /-- The only relation symbol of `L` is the order. -/
+  only : ∀ {n} (r : L.Relations n), ∃ e : n = 2, e ▸ r = F.le
+  /-- The o-minimal calculus input of the first paper: smooth partitions of definable unary
+  functions. -/
+  calculus : letI := d.field; letI := d.order; letI := d.orderedRing
+    letI := d.languageStructure; letI := d.residueStructure
+    letI := Preorder.topology K
+    ∀ (B : SortedSubstructure d.structureOn) (g : K → K),
+      (B.carrier .vf).DefinableFun L (fun v : Unit → K => g (v ())) → PureSmoothPartition B g
+  /-- The saturation cardinal. -/
+  μ : Cardinal.{u}
+  /-- `μ` is infinite. -/
+  aleph0_le : Cardinal.aleph0 ≤ μ
+  /-- `μ` bounds the number of function symbols. -/
+  functions_le : Cardinal.mk (Σ i, L.Functions i) ≤ μ
+  /-- Saturation of the field sort over every set of at most `μ` names. -/
+  saturated : letI := d.field; letI := d.order; letI := d.orderedRing
+    letI := d.languageStructure
+    letI := convexStructure d.ring L
+    ∀ Names : Type u, Cardinal.mk Names ≤ μ →
+      RealizesFinitelySatisfiableFieldTypes (convexLanguage L) K Names
+  /-- The model is saturated in its own cardinality. -/
+  saturatedModel : letI := d.field; letI := d.languageStructure
+    letI := convexStructure d.ring L
+    SaturatedExtension.IsSat (L := convexLanguage L) K (Cardinal.mk K)
+  /-- `μ` is small. -/
+  small : μ < Cardinal.mk K
 
 set_option linter.style.haveILetI false
 set_option linter.unusedSectionVars false
@@ -166,6 +204,35 @@ theorem covarianceInputs (M : PaperModel T Tv F powerGraph K) :
     CovarianceInputs (L := L) M.d.ring M.d.rvPowers.pow F :=
   CanonicalQEModel.covarianceInputs M.d M.tcvf M.qe M.qev M.omin M.presentation M.pair
     M.residueModel M.powers M.pullback M.wilkie M.exchange M.tyne M.vanDenDries M.lit M.section2
+
+/-- The standing hypotheses of Section 2 (`Section2Standing`) hold in the paper's setting. -/
+def toSection2Standing (M : PaperModel T Tv F powerGraph K) : Section2Standing M.d where
+  tcvf := M.tcvf
+  qe := M.qe
+  qeConvex := M.qev
+  universalPart := M.universalPart
+  universal := M.universal
+  axioms := M.axioms
+  omin := M.omin
+  index := M.presentationIndex
+  presentation := M.presentation
+  pair := M.pair
+  residueModel := M.residueModel
+  powers := M.powers
+  pullback := M.pullback
+  wilkie := M.wilkie
+  exchange := M.exchange
+  tyne := M.tyne
+  vanDenDries := M.vanDenDries
+  only := M.only
+  calculus := M.calculus
+  μ := M.μ
+  aleph0_le := M.aleph0_le
+  functions_le := M.functions_le
+  saturated := M.saturated
+  saturatedModel := M.saturatedModel
+  small := M.small
+  valueGroup := M.lit
 
 /-- The inputs of Remark 3.5 hold in the paper's setting over any base with the inputs of the
 finite union law of `VF`-dimension (`MuVFInputs.of_smoothness`). -/
