@@ -7,6 +7,7 @@ public import TCVFSection4.DiamondComposition
 public import TCVFSection4.DiamondMorphisms
 import all TCVFSection4.Lemma431PaperCaps
 import all TCVFSection4.Lemma431PaperMatched
+import all TCVFSection4.Lemma431PaperJoint
 import all TCVFSection4.SimultaneousSpecial
 import all TCVFSection4.GammaDiamond
 import all TCVFSection4.DiamondCategories
@@ -17,6 +18,8 @@ import all TCVFSection4.DiamondCategories
 The unmeasured clause uses descending pseudo certificates. On doubly bounded unary
 RV-pullbacks, the proper chains use matched caps around the points sent to zero by the
 simultaneous pseudo chains. The given bijection matches the terminal RV labels.
+For general proper invariant carriers, a finite partition prepares the matched discs
+and their complements, with matching labels after proper replay on the complements.
 -/
 
 public section
@@ -333,6 +336,166 @@ theorem lemma_4_31_paper_gammaDiamond_of_pullback
     (Section4.finiteTagFibers_fromSorted 𝒜.finiteFibers)
     (Section4.finiteTagFibers_fromSorted ℬ.finiteFibers) s.injOn s.image s.graph
     (smallMatchedUnaryDiscs I s.cont (gammaDiamondUnaryDiscToDisc I h𝒜 hℬ s))
+  simpa only [hs] using h
+
+private theorem preparePaperMatched
+    (I : CovarianceInputs (L := L) O P F) {S : SortedSubstructure M₀}
+    (Pin : PreparationInputs (L := L) (P := P) S)
+    (charts : PositioningChartHypotheses S) (pts : BaseVFPoints S)
+    {r q : ℕ} {A : Set (Pt r)} {B : Set (Pt q)} {f : Pt r → Pt q}
+    (hA : MixedPred (O := O) (J := L) (P := P) S (fun a t => (a, t) ∈ A))
+    (hB : MixedPred (O := O) (J := L) (P := P) S (fun a t => (a, t) ∈ B))
+    (hAi : IsProperInvariant O A) (hBi : IsProperInvariant O B)
+    (hfinA : ∀ a : Fin 1 → K, {t | (a, t) ∈ A}.Finite)
+    (hinj : InjOn f A) (himg : f '' A = B)
+    (hgraph : MixedPred (O := O) (J := L) (P := P) S (GraphOn A f))
+    (hdiscs : SmallMatchedUnaryDiscs A f) :
+    ∃ (ra rb : ℕ) (TA : Pt r → Pt ra) (TB : Pt q → Pt rb),
+      IsPaperProperSpecialCovariant S
+        (fun {_} T D => Section4.Centripetal.FocusContinuousOn T D) A TA ∧
+      IsPaperProperSpecialCovariant S
+        (fun {_} T D => Section4.Centripetal.FocusContinuousOn T D) B TB ∧
+      rvHull O (TA '' A) = TA '' A ∧ rvHull O (TB '' B) = TB '' B ∧
+      IsDoublyBoundedVF O (Prod.fst '' (TA '' A)) ∧
+      IsDoublyBoundedVF O (Prod.fst '' (TB '' B)) ∧
+      IsDoublyBoundedRV O (Prod.snd '' (TA '' A)) ∧
+      IsDoublyBoundedRV O (Prod.snd '' (TB '' B)) ∧
+      IsProperCovariantOver S A TA ∧ IsProperCovariantOver S B TB ∧
+      ∃ φ : polydiscRVMap O '' (TA '' A) ≃ polydiscRVMap O '' (TB '' B),
+        ∀ x (hx : x ∈ A),
+          (φ ⟨polydiscRVMap O (TA x), TA x, mem_image_of_mem TA hx, rfl⟩).val =
+            polydiscRVMap O (TB (f x)) := by
+  have hF := I.section2.terms
+  obtain ⟨c, hc0, hc⟩ := I.section2.nontrivial
+  obtain ⟨_, _, Pₐ, _, hP, hQ, pP, pQ, hpq⟩ :=
+    Section4.lemma_4_31 Pin charts hinj himg hgraph
+  obtain ⟨P', ⟨sP⟩, ep⟩ := Section4.existsUnaryPseudoSequence hP
+  obtain ⟨Q', ⟨sQ⟩, eq⟩ := Section4.existsUnaryPseudoSequence hQ
+  have fm : MapsTo f A B := himg ▸ mapsTo_image _ _
+  have fBij : BijOn f A B := ⟨fm, hinj, himg ▸ surjOn_image f A⟩
+  have hzero := Section4.unaryMatchedZero hc0 hc fBij
+    (Section4.IsSpecialCovariant.injOn hP) (Section4.IsSpecialCovariant.injOn hQ) pP pQ hpq
+  have hfinP := Section4.unarySpecial_finiteTags hF Pin hc0 hc hP hA hfinA
+  obtain ⟨hSeedFin, hSeedBase⟩ := Section4.unaryPseudoSeeds_properties hF pts
+    (Section4.IsSpecialCovariant.mixedPred_graph hF hP hA)
+    (Section4.IsSpecialCovariant.injOn hP) (hfinP (fun _ => 0))
+  let seeds := Section4.UnaryPseudoSeeds A Pₐ
+  let : Finite seeds := hSeedFin.to_subtype
+  let seed (i : seeds) : A := ⟨i.val, i.property.1⟩
+  let gs (x : A) : B := ⟨f x.val, fm x.property⟩
+  have hbase (i : seeds) := hSeedBase i.val i.property
+  have hbase' (i : seeds) := Section4.unaryBasePoint_image_mem pts hgraph (seed i).property
+    (hbase i).1 (hbase i).2
+  have h1 : (1 : K) ∈ S.carrier .vf :=
+    (mem_subfieldOfFieldSubstructure F hF (vfReductOfSortedSubstructure O hO.out P S) 1).mp
+      (Subfield.one_mem _)
+  choose b hb hb0 hbg using fun i : seeds =>
+    Section4.UnaryPseudoSequence.existsBaseGuardRadius hF pts sP hA
+      (seed i).property (hbase i).1 (hbase i).2 h1 one_ne_zero
+  choose b' hb' hb0' hbg' using fun i : seeds =>
+    Section4.UnaryPseudoSequence.existsBaseGuardRadius hF pts sQ hB
+      (gs (seed i)).property (hbase' i).1 (hbase' i).2 h1 one_ne_zero
+  obtain ⟨C, C', hC, hC', hρ, hCaps, hCaps', hKeys⟩ :=
+    Section4.lemma431Paper_exists_matched_caps I pts hgraph hinj himg hdiscs seed
+      (fun i j e => Subtype.ext (congrArg (fun x : A => x.val) e)) hbase hbase'
+      b b' (fun i => ⟨hb i, hb0 i⟩) (fun i => ⟨hb' i, hb0' i⟩)
+  have hCsub (i : seeds) : C'.seed i = gs (seed i) := Subtype.ext (hC' i)
+  have hzA (i : seeds) : (P' (C.seed i).val).1 0 = 0 := by
+    rw [hC, ep (seed i).property]
+    exact i.property.2
+  have hzB (i : seeds) : (Q' (C'.seed i).val).1 0 = 0 := by
+    rw [hCsub, eq (gs (seed i)).property]
+    exact (hzero _ (seed i).property).mp i.property.2
+  have hseedP (x : A) (hx : (P' x.val).1 0 = 0) : ∃ i, C.seed i = x :=
+    ⟨⟨x.val, x.property, ep x.property ▸ hx⟩, by rw [hC]⟩
+  have hseedQ (y : B) (hy : (Q' y.val).1 0 = 0) : ∃ i, C'.seed i = y := by
+    obtain ⟨x, hx, he⟩ := fBij.surjOn y.property
+    have hx' : x ∈ seeds := ⟨hx, (hzero x hx).2 (he ▸ eq y.property ▸ hy)⟩
+    exact ⟨⟨x, hx'⟩, Subtype.ext ((hC' ⟨x, hx'⟩).trans he)⟩
+  obtain ⟨ra, TA, hTA, hTAb, hTApb, hTAkey⟩ := Section4.preparePaperCapPartition I pts sP
+    hA hAi C (fun i => hC ▸ hbase i) hCaps (ep.image_eq.symm ▸ pP) hzA hseedP
+    (fun i a ha hn => (hρ i).1.trans (hbg i a (hC ▸ ha) hn))
+  obtain ⟨rb, TB, hTB, hTBb, hTBpb, hTBkey⟩ := Section4.preparePaperCapPartition I pts sQ
+    hB hBi C' (fun i => (hCsub i).symm ▸ hbase' i) hCaps' (eq.image_eq.symm ▸ pQ) hzB hseedQ
+    (fun i a ha hn => (hρ i).2.trans (hbg' i a ((hCsub i) ▸ ha) hn))
+  refine ⟨ra, rb, TA, TB, hTA, hTB, hTApb, hTBpb, hTAb.2.1, hTBb.2.1, hTAb.2.2, hTBb.2.2,
+    Section4.lemma431Paper_properCovariant I pts hA hTA,
+    Section4.lemma431Paper_properCovariant I pts hB hTB, ?_⟩
+  apply matchedLabelEquiv (_S := S) himg
+  intro x hx y hy
+  exact Section4.freezesCaps_pair hTAkey hTBkey (f := gs) hKeys (fun a b => by
+    simpa only [Function.comp_apply, gs, ep a.property, ep b.property,
+      eq (fm a.property), eq (fm b.property)] using hpq a.val a.property b.val b.property)
+    ⟨x, hx⟩ ⟨y, hy⟩
+
+/-- **Lemma 4.31** for morphisms of `μVF^◇[1]`. Proper special bijections with continuous
+foci prepare both carriers as doubly bounded RV-pullbacks. They are proper covariant over
+the base and induce the displayed bijection of labels. -/
+theorem lemma_4_31_paper_diamond
+    (I : CovarianceInputs (L := L) O P F) {S : SortedSubstructure M₀}
+    (Idim : MuVFInputs S) (Pin : PreparationInputs (L := L) (P := P) S)
+    (charts : PositioningChartHypotheses S) (pts : BaseVFPoints S)
+    {𝒜 ℬ : MuVFObject M₀ S 1}
+    (h𝒜 : MuVFObject.IsProperInvariantObject 𝒜)
+    (hℬ : MuVFObject.IsProperInvariantObject ℬ) (f : DiamondHom 𝒜 ℬ) :
+    let A := fromSorted 𝒜.carrier
+    let B := fromSorted ℬ.carrier
+    ∃ (ra rb : ℕ) (TA : Pt 𝒜.rvArity → Pt ra) (TB : Pt ℬ.rvArity → Pt rb),
+      IsPaperProperSpecialCovariant S
+        (fun {_} T D => Section4.Centripetal.FocusContinuousOn T D) A TA ∧
+      IsPaperProperSpecialCovariant S
+        (fun {_} T D => Section4.Centripetal.FocusContinuousOn T D) B TB ∧
+      rvHull O (TA '' A) = TA '' A ∧ rvHull O (TB '' B) = TB '' B ∧
+      IsDoublyBoundedVF O (Prod.fst '' (TA '' A)) ∧
+      IsDoublyBoundedVF O (Prod.fst '' (TB '' B)) ∧
+      IsDoublyBoundedRV O (Prod.snd '' (TA '' A)) ∧
+      IsDoublyBoundedRV O (Prod.snd '' (TB '' B)) ∧
+      IsProperCovariantOver S A TA ∧ IsProperCovariantOver S B TB ∧
+      ∃ φ : polydiscRVMap O '' (TA '' A) ≃ polydiscRVMap O '' (TB '' B),
+        ∀ x (hx : x ∈ A),
+          (φ ⟨polydiscRVMap O (TA x), TA x, mem_image_of_mem TA hx, rfl⟩).val =
+            polydiscRVMap O (TB (f.map x)) := by
+  obtain ⟨s, hs⟩ := diamondOneStep I Idim f.chain hℬ
+  have h := preparePaperMatched I Pin charts pts
+    (Section4.mixedPred_of_sorted Section4.mem_fromSorted_iff 𝒜.definable)
+    (Section4.mixedPred_of_sorted Section4.mem_fromSorted_iff ℬ.definable) h𝒜.1 hℬ.1
+    (Section4.finiteTagFibers_fromSorted 𝒜.finiteFibers) s.injOn s.image s.graph
+    (Section4.smallMatchedUnaryDiscs I s.cont (Section4.diamondUnaryDiscToDisc I h𝒜 hℬ s))
+  simpa only [hs] using h
+
+/-- **Lemma 4.31** for morphisms of `μΓVF^◇[1]`. Proper special bijections with continuous
+foci prepare both carriers as doubly bounded RV-pullbacks. They are proper covariant over
+the base and induce the displayed bijection of labels. -/
+theorem lemma_4_31_paper_gammaDiamond
+    (I : CovarianceInputs (L := L) O P F) {S : SortedSubstructure M₀}
+    (Idim : MuVFInputs S) (Pin : PreparationInputs (L := L) (P := P) S)
+    (charts : PositioningChartHypotheses S) (pts : BaseVFPoints S)
+    {𝒜 ℬ : MuGammaVFObject M₀ S 1}
+    (h𝒜 : MuGammaVFObject.IsProperInvariantObject 𝒜)
+    (hℬ : MuGammaVFObject.IsProperInvariantObject ℬ) (f : GammaDiamondHom 𝒜 ℬ) :
+    let A := fromSorted 𝒜.carrier
+    let B := fromSorted ℬ.carrier
+    ∃ (ra rb : ℕ) (TA : Pt 𝒜.rvArity → Pt ra) (TB : Pt ℬ.rvArity → Pt rb),
+      IsPaperProperSpecialCovariant S
+        (fun {_} T D => Section4.Centripetal.FocusContinuousOn T D) A TA ∧
+      IsPaperProperSpecialCovariant S
+        (fun {_} T D => Section4.Centripetal.FocusContinuousOn T D) B TB ∧
+      rvHull O (TA '' A) = TA '' A ∧ rvHull O (TB '' B) = TB '' B ∧
+      IsDoublyBoundedVF O (Prod.fst '' (TA '' A)) ∧
+      IsDoublyBoundedVF O (Prod.fst '' (TB '' B)) ∧
+      IsDoublyBoundedRV O (Prod.snd '' (TA '' A)) ∧
+      IsDoublyBoundedRV O (Prod.snd '' (TB '' B)) ∧
+      IsProperCovariantOver S A TA ∧ IsProperCovariantOver S B TB ∧
+      ∃ φ : polydiscRVMap O '' (TA '' A) ≃ polydiscRVMap O '' (TB '' B),
+        ∀ x (hx : x ∈ A),
+          (φ ⟨polydiscRVMap O (TA x), TA x, mem_image_of_mem TA hx, rfl⟩).val =
+            polydiscRVMap O (TB (f.map x)) := by
+  obtain ⟨s, hs⟩ := gammaDiamondOneStep I Idim f.chain hℬ
+  have h := preparePaperMatched I Pin charts pts
+    (Section4.mixedPred_of_sorted Section4.mem_fromSorted_iff 𝒜.definable)
+    (Section4.mixedPred_of_sorted Section4.mem_fromSorted_iff ℬ.definable) h𝒜.1 hℬ.1
+    (Section4.finiteTagFibers_fromSorted 𝒜.finiteFibers) s.injOn s.image s.graph
+    (Section4.smallMatchedUnaryDiscs I s.cont (Section4.gammaDiamondUnaryDiscToDisc I h𝒜 hℬ s))
   simpa only [hs] using h
 
 end IntegrationTCVF.Section4
