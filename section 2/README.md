@@ -7,7 +7,7 @@ lake exe cache get
 lake build
 ```
 
-The package requires Mathlib and four packages from the formalization of the first paper, `section 2` through `section 5`, all at tag v1.0.4. [generalized-Euler](https://github.com/daviddhilbert/generalized-Euler)
+The package requires Mathlib, [hilbert-mathlib](https://github.com/daviddhilbert/hilbert-mathlib) and four packages from the formalization of the first paper, `section 2` through `section 5`, all at commit `12da2d7` (tag v1.0.4 with seven generic modules moved to hilbert-mathlib). [generalized-Euler](https://github.com/daviddhilbert/generalized-Euler)
 
 Import `TCVFSection2` for the public declarations in the namespace `IntegrationTCVF.Section2`.
 

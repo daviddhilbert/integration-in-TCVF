@@ -284,7 +284,7 @@ def main():
                 errors.append(f'{where}: duplicate declaration {name}')
             names.add(name)
             if name not in index:
-                errors.append(f'{where}: no declaration {name} in this repository or generalized-Euler')
+                errors.append(f'{where}: no declaration {name} in this repository or its providers')
                 continue
             provider, file, line = lean_anchors.resolve(index[name], imported)
             if args.write:

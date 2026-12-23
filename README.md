@@ -24,9 +24,12 @@ There is one Lake package for each section of the paper, in Lean 4.35.0 with Mat
 | [`section 4`](section%204) | Special covariant bijections |
 | [`section 5`](section%205) | Integration |
 
-Each package requires the previous one. The `section 2` package requires Mathlib and the four
-packages of generalized-Euler (its sections 2–5), each by git at the commit of tag v1.0.4, the
-revision that formalization uses. Build everything from the `section 5` folder:
+Each package requires the previous one. The `section 2` package requires, each by git, Mathlib,
+[hilbert-mathlib](https://github.com/daviddhilbert/hilbert-mathlib) and the four packages of
+generalized-Euler (its sections 2–5) at commit `12da2d7`, which is tag v1.0.4 with seven generic
+modules moved to hilbert-mathlib. hilbert-mathlib also owns `EulerIntegration`, `GradedTensor`,
+`BlockSign` and the generic part of `WeightedCuts` of section 3; the files here import them, with
+names and types unchanged. Build everything from the `section 5` folder:
 
 ```sh
 lake exe cache get

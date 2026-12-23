@@ -9,8 +9,10 @@ lake build
 
 The package requires the package in [`section 2`](../section%202) and, through it, the
 formalization of the first paper ([generalized-Euler](https://github.com/daviddhilbert/generalized-Euler),
-tag v1.0.4). Import `TCVFSection3` for the public declarations, which are in the namespace
-`IntegrationTCVF.Section3`.
+commit `12da2d7`). Import `TCVFSection3` for the public declarations, which are in the namespace
+`IntegrationTCVF.Section3`. The modules `EulerIntegration`, `GradedTensor` and `BlockSign`, and the
+additivity over partitions used in `WeightedCuts`, are imported from
+[hilbert-mathlib](https://github.com/daviddhilbert/hilbert-mathlib).
 
 Subsections:
 

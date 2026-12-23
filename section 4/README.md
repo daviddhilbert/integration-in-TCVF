@@ -9,7 +9,7 @@ lake build
 
 Import `TCVFSection4` for the public declarations in the namespace `IntegrationTCVF.Section4`.
 The package uses Section 2 through [Section 3](../section%203) and the first paper's
-formalization at tag v1.0.4 ([generalized-Euler](https://github.com/daviddhilbert/generalized-Euler)).
+formalization at commit `12da2d7` ([generalized-Euler](https://github.com/daviddhilbert/generalized-Euler)).
 
 ## Setting and paper statements
 

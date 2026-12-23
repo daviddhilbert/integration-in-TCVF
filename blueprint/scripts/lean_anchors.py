@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Index the declarations and imports of the four TCVF libraries and their provider."""
+"""Index the declarations and imports of the four TCVF libraries and their providers."""
 from pathlib import Path
 from urllib.parse import quote
 import json
@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY = 'https://github.com/daviddhilbert/integration-in-TCVF'
 SECTIONS = range(2, 6)
 PROVIDERS = {f'generalized_euler_section{n}': n for n in SECTIONS}
+SHARED = 'hilbert-mathlib'  # generic modules, in the library HilbertMathlib at its root
+SHARED_LIBRARY = 'HilbertMathlib'
 ROOT_MODULES = [f'TCVFSection{n}' for n in SECTIONS]
 KEYWORDS = 'theorem|lemma|def|abbrev|structure|class|inductive|instance|opaque|axiom|alias'
 DECL = re.compile(
@@ -78,23 +80,27 @@ def scan(path):
 
 
 def provider_pins():
-    """Read the resolved provider pins and compare them with the four Lake requirements."""
+    """Read the resolved provider pins and compare them with the Lake requirements.
+
+    The third entry of a pin is the directory of its sources in the repository.
+    """
     section = ROOT / 'section 2'
     data = json.loads((section / 'lake-manifest.json').read_text(encoding='utf-8'))
     pins = {
-        package['name']: (package['url'], package['rev'], package['subDir'])
-        for package in data['packages'] if package['name'] in PROVIDERS
+        package['name'].strip('«»'): (package['url'], package['rev'], package.get('subDir'))
+        for package in data['packages'] if package['name'].strip('«»') in (*PROVIDERS, SHARED)
     }
     config = (section / 'lakefile.toml').read_text(encoding='utf-8')
     requirements = {}
     for block in re.findall(r'^\[\[require\]\][^\S\n]*\n(.*?)(?=^\[|\Z)', config, re.M | re.S):
         fields = dict(re.findall(r'^\s*(name|git|rev|subDir)\s*=\s*"([^"]+)"', block, re.M))
-        if fields.get('name') in PROVIDERS:
+        if fields.get('name') in (*PROVIDERS, SHARED):
             requirements[fields['name']] = (fields.get('git'), fields.get('rev'), fields.get('subDir'))
-    if set(pins) != set(PROVIDERS) or pins != requirements:
-        raise ValueError('generalized-Euler pins differ between section 2/lakefile.toml and its Lake manifest')
-    if len({(url, rev) for url, rev, _ in pins.values()}) != 1:
+    if set(pins) != {*PROVIDERS, SHARED} or pins != requirements:
+        raise ValueError('provider pins differ between section 2/lakefile.toml and its Lake manifest')
+    if len({pins[name][:2] for name in PROVIDERS}) != 1:
         raise ValueError('the generalized-Euler packages must share one repository and revision')
+    pins[SHARED] = (*pins[SHARED][:2], SHARED_LIBRARY)
     return pins
 
 
@@ -108,7 +114,7 @@ def source_root(provider):
         return ROOT
     base = packages_dir()
     separate = base / provider
-    return separate if separate.is_dir() else base / 'generalized-Euler'
+    return separate if separate.is_dir() or provider == SHARED else base / 'generalized-Euler'
 
 
 def linked_paths(revision, pins):
@@ -154,6 +160,9 @@ def module_paths():
             for path in paths:
                 module = '.'.join(path.relative_to(subdir).with_suffix('').parts)
                 yield module, provider, path.relative_to(root).as_posix()
+    root = source_root(SHARED)
+    for path in sorted((root / SHARED_LIBRARY).rglob('*.lean')):
+        yield '.'.join(path.relative_to(root).with_suffix('').parts), SHARED, path.relative_to(root).as_posix()
 
 
 def index():

@@ -18,23 +18,26 @@ leaves open, is `not formalized`: Lean states it as a proposition, without proof
 - `src/common.tex` is generated from the paper’s preamble. `src/content.tex` and
   `src/source-links.tsv` are generated from the registry and section introductions.
 - `proof-source-manifest.json` records the commit used for this repository’s source links, the
-  generalized-Euler pin, and fingerprints of the paper and section package inputs.
+  generalized-Euler and hilbert-mathlib pins, and fingerprints of the paper and section package inputs.
 
 ## Build and check
 
 Run the commands from the repository root. The source check uses Python 3, Git and the
-generalized-Euler sources. By default it reads `section 2/.lake/packages`, which can contain the
+sources of generalized-Euler and hilbert-mathlib. By default it reads `section 2/.lake/packages`, which can contain the
 four Lake checkouts `generalized_euler_section2` through `generalized_euler_section5` or a single
-checkout named `generalized-Euler`. Set `BLUEPRINT_PACKAGES` to use a different packages directory.
+checkout named `generalized-Euler`, and a checkout named `hilbert-mathlib`. Set `BLUEPRINT_PACKAGES` to use a different packages directory.
 
-For a single checkout, use the commit pinned in `section 2/lakefile.toml`, currently the commit of
-generalized-Euler v1.0.4.
+For these checkouts, use the commits pinned in `section 2/lakefile.toml`.
 
 ```sh
 git clone --no-checkout https://github.com/daviddhilbert/generalized-Euler.git \
   "section 2/.lake/packages/generalized-Euler"
 git -C "section 2/.lake/packages/generalized-Euler" checkout --detach \
-  fc88d5f750fe0d29e71ce1a211514256ac0e4ada
+  12da2d79e1a008f1259a6836e2d118c720ea28b9
+git clone --no-checkout https://github.com/daviddhilbert/hilbert-mathlib.git \
+  "section 2/.lake/packages/hilbert-mathlib"
+git -C "section 2/.lake/packages/hilbert-mathlib" checkout --detach \
+  cc6cace1f1b0b1319259318269ae39a800ad93a8
 python3 blueprint/scripts/check.py
 ```
 

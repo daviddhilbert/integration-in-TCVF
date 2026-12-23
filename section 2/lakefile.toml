@@ -9,29 +9,36 @@ rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
 
 # The four packages of the first paper are required directly, each by git, so that no
 # manifest records a path inside another package's checkout.
+# generalized-Euler at release v1.0.4 with seven generic modules imported from hilbert-mathlib.
 [[require]]
 name = "generalized_euler_section2"
 git = "https://github.com/daviddhilbert/generalized-Euler.git"
-rev = "fc88d5f750fe0d29e71ce1a211514256ac0e4ada" # tag v1.0.4
+rev = "12da2d79e1a008f1259a6836e2d118c720ea28b9"
 subDir = "section 2"
 
 [[require]]
 name = "generalized_euler_section3"
 git = "https://github.com/daviddhilbert/generalized-Euler.git"
-rev = "fc88d5f750fe0d29e71ce1a211514256ac0e4ada" # tag v1.0.4
+rev = "12da2d79e1a008f1259a6836e2d118c720ea28b9"
 subDir = "section 3"
 
 [[require]]
 name = "generalized_euler_section4"
 git = "https://github.com/daviddhilbert/generalized-Euler.git"
-rev = "fc88d5f750fe0d29e71ce1a211514256ac0e4ada" # tag v1.0.4
+rev = "12da2d79e1a008f1259a6836e2d118c720ea28b9"
 subDir = "section 4"
 
 [[require]]
 name = "generalized_euler_section5"
 git = "https://github.com/daviddhilbert/generalized-Euler.git"
-rev = "fc88d5f750fe0d29e71ce1a211514256ac0e4ada" # tag v1.0.4
+rev = "12da2d79e1a008f1259a6836e2d118c720ea28b9"
 subDir = "section 5"
+
+# Owns the generic modules extracted from this repository, at the revision generalized-Euler uses.
+[[require]]
+name = "hilbert-mathlib"
+git = "https://github.com/daviddhilbert/hilbert-mathlib.git"
+rev = "cc6cace1f1b0b1319259318269ae39a800ad93a8"
 
 [[lean_lib]]
 name = "TCVFSection2"

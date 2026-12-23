@@ -2,7 +2,7 @@
 
 Lean 4 formalization of Section 5 of *Integration in power-bounded T-convex valued fields*.
 The package requires [Section 4](../section%204) and, through it, Sections 2 and 3 and the
-formalization of the first paper ([generalized-Euler](https://github.com/daviddhilbert/generalized-Euler), tag v1.0.4).
+formalization of the first paper ([generalized-Euler](https://github.com/daviddhilbert/generalized-Euler), commit `12da2d7`).
 Import `TCVFSection5` for the public declarations in the namespace `IntegrationTCVF.Section5`.
 
 Subsections
