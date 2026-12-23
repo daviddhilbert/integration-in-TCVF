@@ -21,15 +21,15 @@
       },
       {
         "name": "GeneralizedEuler.Section2.coordinateProjection",
-        "provider": "generalized_euler_section2",
-        "file": "section 2/Section2/Dimension.lean",
-        "line": 20
+        "provider": "hilbert-mathlib",
+        "file": "HilbertMathlib/Foundation/Topology/ProjectionDimension.lean",
+        "line": 25
       },
       {
         "name": "GeneralizedEuler.Section2.sortedFiber",
-        "provider": "generalized_euler_section2",
-        "file": "section 2/Section2/Dimension.lean",
-        "line": 34
+        "provider": "hilbert-mathlib",
+        "file": "HilbertMathlib/Foundation/Topology/ProjectionDimension.lean",
+        "line": 39
       }
     ]
   },
@@ -135,27 +135,27 @@
     "declarations": [
       {
         "name": "GeneralizedEuler.Section2.vfDimension",
-        "provider": "generalized_euler_section2",
-        "file": "section 2/Section2/Dimension.lean",
-        "line": 39
+        "provider": "hilbert-mathlib",
+        "file": "HilbertMathlib/Foundation/Topology/ProjectionDimension.lean",
+        "line": 44
       },
       {
         "name": "GeneralizedEuler.Section2.projectionDimension",
-        "provider": "generalized_euler_section2",
-        "file": "section 2/Section2/Dimension.lean",
-        "line": 29
+        "provider": "hilbert-mathlib",
+        "file": "HilbertMathlib/Foundation/Topology/ProjectionDimension.lean",
+        "line": 34
       },
       {
         "name": "GeneralizedEuler.Section2.vfDimensionWithBot",
-        "provider": "generalized_euler_section2",
-        "file": "section 2/Section2/DimensionWithBot.lean",
-        "line": 35
+        "provider": "hilbert-mathlib",
+        "file": "HilbertMathlib/Foundation/Topology/ProjectionDimensionWithBot.lean",
+        "line": 40
       },
       {
         "name": "GeneralizedEuler.Section2.projectionDimensionWithBot",
-        "provider": "generalized_euler_section2",
-        "file": "section 2/Section2/DimensionWithBot.lean",
-        "line": 32
+        "provider": "hilbert-mathlib",
+        "file": "HilbertMathlib/Foundation/Topology/ProjectionDimensionWithBot.lean",
+        "line": 37
       }
     ]
   },
